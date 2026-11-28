@@ -172,3 +172,13 @@
 "notebook.add_by_voice" = "Add by voice";
 "notebook.clear_done" = "Clear ticked items";
 "notebook.untitled" = "Note";
+
+/* Moving notes */
+"transfer.title" = "Your notes";
+"transfer.export" = "Export all notes";
+"transfer.export_ready" = "Share the export file…";
+"transfer.import" = "Import notes";
+"transfer.footer" = "Moves notebooks, Live notes, Our words and languages to another TAOS install. Export, choose Save to Files, then Import in the other app. Nothing already there is replaced.";
+"transfer.imported" = "Imported %d notes, %d Live notes and %d new notebooks.";
+"transfer.import_failed" = "That file couldn't be read. Pick a TAOS-notes file.";
+"transfer.export_failed" = "Couldn't make the export file. Try again.";

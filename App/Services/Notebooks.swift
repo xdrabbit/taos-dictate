@@ -149,6 +149,22 @@ final class NotebookStore: ObservableObject {
         persistNotes()
     }
 
+    /// Puts back a notebook exactly as it was (import). Returns it.
+    @discardableResult
+    func restore(_ nb: Notebook) -> Notebook {
+        notebooks.removeAll { $0.id == nb.id }
+        notebooks.append(nb)
+        persistNotebooks()
+        return nb
+    }
+
+    /// Puts back a note exactly as it was, dates included (import).
+    func restore(_ note: PersonalNote) {
+        notes.removeAll { $0.id == note.id }
+        notes.append(note)
+        persistNotes()
+    }
+
     func deleteNote(_ id: UUID) {
         notes.removeAll { $0.id == id }
         persistNotes()
