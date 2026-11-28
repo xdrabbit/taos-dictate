@@ -9,6 +9,7 @@ struct SpeakView: View {
                 VStack(spacing: 20) {
                     languageRow
                     stylePills
+                    formatRow
                     micButton
                     if let error = model.error {
                         Text(error)
@@ -74,6 +75,20 @@ struct SpeakView: View {
                         .foregroundStyle(model.style == s ? .white : .primary)
                 }
                 .buttonStyle(.plain)
+            }
+        }
+    }
+
+    private var formatRow: some View {
+        HStack {
+            Text(L("format.title")).font(.subheadline).foregroundStyle(.secondary)
+            Spacer()
+            Menu {
+                Picker(L("format.title"), selection: $model.format) {
+                    ForEach(DictateFormat.allCases) { Label($0.label, systemImage: $0.symbol).tag($0) }
+                }
+            } label: {
+                pill(model.format.label, on: model.format != .text)
             }
         }
     }

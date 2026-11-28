@@ -35,7 +35,8 @@ final class DictationJob {
     }
 
     /// Recording stopped. Sends the last chunk (with `prior` when there were earlier ones).
-    func finish(last: AudioChunk?, style: DictateStyle, target: String?) async throws -> Outcome {
+    func finish(last: AudioChunk?, style: DictateStyle, target: String?,
+                format: DictateFormat = .text) async throws -> Outcome {
         defer { if let url = last?.url { try? FileManager.default.removeItem(at: url) } }
         let pending = earlier.sorted { $0.key < $1.key }.map(\.value)
         earlier = [:]
@@ -44,13 +45,14 @@ final class DictationJob {
         if pending.isEmpty, (last?.ms ?? 0) < 600 { return .tooShort }
 
         if pending.isEmpty {
-            return .result(try await api.speak(audio: last?.url, source: source, style: style, target: target))
+            return .result(try await api.speak(audio: last?.url, source: source, style: style, target: target,
+                                               format: format))
         }
         var prior: [PriorChunk] = []
         for t in pending { prior.append(await t.value) }
         // Omit the last audio only when it is effectively empty.
         let lastAudio = (last?.ms ?? 0) >= 500 ? last?.url : nil
         return .result(try await api.speak(audio: lastAudio, source: source, style: style, target: target,
-                                           prior: prior, chunkIndex: prior.count, chunkMs: last?.ms ?? 0))
+                                           format: format, prior: prior, chunkIndex: prior.count, chunkMs: last?.ms ?? 0))
     }
 }

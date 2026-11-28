@@ -19,6 +19,10 @@ enum Prefs {
         get { SharedPrefs.target }
         set { SharedPrefs.target = newValue }
     }
+    static var format: DictateFormat {
+        get { DictateFormat(rawValue: UserDefaults.standard.string(forKey: "taos.dictate.format") ?? "") ?? .text }
+        set { UserDefaults.standard.set(newValue.rawValue, forKey: "taos.dictate.format") }
+    }
     static var tab: String {
         get { UserDefaults.standard.string(forKey: "taos.dictate.mode") ?? "speak" }
         set { UserDefaults.standard.set(newValue, forKey: "taos.dictate.mode") }

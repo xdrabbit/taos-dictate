@@ -10,6 +10,22 @@ enum DictateStyle: String, CaseIterable, Identifiable, Codable {
     var label: String { L("style.\(rawValue)") }
 }
 
+/// The SHAPE of the text (contract "Format"), separate from the style (tone).
+enum DictateFormat: String, CaseIterable, Identifiable, Codable {
+    case text, list, email, markdown, bullets
+    var id: String { rawValue }
+    var label: String { L("format.\(rawValue)") }
+    var symbol: String {
+        switch self {
+        case .text: return "text.alignleft"
+        case .list: return "checklist"
+        case .email: return "envelope"
+        case .markdown: return "number"
+        case .bullets: return "list.bullet"
+        }
+    }
+}
+
 struct Language: Identifiable, Hashable {
     let code: String   // catalog code (Whisper's), never a display name
     var id: String { code }
@@ -26,6 +42,7 @@ struct DictateResult: Decodable, Equatable {
     let styled: String
     let style: String
     let lang: String
+    let format: String?
     let chunks: Int?
     let lost: Int?
 }
@@ -115,12 +132,13 @@ struct DictateAPI {
     // MARK: Requests
 
     /// 1. One recording, or 2b. the last chunk of a long one (when `prior` is non-nil).
-    func speak(audio: URL?, source: String, style: DictateStyle, target: String?,
+    func speak(audio: URL?, source: String, style: DictateStyle, target: String?, format: DictateFormat = .text,
                prior: [PriorChunk]? = nil, chunkIndex: Int? = nil, chunkMs: Int? = nil) async throws -> DictateResult {
         var form = MultipartForm()
         if let audio { try form.addFile(name: "audio", url: audio) }
         form.add("source", source)
         form.add("style", style.rawValue)
+        if format != .text { form.add("format", format.rawValue) }
         form.add("target", target ?? "same")
         form.addWords()
         form.addDialects()
@@ -147,8 +165,10 @@ struct DictateAPI {
     }
 
     /// 3. Same words, another style or language.
-    func restyle(raw: String, style: DictateStyle, source: String, target: String?) async throws -> DictateResult {
+    func restyle(raw: String, style: DictateStyle, source: String, target: String?,
+                 format: DictateFormat = .text) async throws -> DictateResult {
         try await send(json: ["raw": raw, "style": style.rawValue, "source": source, "target": target ?? "same",
+                              "format": format.rawValue,
                               "words": SharedPrefs.words, "dialects": SharedPrefs.dialects], timeout: 160)
     }
 
