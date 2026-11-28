@@ -172,3 +172,13 @@
 "notebook.add_by_voice" = "Añadir con la voz";
 "notebook.clear_done" = "Quitar los marcados";
 "notebook.untitled" = "Nota";
+
+/* Mover notas — pendiente de revisión por Liz */
+"transfer.title" = "Tus notas";
+"transfer.export" = "Exportar todas las notas";
+"transfer.export_ready" = "Compartir el archivo exportado…";
+"transfer.import" = "Importar notas";
+"transfer.footer" = "Pasa cuadernos, notas En vivo, Nuestras palabras e idiomas a otra instalación de TAOS. Exporta, elige Guardar en Archivos y luego Importa en la otra app. No se reemplaza nada de lo que ya hay.";
+"transfer.imported" = "Se importaron %d notas, %d notas En vivo y %d cuadernos nuevos.";
+"transfer.import_failed" = "No se pudo leer ese archivo. Elige un archivo TAOS-notes.";
+"transfer.export_failed" = "No se pudo crear el archivo. Inténtalo de nuevo.";

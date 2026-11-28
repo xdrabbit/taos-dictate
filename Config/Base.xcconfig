@@ -2,7 +2,7 @@
 // To override on one Mac (free team, test IDs, a preview backend), create
 // Config/Local.xcconfig — it is gitignored and included last, so it wins.
 
-DEVELOPMENT_TEAM =
+DEVELOPMENT_TEAM = 5T5U7YF7HP
 TAOS_BUNDLE_ID = com.taoslite.dictate
 TAOS_APP_GROUP = group.com.taoslite.dictate
 TAOS_DICTATE_URL = https:/$()/taoslite.com/api/dictate

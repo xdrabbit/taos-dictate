@@ -6,6 +6,9 @@ struct SettingsView: View {
     @State private var other = Prefs.otherLanguage
     @State private var wordCount = SharedPrefs.words.count
     @State private var dialects = SharedPrefs.dialects
+    @State private var exportURL: URL?
+    @State private var importing = false
+    @State private var transferMessage: String?
 
     var body: some View {
         NavigationStack {
@@ -28,6 +31,15 @@ struct SettingsView: View {
                     }
                 } footer: { Text(L("words.footer")) }
                 Section {
+                    if let exportURL {
+                        ShareLink(item: exportURL) { Label(L("transfer.export_ready"), systemImage: "square.and.arrow.up") }
+                    } else {
+                        Button { prepareExport() } label: { Label(L("transfer.export"), systemImage: "square.and.arrow.up") }
+                    }
+                    Button { importing = true } label: { Label(L("transfer.import"), systemImage: "square.and.arrow.down") }
+                    if let transferMessage { Text(transferMessage).font(.footnote).foregroundStyle(.secondary) }
+                } header: { Text(L("transfer.title")) } footer: { Text(L("transfer.footer")) }
+                Section {
                     Text(L("settings.keyboard_help")).font(.footnote)
                     Button(L("settings.open_settings")) {
                         if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
@@ -46,6 +58,30 @@ struct SettingsView: View {
             }
             .onChange(of: other) { _, v in Prefs.otherLanguage = v }
             .onChange(of: dialects) { _, v in SharedPrefs.dialects = v }
+            .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
+                switch result {
+                case let .success(url): runImport(url)
+                case .failure: transferMessage = L("transfer.import_failed")
+                }
+            }
+        }
+    }
+
+    private func prepareExport() {
+        do { exportURL = try NotesTransfer.exportFile(); transferMessage = nil }
+        catch { transferMessage = L("transfer.export_failed") }
+    }
+
+    private func runImport(_ url: URL) {
+        do {
+            let s = try NotesTransfer.importFile(url)
+            transferMessage = String(format: L("transfer.imported"), s.notes, s.liveNotes, s.notebooks)
+            mine = Prefs.myLanguage
+            other = Prefs.otherLanguage
+            dialects = SharedPrefs.dialects
+            wordCount = SharedPrefs.words.count
+        } catch {
+            transferMessage = L("transfer.import_failed")
         }
     }
 
