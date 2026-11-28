@@ -1,5 +1,16 @@
 import SwiftUI
 
+/// Every screen the Notes stacks can go to, by id only. One kind of link and
+/// one destination per stack: mixing destination-closure links with value
+/// links, or using whole notes as values (their hash changes on every edit),
+/// made SwiftUI push two screens for one tap.
+enum NoteRoute: Hashable {
+    case notebook(UUID)
+    case personal(UUID)
+    case liveList
+    case live(UUID)
+}
+
 /// Notebooks: personal notes you talk into. Live sessions show up here too, as
 /// the built-in Live notebook, so one search covers everything.
 struct NotebooksView: View {
@@ -10,14 +21,15 @@ struct NotebooksView: View {
     @State private var query = ""
     @State private var editing: Notebook?
     @State private var creating = false
+    @State private var path: [NoteRoute] = []
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             List {
                 if query.isEmpty {
                     Section {
                         ForEach(store.notebooks) { nb in
-                            NavigationLink(value: nb) {
+                            NavigationLink(value: NoteRoute.notebook(nb.id)) {
                                 notebookRow(nb.name, symbol: nb.symbol, count: store.notes(in: nb.id).count,
                                             detail: nb.format.label)
                             }
@@ -25,7 +37,7 @@ struct NotebooksView: View {
                                 Button(L("notebook.edit")) { editing = nb }.tint(.gray)
                             }
                         }
-                        NavigationLink { NotesListView(model: live) } label: {
+                        NavigationLink(value: NoteRoute.liveList) {
                             notebookRow(L("tab.live"), symbol: "waveform", count: liveNotes.notes.count,
                                         detail: L("notebook.live_detail"))
                         }
@@ -39,9 +51,14 @@ struct NotebooksView: View {
             }
             .searchable(text: $query, prompt: L("notebook.search"))
             .navigationTitle(L("tab.notebooks"))
-            .navigationDestination(for: Notebook.self) { NotebookView(notebookID: $0.id, dictation: dictation) }
-            .navigationDestination(for: PersonalNote.self) { PersonalNoteView(noteID: $0.id, dictation: dictation) }
-            .navigationDestination(for: UUID.self) { NoteDetailView(model: live, id: $0) }
+            .navigationDestination(for: NoteRoute.self) { route in
+                switch route {
+                case let .notebook(id): NotebookView(notebookID: id, dictation: dictation, path: $path)
+                case let .personal(id): PersonalNoteView(noteID: id, dictation: dictation)
+                case .liveList: NotesListView(model: live)
+                case let .live(id): NoteDetailView(model: live, id: id)
+                }
+            }
             .sheet(isPresented: $creating) { NotebookEditor(notebook: nil) }
             .sheet(item: $editing) { NotebookEditor(notebook: $0) }
         }
@@ -68,13 +85,13 @@ struct NotebooksView: View {
         if !personal.isEmpty {
             Section(L("tab.notebooks")) {
                 ForEach(personal) { n in
-                    NavigationLink(value: n) { PersonalNoteRow(note: n) }
+                    NavigationLink(value: NoteRoute.personal(n.id)) { PersonalNoteRow(note: n) }
                 }
             }
         }
         if !lives.isEmpty {
             Section(L("tab.live")) {
-                ForEach(lives) { n in NavigationLink(value: n.id) { NoteRow(note: n) } }
+                ForEach(lives) { n in NavigationLink(value: NoteRoute.live(n.id)) { NoteRow(note: n) } }
             }
         }
     }
@@ -84,16 +101,16 @@ struct NotebooksView: View {
 struct NotebookView: View {
     let notebookID: UUID
     @ObservedObject var dictation: NoteDictation
+    @Binding var path: [NoteRoute]
     @ObservedObject private var store = NotebookStore.shared
     @State private var format: DictateFormat = .text
-    @State private var opened: PersonalNote?
 
     var body: some View {
         let notebook = store.notebooks.first { $0.id == notebookID }
         let notes = store.notes(in: notebookID)
         VStack(spacing: 0) {
             List {
-                ForEach(notes) { n in NavigationLink(value: n) { PersonalNoteRow(note: n) } }
+                ForEach(notes) { n in NavigationLink(value: NoteRoute.personal(n.id)) { PersonalNoteRow(note: n) } }
                     .onDelete { idx in idx.map { notes[$0].id }.forEach(store.deleteNote) }
             }
             .overlay {
@@ -103,20 +120,19 @@ struct NotebookView: View {
                 }
             }
             NoteMicBar(dictation: dictation, format: $format, label: L("notebook.talk_note")) { text in
-                opened = store.addNote(text, format: format, to: notebookID)
+                path.append(.personal(store.addNote(text, format: format, to: notebookID).id))
             }
         }
         .navigationTitle(notebook?.name ?? "")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button { opened = store.addNote("", format: format, to: notebookID) } label: {
+                Button { path.append(.personal(store.addNote("", format: format, to: notebookID).id)) } label: {
                     Image(systemName: "square.and.pencil")
                 }
                 .accessibilityLabel(L("notebook.type_note"))
             }
         }
-        .navigationDestination(item: $opened) { PersonalNoteView(noteID: $0.id, dictation: dictation) }
         .onAppear { format = notebook?.format ?? .text }
     }
 }
