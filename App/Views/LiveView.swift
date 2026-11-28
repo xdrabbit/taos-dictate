@@ -5,7 +5,7 @@ import SwiftUI
 struct LiveView: View {
     @ObservedObject var model: LiveModel
     @ObservedObject private var store = NotesStore.shared
-    @State private var path: [UUID] = []
+    @State private var path: [NoteRoute] = []
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -21,15 +21,21 @@ struct LiveView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    NavigationLink { NotesListView(model: model) } label: {
+                    NavigationLink(value: NoteRoute.liveList) {
                         Label(L("live.notes"), systemImage: "list.bullet.rectangle")
                     }
                     .disabled(model.phase != .idle)
                 }
             }
-            .navigationDestination(for: UUID.self) { NoteDetailView(model: model, id: $0) }
+            .navigationDestination(for: NoteRoute.self) { route in
+                switch route {
+                case .liveList: NotesListView(model: model)
+                case let .live(id): NoteDetailView(model: model, id: id)
+                case .notebook, .personal: EmptyView()   // those live in the Notebooks tab
+                }
+            }
             .onChange(of: model.finished) { _, note in
-                if let note { path = [note.id]; model.finished = nil }
+                if let note { path = [.live(note.id)]; model.finished = nil }
             }
         }
     }
@@ -47,7 +53,7 @@ struct LiveView: View {
                 if let last = store.notes.first {
                     Divider()
                     Text(L("live.last_note")).font(.caption.bold()).foregroundStyle(.secondary)
-                    NavigationLink(value: last.id) { NoteRow(note: last) }
+                    NavigationLink(value: NoteRoute.live(last.id)) { NoteRow(note: last) }
                         .buttonStyle(.plain)
                 }
             }
@@ -209,7 +215,7 @@ struct NotesListView: View {
         let shown = store.notes.filter { $0.matches(query) }
         List {
             ForEach(shown) { note in
-                NavigationLink(value: note.id) { NoteRow(note: note) }
+                NavigationLink(value: NoteRoute.live(note.id)) { NoteRow(note: note) }
             }
             .onDelete { idx in idx.map { shown[$0].id }.forEach(store.delete) }
         }

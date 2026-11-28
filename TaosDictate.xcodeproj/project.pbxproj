@@ -35,6 +35,7 @@
 		995EFE8FF5F09EC49F58AAFD /* Shared.swift in Sources */ = {isa = PBXBuildFile; fileRef = D67111C3D5AAE96BB8EECD55 /* Shared.swift */; };
 		9BCEB3F32DC6AEF8ACA93716 /* Shared.swift in Sources */ = {isa = PBXBuildFile; fileRef = D67111C3D5AAE96BB8EECD55 /* Shared.swift */; };
 		A47DBB0A28800DB9591F306B /* Auth in Frameworks */ = {isa = PBXBuildFile; productRef = 9775AA8D23D88C257F6DEFE2 /* Auth */; };
+		AFE0D8470553269AE520E264 /* NotesNavigationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D137772B0F91E58EAD72C5D /* NotesNavigationTests.swift */; };
 		BF19DBD94440F8E364D655D5 /* TaosKeyboard.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 6DA0836B90EF6FF93805E813 /* TaosKeyboard.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		C98A1DB7D5631EC55E90C5A7 /* SignInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9E10EA0AB6D4FE3CCFAB976 /* SignInView.swift */; };
 		CAE73F6DC234B84D5815A43A /* AuthManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F33F046514D032FAE77A2053 /* AuthManager.swift */; };
@@ -60,6 +61,13 @@
 			remoteGlobalIDString = 1E190BF964286812C718C008;
 			remoteInfo = TaosKeyboard;
 		};
+		79A5744F4939E6F3D5848E3A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D61FF64D129972CE9A230D62 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 0691F43AC72EBE2162D9C61F;
+			remoteInfo = TaosDictate;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -80,9 +88,11 @@
 		0D9DF842B9BF03D1B0171548 /* TaosMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TaosMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		109F6583ECDC526C5C9DAD42 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		1C8A8B98C535025DCDA8627F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		2D137772B0F91E58EAD72C5D /* NotesNavigationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesNavigationTests.swift; sourceTree = "<group>"; };
 		2FC4B167808D2EE480180EF8 /* LiveView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveView.swift; sourceTree = "<group>"; };
 		3077E04EF21F5FB0B60D501A /* TaosMac.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = TaosMac.entitlements; sourceTree = "<group>"; };
 		30ADDA1B4BE956400728498B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		316F52865B3B85706CD00A7A /* TaosUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = TaosUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		348A6D9417C4D695464ED6AD /* LiveRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveRecorder.swift; sourceTree = "<group>"; };
 		3F686A3ED9B0CCDB21CCCBB0 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		426E47887057D0859F5EEBE8 /* DictationJob.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictationJob.swift; sourceTree = "<group>"; };
@@ -148,6 +158,7 @@
 				764AC13A5D54641D30C3385B /* TaosDictate.app */,
 				6DA0836B90EF6FF93805E813 /* TaosKeyboard.appex */,
 				0D9DF842B9BF03D1B0171548 /* TaosMac.app */,
+				316F52865B3B85706CD00A7A /* TaosUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -200,6 +211,14 @@
 			path = Views;
 			sourceTree = "<group>";
 		};
+		7BE0A787EBA78EF72BA69CBC /* UITests */ = {
+			isa = PBXGroup;
+			children = (
+				2D137772B0F91E58EAD72C5D /* NotesNavigationTests.swift */,
+			);
+			path = UITests;
+			sourceTree = "<group>";
+		};
 		BF5BA751A5A6A658F3125C86 /* Services */ = {
 			isa = PBXGroup;
 			children = (
@@ -249,6 +268,7 @@
 				0E508FBA0F3243B34DE4D579 /* Keyboard */,
 				C71F2375A6D9D76AB3E63503 /* Mac */,
 				D108324C0CB5C7E8BE08FAC5 /* Shared */,
+				7BE0A787EBA78EF72BA69CBC /* UITests */,
 				03FD5B8508AC896DEE48EC5F /* Products */,
 			);
 			sourceTree = "<group>";
@@ -316,6 +336,24 @@
 			productReference = 0D9DF842B9BF03D1B0171548 /* TaosMac.app */;
 			productType = "com.apple.product-type.application";
 		};
+		7A0D193F73CAB775952FD66D /* TaosUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 68A08DE0CF4ABE60E3F7EA21 /* Build configuration list for PBXNativeTarget "TaosUITests" */;
+			buildPhases = (
+				9373C0017FEAED3765E4D753 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				011A829F36D997FE78524078 /* PBXTargetDependency */,
+			);
+			name = TaosUITests;
+			packageProductDependencies = (
+			);
+			productName = TaosUITests;
+			productReference = 316F52865B3B85706CD00A7A /* TaosUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -336,6 +374,11 @@
 					29B045639ADCAF8C65C8231D = {
 						DevelopmentTeam = 5T5U7YF7HP;
 						ProvisioningStyle = Automatic;
+					};
+					7A0D193F73CAB775952FD66D = {
+						DevelopmentTeam = 5T5U7YF7HP;
+						ProvisioningStyle = Automatic;
+						TestTargetID = 0691F43AC72EBE2162D9C61F;
 					};
 				};
 			};
@@ -360,6 +403,7 @@
 				0691F43AC72EBE2162D9C61F /* TaosDictate */,
 				1E190BF964286812C718C008 /* TaosKeyboard */,
 				29B045639ADCAF8C65C8231D /* TaosMac */,
+				7A0D193F73CAB775952FD66D /* TaosUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -409,6 +453,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		9373C0017FEAED3765E4D753 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AFE0D8470553269AE520E264 /* NotesNavigationTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		C0EAC075F62D73CCA2BC379B /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -453,6 +505,11 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		011A829F36D997FE78524078 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 0691F43AC72EBE2162D9C61F /* TaosDictate */;
+			targetProxy = 79A5744F4939E6F3D5848E3A /* PBXContainerItemProxy */;
+		};
 		8EDE7EBD5B6010786D37B01F /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 1E190BF964286812C718C008 /* TaosKeyboard */;
@@ -517,6 +574,23 @@
 			};
 			name = Release;
 		};
+		3A011EB0A4EEBD5D92680DD5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(TAOS_BUNDLE_ID).uitests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = TaosDictate;
+			};
+			name = Debug;
+		};
 		41C247D1026F0EC702DAFD31 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -551,6 +625,23 @@
 				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
+		};
+		595D56883EA2D91A646082D3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(TAOS_BUNDLE_ID).uitests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = TaosDictate;
+			};
+			name = Release;
 		};
 		5A8C576BFA5236702682A61D /* Release */ = {
 			isa = XCBuildConfiguration;
@@ -725,6 +816,15 @@
 			buildConfigurations = (
 				514981BA3F01F7C03FB684D5 /* Debug */,
 				5A8C576BFA5236702682A61D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		68A08DE0CF4ABE60E3F7EA21 /* Build configuration list for PBXNativeTarget "TaosUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3A011EB0A4EEBD5D92680DD5 /* Debug */,
+				595D56883EA2D91A646082D3 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
