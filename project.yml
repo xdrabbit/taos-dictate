@@ -51,7 +51,7 @@ targets:
     info:
       path: App/Info.plist
       properties:
-        CFBundleDisplayName: TAOS Dictate
+        CFBundleDisplayName: TAOS
         TaosAppGroup: $(TAOS_APP_GROUP)
         TaosDictateURL: $(TAOS_DICTATE_URL)
         # HTTPS only (exempt): answers App Store Connect's export-compliance question for every build.
