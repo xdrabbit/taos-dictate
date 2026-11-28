@@ -4,6 +4,9 @@ import SwiftUI
 /// the user goes back to their chat (◀ in the status bar) and keeps talking.
 struct SessionGuideView: View {
     @ObservedObject var session: KeyboardSession
+    /// The ◀ link is iOS's and doesn't always appear; the swipe always works.
+    /// Shown for the first sessions, then it's assumed learned.
+    @State private var showSwipeHint = SwipeHint.shouldShow
 
     var body: some View {
         VStack(spacing: 28) {
@@ -54,8 +57,22 @@ struct SessionGuideView: View {
             .font(.footnote)
             Button(L("session.stay")) { session.showGuide = false }
                 .font(.footnote)
+
+            if showSwipeHint {
+                VStack(spacing: 6) {
+                    Text(L("session.swipe_hint")).font(.subheadline.weight(.semibold))
+                    HStack(spacing: 6) {
+                        Capsule().frame(width: 60, height: 5)
+                        Image(systemName: "arrow.right").font(.subheadline.bold())
+                    }
+                }
+                .foregroundStyle(Color.taosAccent)
+                .padding(.top, 4)
+                .accessibilityElement(children: .combine)
+            }
         }
         .padding(24)
+        .onAppear { SwipeHint.shown() }
         .onChange(of: session.isOpen) { _, open in if !open { session.showGuide = false } }
     }
 }
@@ -77,4 +94,12 @@ struct SessionBanner: View {
         .foregroundStyle(.white)
         .background(session.phase == .listening ? Color.red : Color.taosAccent)
     }
+}
+
+/// Counts how often the swipe-back hint has been shown.
+enum SwipeHint {
+    private static let key = "taos.session.swipeHintCount"
+    private static let times = 20
+    static var shouldShow: Bool { UserDefaults.standard.integer(forKey: key) < times }
+    static func shown() { UserDefaults.standard.set(UserDefaults.standard.integer(forKey: key) + 1, forKey: key) }
 }
