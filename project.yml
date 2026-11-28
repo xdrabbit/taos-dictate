@@ -54,6 +54,8 @@ targets:
         CFBundleDisplayName: TAOS Dictate
         TaosAppGroup: $(TAOS_APP_GROUP)
         TaosDictateURL: $(TAOS_DICTATE_URL)
+        # HTTPS only (exempt): answers App Store Connect's export-compliance question for every build.
+        ITSAppUsesNonExemptEncryption: false
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [en, es]
         UILaunchScreen: {}
