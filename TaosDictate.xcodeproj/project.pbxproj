@@ -326,15 +326,15 @@
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					0691F43AC72EBE2162D9C61F = {
-						DevelopmentTeam = "";
+						DevelopmentTeam = 5T5U7YF7HP;
 						ProvisioningStyle = Automatic;
 					};
 					1E190BF964286812C718C008 = {
-						DevelopmentTeam = "";
+						DevelopmentTeam = 5T5U7YF7HP;
 						ProvisioningStyle = Automatic;
 					};
 					29B045639ADCAF8C65C8231D = {
-						DevelopmentTeam = "";
+						DevelopmentTeam = 5T5U7YF7HP;
 						ProvisioningStyle = Automatic;
 					};
 				};
