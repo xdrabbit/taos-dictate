@@ -1,7 +1,8 @@
 import XCTest
 
 /// One tap must move exactly one screen. Needs at least one Live note in the
-/// simulator's data container (seed it before running).
+/// simulator's data container: copy a LiveNotes/<id>.json into
+/// `xcrun simctl get_app_container <sim> com.taoslite.dictate data`/Library/Application Support/.
 final class NotesNavigationTests: XCTestCase {
     override func setUp() { continueAfterFailure = true }
 
@@ -53,10 +54,10 @@ final class NotesNavigationTests: XCTestCase {
         sleep(1)
         app.staticTexts["Live"].firstMatch.tap()
         sleep(2)
-        app.staticTexts["Sample 1"].firstMatch.tap()
+        app.cells.firstMatch.tap()
         sleep(2)
         report(app, "note-opened")
-        XCTAssertTrue(app.navigationBars["Sample 1"].exists, "Should be on the note")
+        XCTAssertTrue(app.navigationBars.buttons["Notes"].exists, "Should be on a note, one level below the list")
         app.navigationBars.buttons.firstMatch.tap()
         sleep(1)
         report(app, "note-back-once")
@@ -67,24 +68,25 @@ final class NotesNavigationTests: XCTestCase {
         let app = launch()
         app.tabBars.buttons.element(boundBy: 1).tap()
         sleep(1)
-        app.staticTexts["Sample 2"].firstMatch.tap()
+        app.buttons.matching(NSPredicate(format: "label CONTAINS 'lines'")).firstMatch.tap()
         sleep(2)
         report(app, "last-note-opened")
-        XCTAssertTrue(app.navigationBars["Sample 2"].exists)
+        XCTAssertTrue(app.navigationBars.buttons["Live"].exists, "Should be on the note, one level below Live")
         app.navigationBars.buttons.firstMatch.tap()
         sleep(1)
         report(app, "last-note-back-once")
         XCTAssertTrue(app.navigationBars["Live"].exists)
     }
 
-    /// Tom's exact path on his phone, with his real note.
-    func testRealNoteFromNotebooks() {
+    /// Tom's exact path on his phone. Skipped unless his real note is in the simulator.
+    func testRealNoteFromNotebooks() throws {
         let app = launch()
         app.tabBars.buttons.element(boundBy: 2).tap()
         sleep(1)
         app.staticTexts["Live"].firstMatch.tap()
         sleep(2)
         report(app, "real-1-list")
+        try XCTSkipUnless(app.staticTexts["Competition Status and Encouragement"].exists, "Tom's note not seeded")
         app.staticTexts["Competition Status and Encouragement"].firstMatch.tap()
         sleep(3)
         report(app, "real-2-after-tap-note")
