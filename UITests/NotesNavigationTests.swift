@@ -76,4 +76,18 @@ final class NotesNavigationTests: XCTestCase {
         report(app, "last-note-back-once")
         XCTAssertTrue(app.navigationBars["Live"].exists)
     }
+
+    /// Tom's exact path on his phone, with his real note.
+    func testRealNoteFromNotebooks() {
+        let app = launch()
+        app.tabBars.buttons.element(boundBy: 2).tap()
+        sleep(1)
+        app.staticTexts["Live"].firstMatch.tap()
+        sleep(2)
+        report(app, "real-1-list")
+        app.staticTexts["Competition Status and Encouragement"].firstMatch.tap()
+        sleep(3)
+        report(app, "real-2-after-tap-note")
+        XCTAssertTrue(app.navigationBars["Competition Status and Encouragement"].exists, "Should stay on the note")
+    }
 }
