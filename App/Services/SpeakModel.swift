@@ -19,6 +19,9 @@ final class SpeakModel: ObservableObject {
     @Published var source: String = Prefs.myLanguage {
         didSet { Prefs.myLanguage = source }
     }
+    @Published var format: DictateFormat = Prefs.format {
+        didSet { Prefs.format = format; if format != oldValue { restyleIfNeeded() } }
+    }
     @Published var target: String? = Prefs.target {
         didSet { Prefs.target = target; if target != oldValue { restyleIfNeeded() } }
     }
@@ -86,10 +89,10 @@ final class SpeakModel: ObservableObject {
         guard let job else { phase = .idle; return }
         self.job = nil
         phase = .working
-        let style = self.style, target = self.target
+        let style = self.style, target = self.target, format = self.format
         Task {
             do {
-                switch try await job.finish(last: last, style: style, target: target) {
+                switch try await job.finish(last: last, style: style, target: target, format: format) {
                 case .tooShort: error = L("error.too_short")
                 case let .result(r): show(r)
                 }
@@ -106,10 +109,11 @@ final class SpeakModel: ObservableObject {
         guard let current = result, phase == .idle || phase == .restyling else { return }
         restyleTask?.cancel()
         phase = .restyling
-        let style = self.style, target = self.target, source = recordedSource
+        let style = self.style, target = self.target, source = recordedSource, format = self.format
         restyleTask = Task {
             do {
-                let r = try await api.restyle(raw: current.raw, style: style, source: source, target: target)
+                let r = try await api.restyle(raw: current.raw, style: style, source: source, target: target,
+                                              format: format)
                 guard !Task.isCancelled else { return }
                 show(r)
             } catch is CancellationError {

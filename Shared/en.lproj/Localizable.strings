@@ -139,3 +139,36 @@
 "mac.sign_in_first" = "Sign in first (menu › Sign in…)";
 "mac.copied_instead" = "Copied — press ⌘V. Allow TAOS to type for you to skip this.";
 "mac.hud_listening" = "Listening…";
+
+/* Formats */
+"format.title" = "Format";
+"format.text" = "Text";
+"format.list" = "List";
+"format.email" = "Email";
+"format.markdown" = "Markdown";
+"format.bullets" = "Bullet notes";
+
+/* Notebooks */
+"tab.notebooks" = "Notebooks";
+"notebook.seed_personal" = "Personal";
+"notebook.seed_work" = "Work";
+"notebook.seed_groceries" = "Groceries";
+"notebook.live_detail" = "Conversations from Live";
+"notebook.new" = "New notebook";
+"notebook.edit" = "Edit";
+"notebook.done" = "Done";
+"notebook.save" = "Save";
+"notebook.cancel" = "Cancel";
+"notebook.name" = "Name";
+"notebook.default_format" = "New notes come out as";
+"notebook.icon" = "Icon";
+"notebook.delete" = "Delete notebook";
+"notebook.delete_confirm" = "Delete this notebook and all its notes?";
+"notebook.search" = "Search all notes";
+"notebook.empty" = "No notes yet";
+"notebook.empty_help" = "Tap the mic and say it. Only the text is kept, never the recording.";
+"notebook.talk_note" = "Talk a note";
+"notebook.type_note" = "Type a note";
+"notebook.add_by_voice" = "Add by voice";
+"notebook.clear_done" = "Clear ticked items";
+"notebook.untitled" = "Note";

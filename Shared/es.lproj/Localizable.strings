@@ -139,3 +139,36 @@
 "mac.sign_in_first" = "Primero inicia sesión (menú › Iniciar sesión…)"; // pendiente de revisión por Liz
 "mac.copied_instead" = "Copiado — pulsa ⌘V. Permite que TAOS escriba por ti para evitar este paso."; // pendiente de revisión por Liz
 "mac.hud_listening" = "Escuchando…"; // pendiente de revisión por Liz
+
+/* Formatos — pendiente de revisión por Liz */
+"format.title" = "Formato";
+"format.text" = "Texto";
+"format.list" = "Lista";
+"format.email" = "Correo";
+"format.markdown" = "Markdown";
+"format.bullets" = "Puntos clave";
+
+/* Cuadernos — pendiente de revisión por Liz */
+"tab.notebooks" = "Cuadernos";
+"notebook.seed_personal" = "Personal";
+"notebook.seed_work" = "Trabajo";
+"notebook.seed_groceries" = "Mercado";
+"notebook.live_detail" = "Conversaciones de En vivo";
+"notebook.new" = "Nuevo cuaderno";
+"notebook.edit" = "Editar";
+"notebook.done" = "Listo";
+"notebook.save" = "Guardar";
+"notebook.cancel" = "Cancelar";
+"notebook.name" = "Nombre";
+"notebook.default_format" = "Las notas nuevas salen como";
+"notebook.icon" = "Ícono";
+"notebook.delete" = "Borrar cuaderno";
+"notebook.delete_confirm" = "¿Borrar este cuaderno y todas sus notas?";
+"notebook.search" = "Buscar en todas las notas";
+"notebook.empty" = "Todavía no hay notas";
+"notebook.empty_help" = "Pulsa el micrófono y dilo. Solo se guarda el texto, nunca la grabación.";
+"notebook.talk_note" = "Dictar una nota";
+"notebook.type_note" = "Escribir una nota";
+"notebook.add_by_voice" = "Añadir con la voz";
+"notebook.clear_done" = "Quitar los marcados";
+"notebook.untitled" = "Nota";
