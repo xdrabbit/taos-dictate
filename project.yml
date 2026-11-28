@@ -141,3 +141,18 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(TAOS_BUNDLE_ID).mac
         ENABLE_HARDENED_RUNTIME: YES
+
+  # Simulator-only checks of navigation (launches the app with -uiPreview, no sign-in).
+  TaosUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: TaosDictate
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(TAOS_BUNDLE_ID).uitests
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+    scheme:
+      testTargets: [TaosUITests]
