@@ -3,25 +3,37 @@ import SwiftUI
 
 /// Watches the Right Option key from any app (needs Accessibility).
 /// Right Option alone is the talk key; any other key while it's down cancels,
-/// so ⌥-shortcuts and accented letters still work.
+/// so ⌥-shortcuts and accented letters still work. Also reports Shift presses
+/// (switch the output language while listening) and Escape (stop without typing).
+/// Global monitors only watch: Shift and Escape still reach the app in front.
 final class HotkeyMonitor {
     /// Right Option. NX_DEVICERALTKEYMASK tells it apart from Left Option.
     private static let keyCode: UInt16 = 61
     private static let rightOptionMask: UInt = 0x40
+    private static let shiftKeyCodes: Set<UInt16> = [56, 60] // Left, Right Shift
+    private static let escapeKeyCode: UInt16 = 53
 
     private var monitors: [Any] = []
     private var isDown = false
 
-    init(onDown: @escaping () -> Void, onUp: @escaping () -> Void, onCancel: @escaping () -> Void) {
+    init(onDown: @escaping () -> Void, onUp: @escaping () -> Void, onCancel: @escaping () -> Void,
+         onShift: @escaping () -> Void, onEscape: @escaping () -> Void) {
         let flags: (NSEvent) -> Void = { [weak self] e in
-            guard let self, e.keyCode == Self.keyCode else { return }
+            guard let self else { return }
+            if Self.shiftKeyCodes.contains(e.keyCode) {
+                if e.modifierFlags.contains(.shift) { DispatchQueue.main.async { onShift() } }
+                return
+            }
+            guard e.keyCode == Self.keyCode else { return }
             let down = e.modifierFlags.rawValue & Self.rightOptionMask != 0
             guard down != self.isDown else { return }
             self.isDown = down
             DispatchQueue.main.async { down ? onDown() : onUp() }
         }
-        let key: (NSEvent) -> Void = { [weak self] _ in
-            guard let self, self.isDown else { return }
+        let key: (NSEvent) -> Void = { [weak self] e in
+            guard let self else { return }
+            if e.keyCode == Self.escapeKeyCode { DispatchQueue.main.async { onEscape() }; return }
+            guard self.isDown else { return }
             DispatchQueue.main.async { onCancel() }
         }
         if let m = NSEvent.addGlobalMonitorForEvents(matching: .flagsChanged, handler: flags) { monitors.append(m) }
@@ -73,13 +85,17 @@ enum Inserter {
 /// A small pill at the bottom of the screen while listening / writing.
 @MainActor
 final class HUD {
-    enum Look { case listening, working }
+    enum Look: Equatable {
+        /// `output`: where the words will land ("Same" or a language). `tapped`: started by a tap.
+        case listening(output: String, tapped: Bool)
+        case working
+    }
     static let shared = HUD()
     private var panel: NSPanel?
+    private let size = NSSize(width: 300, height: 54)
 
     func show(_ look: Look) {
-        let view = NSHostingView(rootView: HUDPill(look: look))
-        let size = NSSize(width: 170, height: 40)
+        let view = NSHostingView(rootView: HUDPill(look: look, size: size))
         let panel = self.panel ?? {
             let p = NSPanel(contentRect: NSRect(origin: .zero, size: size),
                             styleMask: [.nonactivatingPanel, .borderless], backing: .buffered, defer: false)
@@ -104,18 +120,27 @@ final class HUD {
 
 private struct HUDPill: View {
     let look: HUD.Look
+    let size: NSSize
     var body: some View {
-        HStack(spacing: 8) {
-            if look == .listening {
-                Circle().fill(.red).frame(width: 10, height: 10)
-            } else {
-                ProgressView().controlSize(.small)
+        VStack(spacing: 3) {
+            HStack(spacing: 8) {
+                switch look {
+                case let .listening(output, _):
+                    Circle().fill(.red).frame(width: 10, height: 10)
+                    Text(L("mac.hud_listening")).font(.system(size: 13, weight: .semibold))
+                    Text("→ \(output)").font(.system(size: 13, weight: .semibold)).foregroundStyle(.secondary)
+                case .working:
+                    ProgressView().controlSize(.small)
+                    Text(L("speak.working")).font(.system(size: 13, weight: .semibold))
+                }
             }
-            Text(L(look == .listening ? "mac.hud_listening" : "speak.working"))
-                .font(.system(size: 13, weight: .semibold))
+            if case let .listening(_, tapped) = look {
+                Text(L(tapped ? "mac.hud_hint_tapped" : "mac.hud_hint_held"))
+                    .font(.system(size: 10.5)).foregroundStyle(.secondary)
+            }
         }
         .padding(.horizontal, 16)
-        .frame(width: 170, height: 40)
+        .frame(width: size.width, height: size.height)
         .background(.regularMaterial, in: Capsule())
     }
 }

@@ -134,11 +134,14 @@
 "mac.settings" = "Ajustes…"; // pendiente de revisión por Liz
 "mac.sign_in" = "Iniciar sesión…"; // pendiente de revisión por Liz
 "mac.quit" = "Salir de TAOS"; // pendiente de revisión por Liz
-"mac.hold_hint" = "Mantén ⌥ derecha y habla — suelta para escribirlo"; // pendiente de revisión por Liz
+"mac.hold_hint" = "Mantén ⌥ derecha y habla, o tócala para empezar y otra vez para terminar"; // pendiente de revisión por Liz
 "mac.listening" = "Escuchando — suelta para terminar"; // pendiente de revisión por Liz
 "mac.sign_in_first" = "Primero inicia sesión (menú › Iniciar sesión…)"; // pendiente de revisión por Liz
 "mac.copied_instead" = "Copiado — pulsa ⌘V. Permite que TAOS escriba por ti para evitar este paso."; // pendiente de revisión por Liz
 "mac.hud_listening" = "Escuchando…"; // pendiente de revisión por Liz
+"mac.listening_tapped" = "Escuchando — toca ⌥ derecha para terminar"; // pendiente de revisión por Liz
+"mac.hud_hint_held" = "Suelta para escribir · ⇧ cambia el idioma"; // pendiente de revisión por Liz
+"mac.hud_hint_tapped" = "Toca ⌥ derecha para escribir · ⇧ idioma · esc cancela"; // pendiente de revisión por Liz
 
 /* Formatos — pendiente de revisión por Liz */
 "format.title" = "Formato";
