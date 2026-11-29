@@ -134,11 +134,14 @@
 "mac.settings" = "Settings…";
 "mac.sign_in" = "Sign in…";
 "mac.quit" = "Quit TAOS";
-"mac.hold_hint" = "Hold Right ⌥ and talk — let go to type it";
+"mac.hold_hint" = "Hold Right ⌥ and talk, or tap it to start and again to stop";
 "mac.listening" = "Listening — let go to finish";
 "mac.sign_in_first" = "Sign in first (menu › Sign in…)";
 "mac.copied_instead" = "Copied — press ⌘V. Allow TAOS to type for you to skip this.";
 "mac.hud_listening" = "Listening…";
+"mac.listening_tapped" = "Listening — tap Right ⌥ to finish";
+"mac.hud_hint_held" = "Let go to type · ⇧ switches language";
+"mac.hud_hint_tapped" = "Tap Right ⌥ to type · ⇧ language · esc cancels";
 
 /* Formats */
 "format.title" = "Format";

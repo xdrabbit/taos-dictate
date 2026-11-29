@@ -2,24 +2,37 @@ import AppKit
 import AVFoundation
 import ApplicationServices
 
-/// Hold the key → record. Let go → send to TAOS → type the result where the cursor is.
+/// Two ways to talk with Right Option, no setting needed:
+///  - hold it, talk, let go → typed where the cursor is;
+///  - tap it (let go within a moment) → keeps listening hands-free; tap again → typed.
+/// While listening, Shift flips the output between the spoken language and the
+/// other language; Escape stops without typing anything.
 @MainActor
 final class HoldToTalk: ObservableObject {
     enum Phase: Equatable { case idle, listening, working }
 
     @Published private(set) var phase: Phase = .idle
     @Published private(set) var message: String?
+    /// nil = same language as spoken. Shared with the menu's Output picker.
+    @Published var target: String? = SharedPrefs.target {
+        didSet { SharedPrefs.target = target; refreshHUD() }
+    }
     @Published private(set) var trusted = AXIsProcessTrusted()
 
     /// One request is one chunk on the server: stop and send at 4:30.
     private static let maxSeconds: TimeInterval = 270
-    /// Shorter than this is a stray tap of the key, not a dictation.
+    /// Shorter than this is a stray take, not a dictation.
     private static let minMs = 350
+    /// Let go of the key sooner than this and it was a tap: keep listening.
+    private static let tapSeconds: TimeInterval = 0.35
 
     private let auth: AuthManager
     private let recorder = MacRecorder()
     private var hotkey: HotkeyMonitor?
     private var held = false
+    private var downAt = Date.distantPast
+    /// Started by a tap: the next press of the key finishes.
+    private var tapped = false
     private var capTimer: Timer?
     private var trustTimer: Timer?
 
@@ -40,7 +53,7 @@ final class HoldToTalk: ObservableObject {
     var statusLine: String {
         switch phase {
         case .idle: return L("mac.hold_hint")
-        case .listening: return L("mac.listening")
+        case .listening: return L(tapped ? "mac.listening_tapped" : "mac.listening")
         case .working: return L("speak.working")
         }
     }
@@ -73,26 +86,37 @@ final class HoldToTalk: ObservableObject {
         hotkey = HotkeyMonitor(
             onDown: { [weak self] in self?.keyDown() },
             onUp: { [weak self] in self?.keyUp() },
-            onCancel: { [weak self] in self?.cancel() }
+            onCancel: { [weak self] in self?.cancel() },
+            onShift: { [weak self] in self?.swapOutput() },
+            onEscape: { [weak self] in self?.escape() }
         )
     }
 
-    // MARK: Hold to talk
+    // MARK: Hold or tap to talk
 
     private func keyDown() {
         held = true
+        downAt = Date()
+        if phase == .listening, tapped { finish(); return } // the second tap
         guard phase == .idle else { return }
         guard case .signedIn = auth.state else {
             message = L("mac.sign_in_first")
             return
         }
         message = nil
+        tapped = false
         Task {
             guard await MacRecorder.permission() else {
                 message = L("error.mic_denied")
                 return
             }
-            guard held, phase == .idle else { return } // let go before the mic was ready
+            guard phase == .idle else { return }
+            // Let go before the mic was ready: a quick tap still starts hands-free;
+            // a longer hold that already ended (e.g. the permission prompt) does not.
+            if !held {
+                guard Date().timeIntervalSince(downAt) < Self.tapSeconds + 0.5 else { return }
+                tapped = true
+            }
             do {
                 try recorder.start()
             } catch {
@@ -101,7 +125,7 @@ final class HoldToTalk: ObservableObject {
             }
             phase = .listening
             Feedback.start()
-            HUD.shared.show(.listening)
+            refreshHUD()
             capTimer = Timer.scheduledTimer(withTimeInterval: Self.maxSeconds, repeats: false) { [weak self] _ in
                 Task { @MainActor in self?.finish() }
             }
@@ -110,21 +134,55 @@ final class HoldToTalk: ObservableObject {
 
     private func keyUp() {
         held = false
-        if phase == .listening { finish() }
+        guard phase == .listening, !tapped else { return }
+        if Date().timeIntervalSince(downAt) < Self.tapSeconds {
+            tapped = true // a tap: keep listening until the next one
+            refreshHUD()
+        } else {
+            finish()
+        }
     }
 
     /// Another key pressed while holding (e.g. ⌥E for an accent): not a dictation.
+    /// Hands-free listening ignores other keys; Escape stops it.
     private func cancel() {
+        guard phase == .listening, !tapped else { return }
+        stopListening()
+    }
+
+    private func escape() {
         guard phase == .listening else { return }
+        stopListening()
+    }
+
+    private func stopListening() {
         capTimer?.invalidate()
         recorder.cancel()
         phase = .idle
+        tapped = false
         HUD.shared.hide()
+    }
+
+    /// Shift while listening: same language ⇄ the other language.
+    private func swapOutput() {
+        guard phase == .listening else { return }
+        target = target == nil ? SharedPrefs.otherLanguage : nil
+        NSSound(named: "Morse")?.play()
+    }
+
+    private var outputLabel: String {
+        target.map { Language.named($0).label } ?? L("speak.same")
+    }
+
+    private func refreshHUD() {
+        guard phase == .listening else { return }
+        HUD.shared.show(.listening(output: outputLabel, tapped: tapped))
     }
 
     private func finish() {
         capTimer?.invalidate()
         guard phase == .listening, let take = recorder.stop() else { return }
+        tapped = false
         Feedback.stop()
         guard take.ms >= Self.minMs else {
             try? FileManager.default.removeItem(at: take.url)
@@ -146,7 +204,7 @@ final class HoldToTalk: ObservableObject {
                     audio: take.url,
                     source: SharedPrefs.myLanguage,
                     style: DictateStyle(rawValue: SharedPrefs.style) ?? .professional,
-                    target: SharedPrefs.target
+                    target: target
                 )
                 if !Inserter.insert(result.styled) { message = L("mac.copied_instead") }
             } catch DictateError.signedOut {

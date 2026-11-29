@@ -1,8 +1,8 @@
 import SwiftUI
 import AppKit
 
-// TAOS for the Mac: a menu bar app. Hold Right Option, talk, let go — the text
-// is typed into whatever has the cursor. All speech work happens on the TAOS
+// TAOS for the Mac: a menu bar app. Hold Right Option and talk (or tap it, talk,
+// tap again) — the text is typed into whatever has the cursor. All speech work happens on the TAOS
 // backend (same /api/dictate as the phone); this app records and pastes.
 
 @main
@@ -40,7 +40,6 @@ struct MenuContent: View {
     @ObservedObject var auth: AuthManager
     @Environment(\.openWindow) private var openWindow
     @State private var style = SharedPrefs.style
-    @State private var target = SharedPrefs.target ?? ""
 
     var body: some View {
         Text(talk.statusLine)
@@ -57,11 +56,13 @@ struct MenuContent: View {
         }
         .onChange(of: style) { _, v in SharedPrefs.style = v }
 
-        Picker(L("speak.output"), selection: $target) {
+        Picker(L("speak.output"), selection: Binding(
+            get: { talk.target ?? "" },
+            set: { talk.target = $0.isEmpty ? nil : $0 }
+        )) {
             Text(L("speak.same")).tag("")
             ForEach(Language.all) { Text($0.label).tag($0.code) }
         }
-        .onChange(of: target) { _, v in SharedPrefs.target = v.isEmpty ? nil : v }
 
         SettingsLink { Text(L("mac.settings")) }
             .keyboardShortcut(",")
