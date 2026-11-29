@@ -75,7 +75,7 @@
 "session.go_back_hint" = "Tap here to go back";
 "session.listening" = "Listening…";
 "session.ready" = "TAOS keyboard is ready";
-"session.explain" = "Go back to your app with ◀ at the top left and keep talking. Tap the TAOS mic there when you're done — the text goes straight into the message.";
+"session.explain" = "Go back to your app with ◀ at the top left (or swipe right along the bottom bar) and keep talking. Tap the TAOS mic there when you're done — the text goes straight into the message.";
 "session.stop_here" = "Finish here";
 "session.end" = "End session";
 "session.stay" = "Stay in TAOS";
@@ -185,3 +185,4 @@
 "transfer.imported" = "Imported %d notes, %d Live notes and %d new notebooks.";
 "transfer.import_failed" = "That file couldn't be read. Pick a TAOS-notes file.";
 "transfer.export_failed" = "Couldn't make the export file. Try again.";
+"session.swipe_hint" = "No ◀ up top? Swipe right on the bottom bar";

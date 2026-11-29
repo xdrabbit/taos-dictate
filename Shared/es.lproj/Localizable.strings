@@ -75,7 +75,7 @@
 "session.go_back_hint" = "Toca aquí para volver"; // pendiente de revisión por Liz
 "session.listening" = "Escuchando…"; // pendiente de revisión por Liz
 "session.ready" = "El teclado TAOS está listo"; // pendiente de revisión por Liz
-"session.explain" = "Vuelve a tu app con ◀ arriba a la izquierda y sigue hablando. Cuando termines, toca el micrófono de TAOS allí — el texto va directo al mensaje."; // pendiente de revisión por Liz
+"session.explain" = "Vuelve a tu app con ◀ arriba a la izquierda (o desliza a la derecha sobre la barra de abajo) y sigue hablando. Cuando termines, toca el micrófono de TAOS allí — el texto va directo al mensaje."; // pendiente de revisión por Liz
 "session.stop_here" = "Terminar aquí"; // pendiente de revisión por Liz
 "session.end" = "Terminar sesión"; // pendiente de revisión por Liz
 "session.stay" = "Quedarme en TAOS"; // pendiente de revisión por Liz
@@ -185,3 +185,4 @@
 "transfer.imported" = "Se importaron %d notas, %d notas En vivo y %d cuadernos nuevos.";
 "transfer.import_failed" = "No se pudo leer ese archivo. Elige un archivo TAOS-notes.";
 "transfer.export_failed" = "No se pudo crear el archivo. Inténtalo de nuevo.";
+"session.swipe_hint" = "¿No ves ◀ arriba? Desliza a la derecha sobre la barra de abajo"; // pendiente de revisión por Liz
