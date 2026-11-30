@@ -29,7 +29,7 @@ final class KeyboardViewController: UIInputViewController {
     private var micRowView: UIView?
 
     private static let accent = UIColor(red: 0.86, green: 0.38, blue: 0.20, alpha: 1)
-    private static let styles = ["formal", "professional", "conversational", "casual"]
+    private static let styles = ["formal", "professional", "conversational", "casual", "verbatim"]
     private static let baseHeight: CGFloat = 236
 
     override func viewDidLoad() {
