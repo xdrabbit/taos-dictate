@@ -192,3 +192,6 @@
 "transfer.export_failed" = "Couldn't make the export file. Try again.";
 "session.swipe_hint" = "No ◀ up top? Swipe right on the bottom bar";
 "kb.lost" = "TAOS stopped before it finished. Tap the mic to try again.";
+"read.aloud" = "Read aloud";
+"read.stop" = "Stop reading";
+"error.playback" = "Couldn't play the voice. Try again.";

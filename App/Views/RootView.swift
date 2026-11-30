@@ -11,6 +11,7 @@ struct RootView: View {
     init(auth: AuthManager) {
         self.auth = auth
         let api = DictateAPI(tokens: auth.tokenProvider)
+        ReadAloud.shared.api = api
         _speak = StateObject(wrappedValue: SpeakModel(api: api, onSignedOut: { [weak auth] in auth?.sessionRejected() }))
         _live = StateObject(wrappedValue: LiveModel(api: api, onSignedOut: { [weak auth] in auth?.sessionRejected() }))
         _noteDictation = StateObject(wrappedValue: NoteDictation(api: api, onSignedOut: { [weak auth] in auth?.sessionRejected() }))

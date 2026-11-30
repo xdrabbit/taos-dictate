@@ -283,6 +283,10 @@ struct NoteDetailView: View {
                             Label(L("result.share"), systemImage: "square.and.arrow.up")
                         }
                         .buttonStyle(BigButton(color: .secondary))
+                        if !note.summary.isEmpty {
+                            ReadAloudButton(text: ([note.summary] + note.points).joined(separator: "\n"),
+                                            lang: Prefs.myLanguage)
+                        }
                     }
                     Divider()
                     Text(L("live.transcript")).font(.caption.bold()).foregroundStyle(.secondary)

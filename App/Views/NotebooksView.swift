@@ -268,6 +268,7 @@ struct PersonalNoteView: View {
                 Label(L("result.share"), systemImage: "square.and.arrow.up")
             }
             .buttonStyle(BigButton(color: .secondary))
+            ReadAloudButton(text: Checklist.spoken(editing ? draft : note.body), lang: nil)
         }
         .padding(.horizontal)
         .padding(.top, 8)

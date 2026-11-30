@@ -22,7 +22,8 @@ struct SpeakView: View {
                             text: r.styled,
                             busy: model.phase == .restyling,
                             secondary: model.showOriginal ? r.raw : nil,
-                            secondaryTitle: L("speak.original")
+                            secondaryTitle: L("speak.original"),
+                            readLang: .some(model.target ?? Prefs.myLanguage)
                         )
                         HStack {
                             Button(L(model.showOriginal ? "speak.hide_original" : "speak.show_original")) {
@@ -158,6 +159,8 @@ struct ResultCard: View {
     var busy = false
     var secondary: String? = nil
     var secondaryTitle = ""
+    /// Language to read it aloud in; nil hides 🔊.
+    var readLang: String?? = nil
     @State private var copied = false
 
     var body: some View {
@@ -188,6 +191,7 @@ struct ResultCard: View {
                     Label(L("result.share"), systemImage: "square.and.arrow.up")
                 }
                 .buttonStyle(BigButton(color: .secondary))
+                if let readLang { ReadAloudButton(text: text, lang: readLang) }
             }
             .disabled(busy)
         }

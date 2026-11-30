@@ -43,6 +43,20 @@ struct PersonalNote: Codable, Identifiable, Equatable, Hashable {
 enum Checklist {
     struct Item: Identifiable { let id: Int; let text: String; let done: Bool }
 
+    /// The note as it should sound: list dashes, checkboxes and Markdown marks dropped.
+    static func spoken(_ body: String) -> String {
+        body.components(separatedBy: "\n").map { line in
+            var t = line.trimmingCharacters(in: .whitespaces)
+            for prefix in ["- [x] ", "- [X] ", "- [ ] ", "- ", "* ", "• "] where t.hasPrefix(prefix) {
+                t.removeFirst(prefix.count); break
+            }
+            while t.hasPrefix("#") { t.removeFirst() }
+            return t.replacingOccurrences(of: "**", with: "").trimmingCharacters(in: .whitespaces)
+        }
+        .filter { !$0.isEmpty }
+        .joined(separator: "\n")
+    }
+
     static func items(_ body: String) -> [Item]? {
         let lines = body.components(separatedBy: "\n")
         var out: [Item] = []

@@ -212,6 +212,28 @@ struct DictateAPI {
 
     // MARK: Transport
 
+    /// Read aloud: the TAOS voice for `text` (POST /api/tts, the website's speech
+    /// route; same bearer token). MP3 bytes. `lang` picks the voice's language.
+    func speech(text: String, lang: String?) async throws -> Data {
+        let url = URL(string: "/api/tts", relativeTo: TaosConfig.dictateURL)!.absoluteURL
+        var body: [String: Any] = ["text": text, "engine": "openai"]
+        if let lang { body["targetLanguage"] = lang; body["sourceLanguage"] = lang }
+        let json = try JSONSerialization.data(withJSONObject: body)
+        let work = await BackgroundWork.begin()
+        defer { Task { await BackgroundWork.end(work) } }
+        let configure: (inout URLRequest) -> Void = { req in
+            req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            req.httpBody = json
+        }
+        var (data, status) = try await raw(timeout: 60, url: url, forceRefresh: false, configure: configure)
+        if status == 401 {
+            (data, status) = try await raw(timeout: 60, url: url, forceRefresh: true, configure: configure)
+            if status == 401 { throw DictateError.signedOut }
+        }
+        guard (200..<300).contains(status) else { throw Self.error(status: status, data: data) }
+        return data
+    }
+
     private func send<T: Decodable>(form: MultipartForm, timeout: TimeInterval) async throws -> T {
         let body = form.finish()
         return try await perform(timeout: timeout, url: TaosConfig.dictateURL) { req in
