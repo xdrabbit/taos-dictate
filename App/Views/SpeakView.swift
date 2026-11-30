@@ -64,13 +64,10 @@ struct SpeakView: View {
         }
     }
 
-    /// The four tones in a 2×2 grid; Word for word on its own row below them.
+    /// Six styles, two per row.
     private var stylePills: some View {
-        VStack(spacing: 8) {
-            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
-                ForEach(DictateStyle.allCases.filter { $0 != .verbatim }) { stylePill($0) }
-            }
-            stylePill(.verbatim)
+        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
+            ForEach(DictateStyle.allCases) { stylePill($0) }
         }
     }
 

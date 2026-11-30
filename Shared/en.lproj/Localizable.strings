@@ -6,6 +6,7 @@
 "style.professional" = "Professional";
 "style.conversational" = "Conversational";
 "style.casual" = "Casual";
+"style.romantic" = "Romantic";
 "style.verbatim" = "Word for word";
 "lang.en" = "English";
 "lang.es" = "Spanish";

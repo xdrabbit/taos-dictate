@@ -5,7 +5,7 @@ import Foundation
 // Field names below are copied from that section; change them only with it.
 
 enum DictateStyle: String, CaseIterable, Identifiable, Codable {
-    case formal, professional, conversational, casual, verbatim
+    case formal, professional, conversational, casual, romantic, verbatim
     var id: String { rawValue }
     var label: String { L("style.\(rawValue)") }
 }

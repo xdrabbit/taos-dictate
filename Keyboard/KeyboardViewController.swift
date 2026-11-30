@@ -29,8 +29,14 @@ final class KeyboardViewController: UIInputViewController {
     private var micRowView: UIView?
 
     private static let accent = UIColor(red: 0.86, green: 0.38, blue: 0.20, alpha: 1)
-    private static let styles = ["formal", "professional", "conversational", "casual", "verbatim"]
-    private static let baseHeight: CGFloat = 236
+    private static let styles = ["formal", "professional", "conversational", "casual", "romantic", "verbatim"]
+    private static let baseHeight: CGFloat = 276
+    /// One-tap replies (Liz: "sometimes one just wants to write 'ok'"), in the user's language.
+    private static var quickReplies: [String] {
+        SharedPrefs.myLanguage == "es"
+            ? ["OK", "👍", "Sí", "No", "Ya voy", "Gracias", "❤️", "Te amo", "Jajaja"]
+            : ["OK", "👍", "Yes", "No", "On my way", "Thanks", "❤️", "Love you", "Haha"]
+    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -117,6 +123,8 @@ final class KeyboardViewController: UIInputViewController {
         delete.addTarget(self, action: #selector(deleteUp), for: [.touchUpInside, .touchUpOutside, .touchCancel])
         let ret = key(nil, symbol: "return", action: #selector(returnTapped))
 
+        let quick = quickRow()
+
         let bottomRow = UIStackView(arrangedSubviews: [globe, decode, space, delete, ret])
         bottomRow.spacing = 6
         space.widthAnchor.constraint(greaterThanOrEqualTo: bottomRow.widthAnchor, multiplier: 0.30).isActive = true
@@ -150,13 +158,13 @@ final class KeyboardViewController: UIInputViewController {
         // The text view is the one flexible piece: it gets whatever room is left.
         panelText.setContentHuggingPriority(.defaultLow, for: .vertical)
         panelText.setContentCompressionResistancePriority(.defaultLow, for: .vertical)
-        for v in [status, micRow, bottomRow, panelButtons] as [UIView] {
+        for v in [status, micRow, quick, bottomRow, panelButtons] as [UIView] {
             v.setContentHuggingPriority(.required, for: .vertical)
             v.setContentCompressionResistancePriority(.required, for: .vertical)
         }
         micRowView = micRow
 
-        let stack = UIStackView(arrangedSubviews: [panel, status, micRow, bottomRow])
+        let stack = UIStackView(arrangedSubviews: [panel, status, micRow, quick, bottomRow])
         stack.axis = .vertical
         stack.spacing = 10
         stack.translatesAutoresizingMaskIntoConstraints = false
@@ -180,6 +188,38 @@ final class KeyboardViewController: UIInputViewController {
         h.priority = UILayoutPriority(999)
         h.isActive = true
         heightConstraint = h
+    }
+
+    /// A sideways-scrolling row of quick replies.
+    private func quickRow() -> UIView {
+        let scroll = UIScrollView()
+        scroll.showsHorizontalScrollIndicator = false
+        let row = UIStackView()
+        row.spacing = 6
+        row.translatesAutoresizingMaskIntoConstraints = false
+        for text in Self.quickReplies {
+            var c = UIButton.Configuration.gray()
+            c.title = text
+            c.cornerStyle = .capsule
+            c.baseForegroundColor = .label
+            c.contentInsets = NSDirectionalEdgeInsets(top: 4, leading: 14, bottom: 4, trailing: 14)
+            c.buttonSize = .small
+            let b = UIButton(configuration: c, primaryAction: UIAction { [weak self] _ in self?.insert(text) })
+            b.accessibilityLabel = text
+            b.setContentHuggingPriority(.required, for: .horizontal)
+            b.setContentCompressionResistancePriority(.required, for: .horizontal)
+            row.addArrangedSubview(b)
+        }
+        scroll.addSubview(row)
+        NSLayoutConstraint.activate([
+            row.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor),
+            row.trailingAnchor.constraint(equalTo: scroll.contentLayoutGuide.trailingAnchor),
+            row.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor),
+            row.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor),
+            row.heightAnchor.constraint(equalTo: scroll.frameLayoutGuide.heightAnchor),
+            scroll.heightAnchor.constraint(equalToConstant: 34),
+        ])
+        return scroll
     }
 
     private func key(_ title: String?, symbol: String?, action: Selector?) -> UIButton {
