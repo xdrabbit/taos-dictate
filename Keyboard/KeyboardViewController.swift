@@ -36,12 +36,15 @@ final class KeyboardViewController: UIInputViewController {
     private static let accent = UIColor(red: 0.86, green: 0.38, blue: 0.20, alpha: 1)
     private static let styles = ["formal", "professional", "conversational", "casual", "romantic", "verbatim"]
     private static let baseHeight: CGFloat = 276
-    /// One-tap replies (Liz: "sometimes one just wants to write 'ok'"), in the user's language.
+    /// One-tap replies (Liz: "sometimes one just wants to write 'ok'"), in the user's language:
+    /// the short answers, then their own recent emojis, then the longer phrases.
     private static var quickReplies: [String] {
-        SharedPrefs.myLanguage == "es"
-            ? ["OK", "👍", "Sí", "No", "Ya voy", "Gracias", "❤️", "Te amo", "Jajaja"]
-            : ["OK", "👍", "Yes", "No", "On my way", "Thanks", "❤️", "Love you", "Haha"]
+        let es = SharedPrefs.myLanguage == "es"
+        let short = es ? ["OK", "Sí", "No"] : ["OK", "Yes", "No"]
+        let long = es ? ["Ya voy", "Gracias", "Te amo", "Jajaja"] : ["On my way", "Thanks", "Love you", "Haha"]
+        return short + RecentEmojis.list + long
     }
+    private let quickStack = UIStackView()
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -64,6 +67,9 @@ final class KeyboardViewController: UIInputViewController {
             return
         }
         #endif
+        // Emojis they typed on Apple's emoji keyboard since we were last up.
+        RecentEmojis.learn(from: textDocumentProxy.documentContextBeforeInput ?? "")
+        fillQuickRow()
         refresh()
         // Belt and braces: Darwin notifications can be missed while we're off screen.
         poll = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in self?.refresh() }
@@ -203,22 +209,10 @@ final class KeyboardViewController: UIInputViewController {
     private func quickRow() -> UIView {
         let scroll = UIScrollView()
         scroll.showsHorizontalScrollIndicator = false
-        let row = UIStackView()
+        let row = quickStack
         row.spacing = 6
         row.translatesAutoresizingMaskIntoConstraints = false
-        for text in Self.quickReplies {
-            var c = UIButton.Configuration.gray()
-            c.title = text
-            c.cornerStyle = .capsule
-            c.baseForegroundColor = .label
-            c.contentInsets = NSDirectionalEdgeInsets(top: 4, leading: 14, bottom: 4, trailing: 14)
-            c.buttonSize = .small
-            let b = UIButton(configuration: c, primaryAction: UIAction { [weak self] _ in self?.insert(text) })
-            b.accessibilityLabel = text
-            b.setContentHuggingPriority(.required, for: .horizontal)
-            b.setContentCompressionResistancePriority(.required, for: .horizontal)
-            row.addArrangedSubview(b)
-        }
+        fillQuickRow()
         scroll.addSubview(row)
         NSLayoutConstraint.activate([
             row.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor),
@@ -229,6 +223,27 @@ final class KeyboardViewController: UIInputViewController {
             scroll.heightAnchor.constraint(equalToConstant: 34),
         ])
         return scroll
+    }
+
+    /// (Re)builds the quick row. Only when the keyboard comes up, so nothing moves under a finger.
+    private func fillQuickRow() {
+        quickStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        for text in Self.quickReplies {
+            let emoji = text.count == 1 && text.first!.isEmoji
+            var c = UIButton.Configuration.gray()
+            c.title = text
+            c.cornerStyle = .capsule
+            c.baseForegroundColor = .label
+            c.contentInsets = emoji
+                ? NSDirectionalEdgeInsets(top: 4, leading: 8, bottom: 4, trailing: 8)
+                : NSDirectionalEdgeInsets(top: 4, leading: 14, bottom: 4, trailing: 14)
+            c.buttonSize = .small
+            let b = UIButton(configuration: c, primaryAction: UIAction { [weak self] _ in self?.insert(text) })
+            b.accessibilityLabel = text
+            b.setContentHuggingPriority(.required, for: .horizontal)
+            b.setContentCompressionResistancePriority(.required, for: .horizontal)
+            quickStack.addArrangedSubview(b)
+        }
     }
 
     private func key(_ title: String?, symbol: String?, action: Selector?) -> UIButton {
@@ -364,6 +379,7 @@ final class KeyboardViewController: UIInputViewController {
             t = " " + t
         }
         textDocumentProxy.insertText(t)
+        RecentEmojis.learn(from: text)
         UINotificationFeedbackGenerator().notificationOccurred(.success)
     }
 
