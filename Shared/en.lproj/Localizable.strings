@@ -141,8 +141,9 @@
 "mac.copied_instead" = "Copied — press ⌘V. Allow TAOS to type for you to skip this.";
 "mac.hud_listening" = "Listening…";
 "mac.listening_tapped" = "Listening — tap Right ⌥ to finish";
-"mac.hud_hint_held" = "Let go to type · ⇧ switches language";
+"mac.hud_hint_held" = "Let go to type · ⇧ language for this app";
 "mac.hud_hint_tapped" = "Tap Right ⌥ to type · ⇧ language · esc cancels";
+"mac.forget_apps" = "Same output in every app (forget %d app choices)";
 
 /* Formats */
 "format.title" = "Format";

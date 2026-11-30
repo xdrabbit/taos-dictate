@@ -6,17 +6,24 @@ import ApplicationServices
 ///  - hold it, talk, let go → typed where the cursor is;
 ///  - tap it (let go within a moment) → keeps listening hands-free; tap again → typed.
 /// While listening, Shift flips the output between the spoken language and the
-/// other language; Escape stops without typing anything.
+/// other language, and TAOS remembers that choice for the app you're typing in
+/// (Messages in Spanish, the terminal unchanged). Escape stops without typing.
 @MainActor
 final class HoldToTalk: ObservableObject {
     enum Phase: Equatable { case idle, listening, working }
 
     @Published private(set) var phase: Phase = .idle
     @Published private(set) var message: String?
-    /// nil = same language as spoken. Shared with the menu's Output picker.
+    /// The default output (nil = same language as spoken), for apps with no
+    /// choice of their own. The menu's Output picker.
     @Published var target: String? = SharedPrefs.target {
-        didSet { SharedPrefs.target = target; refreshHUD() }
+        didSet { SharedPrefs.target = target }
     }
+    /// How many apps have their own output language (the menu's reset line).
+    @Published private(set) var perAppCount = AppLanguages.count
+    /// This dictation's app and output.
+    private var app: (id: String, name: String)?
+    private var activeTarget: String?
     @Published private(set) var trusted = AXIsProcessTrusted()
 
     /// One request is one chunk on the server: stop and send at 4:30.
@@ -105,6 +112,9 @@ final class HoldToTalk: ObservableObject {
         }
         message = nil
         tapped = false
+        let front = NSWorkspace.shared.frontmostApplication
+        app = front?.bundleIdentifier.map { ($0, front?.localizedName ?? $0) }
+        activeTarget = app.flatMap { AppLanguages.choice(for: $0.id) } ?? target
         Task {
             guard await MacRecorder.permission() else {
                 message = L("error.mic_denied")
@@ -163,15 +173,25 @@ final class HoldToTalk: ObservableObject {
         HUD.shared.hide()
     }
 
-    /// Shift while listening: same language ⇄ the other language.
+    /// Shift while listening: same language ⇄ the other language, remembered
+    /// for this app.
     private func swapOutput() {
         guard phase == .listening else { return }
-        target = target == nil ? SharedPrefs.otherLanguage : nil
+        activeTarget = activeTarget == nil ? SharedPrefs.otherLanguage : nil
+        if let app { AppLanguages.set(activeTarget, for: app.id); perAppCount = AppLanguages.count }
         NSSound(named: "Morse")?.play()
+        refreshHUD()
+    }
+
+    /// Back to the default output everywhere.
+    func forgetPerAppLanguages() {
+        AppLanguages.clear()
+        perAppCount = 0
     }
 
     private var outputLabel: String {
-        target.map { Language.named($0).label } ?? L("speak.same")
+        let lang = activeTarget.map { Language.named($0).label } ?? L("speak.same")
+        return app.map { "\(lang) · \($0.name)" } ?? lang
     }
 
     private func refreshHUD() {
@@ -204,7 +224,7 @@ final class HoldToTalk: ObservableObject {
                     audio: take.url,
                     source: SharedPrefs.myLanguage,
                     style: DictateStyle(rawValue: SharedPrefs.style) ?? .professional,
-                    target: target
+                    target: activeTarget
                 )
                 if !Inserter.insert(result.styled) { message = L("mac.copied_instead") }
             } catch DictateError.signedOut {
@@ -261,4 +281,25 @@ final class MacRecorder {
 enum Feedback {
     static func start() { NSSound(named: "Tink")?.play() }
     static func stop() { NSSound(named: "Pop")?.play() }
+}
+
+/// The output language each app gets, remembered from Shift (kept on this Mac).
+/// Stored per bundle ID: "" = same language as spoken, a code = translate.
+/// An app with no entry uses the menu's default.
+enum AppLanguages {
+    private static let key = "taos.mac.outputByApp"
+    private static var all: [String: String] {
+        get { UserDefaults.standard.dictionary(forKey: key) as? [String: String] ?? [:] }
+        set { UserDefaults.standard.set(newValue, forKey: key) }
+    }
+
+    /// nil = no choice for this app (use the default); .some(nil) = Same.
+    static func choice(for app: String) -> String?? {
+        guard let v = all[app] else { return nil }
+        return .some(v.isEmpty ? nil : v)
+    }
+
+    static func set(_ target: String?, for app: String) { all[app] = target ?? "" }
+    static func clear() { all = [:] }
+    static var count: Int { all.count }
 }

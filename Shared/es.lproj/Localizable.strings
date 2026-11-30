@@ -141,8 +141,9 @@
 "mac.copied_instead" = "Copiado — pulsa ⌘V. Permite que TAOS escriba por ti para evitar este paso."; // pendiente de revisión por Liz
 "mac.hud_listening" = "Escuchando…"; // pendiente de revisión por Liz
 "mac.listening_tapped" = "Escuchando — toca ⌥ derecha para terminar"; // pendiente de revisión por Liz
-"mac.hud_hint_held" = "Suelta para escribir · ⇧ cambia el idioma"; // pendiente de revisión por Liz
+"mac.hud_hint_held" = "Suelta para escribir · ⇧ idioma de esta app"; // pendiente de revisión por Liz
 "mac.hud_hint_tapped" = "Toca ⌥ derecha para escribir · ⇧ idioma · esc cancela"; // pendiente de revisión por Liz
+"mac.forget_apps" = "Mismo idioma en todas las apps (olvidar %d)"; // pendiente de revisión por Liz
 
 /* Formatos — pendiente de revisión por Liz */
 "format.title" = "Formato";
