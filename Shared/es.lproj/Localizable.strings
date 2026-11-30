@@ -188,3 +188,4 @@
 "transfer.import_failed" = "No se pudo leer ese archivo. Elige un archivo TAOS-notes.";
 "transfer.export_failed" = "No se pudo crear el archivo. Inténtalo de nuevo.";
 "session.swipe_hint" = "¿No ves ◀ arriba? Desliza a la derecha sobre la barra de abajo"; // pendiente de revisión por Liz
+"kb.lost" = "TAOS se detuvo antes de terminar. Toca el micrófono para intentarlo otra vez."; // pendiente de revisión por Liz
