@@ -91,6 +91,10 @@ struct DecodeResult: Decodable, Equatable {
     let translation: String
     let notes: [String]
     let sourceLanguage: String?
+    /// A long message's gist, in the reader's language (absent for short ones).
+    let summary: String?
+    /// What the writer asks of the reader.
+    let asks: [String]?
 }
 
 enum DictateError: LocalizedError, Equatable {

@@ -323,8 +323,21 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     private func showPanel(_ m: DecodedMessage) {
-        let body = NSMutableAttributedString(string: m.translation, attributes: [
-            .font: UIFont.preferredFont(forTextStyle: .body), .foregroundColor: UIColor.label])
+        let body = NSMutableAttributedString()
+        let bold = UIFont.preferredFont(forTextStyle: .body).withTraits(.traitBold)
+        if let s = m.summary, !s.isEmpty {
+            body.append(NSAttributedString(string: s + "\n", attributes: [.font: bold, .foregroundColor: UIColor.label]))
+        }
+        if let asks = m.asks, !asks.isEmpty {
+            body.append(NSAttributedString(string: asks.map { "→ " + $0 }.joined(separator: "\n") + "\n", attributes: [
+                .font: bold, .foregroundColor: Self.accent]))
+        }
+        if body.length > 0 {
+            body.append(NSAttributedString(string: "\n" + L("decoder.translation") + "\n", attributes: [
+                .font: UIFont.preferredFont(forTextStyle: .footnote), .foregroundColor: UIColor.secondaryLabel]))
+        }
+        body.append(NSAttributedString(string: m.translation, attributes: [
+            .font: UIFont.preferredFont(forTextStyle: .body), .foregroundColor: UIColor.label]))
         if !m.notes.isEmpty {
             body.append(NSAttributedString(string: "\n\n" + L("decoder.notes") + "\n" +
                                            m.notes.map { "• " + $0 }.joined(separator: "\n"), attributes: [
@@ -386,5 +399,12 @@ final class KeyboardViewController: UIInputViewController {
             responder = r.next
         }
         status.text = L("keyboard.open_manually")
+    }
+}
+
+private extension UIFont {
+    func withTraits(_ traits: UIFontDescriptor.SymbolicTraits) -> UIFont {
+        guard let d = fontDescriptor.withSymbolicTraits(traits) else { return self }
+        return UIFont(descriptor: d, size: 0)
     }
 }

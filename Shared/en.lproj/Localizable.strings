@@ -42,6 +42,8 @@
 "decoder.translation" = "Translation";
 "decoder.cleaned" = "Cleaned up";
 "decoder.notes" = "Not clear in the original";
+"decoder.summary" = "The short version";
+"decoder.asks" = "Needs an answer";
 "settings.languages" = "Languages";
 "settings.my_language" = "My language";
 "settings.other_language" = "Other language";

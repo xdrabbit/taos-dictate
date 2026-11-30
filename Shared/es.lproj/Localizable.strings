@@ -42,6 +42,8 @@
 "decoder.translation" = "Traducción"; // pendiente de revisión por Liz
 "decoder.cleaned" = "Mensaje limpio"; // pendiente de revisión por Liz
 "decoder.notes" = "No queda claro en el original"; // pendiente de revisión por Liz
+"decoder.summary" = "En resumen"; // pendiente de revisión por Liz
+"decoder.asks" = "Necesita respuesta"; // pendiente de revisión por Liz
 "settings.languages" = "Idiomas"; // pendiente de revisión por Liz
 "settings.my_language" = "Mi idioma"; // pendiente de revisión por Liz
 "settings.other_language" = "Otro idioma"; // pendiente de revisión por Liz

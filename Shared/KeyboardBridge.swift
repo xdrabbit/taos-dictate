@@ -99,6 +99,8 @@ struct DecodedMessage: Codable {
     let cleaned: String
     let notes: [String]
     let sourceLanguage: String?
+    var summary: String? = nil
+    var asks: [String]? = nil
 }
 
 extension KeyboardBridge {
