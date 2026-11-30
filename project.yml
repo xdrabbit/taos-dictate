@@ -38,6 +38,7 @@ targets:
       - path: Shared
       # DEBUG -kbPreview hosts the keyboard inside the app to check its layout.
       - path: Keyboard/KeyboardViewController.swift
+      - path: Keyboard/RecentEmojis.swift
     dependencies:
       - package: Supabase
         product: Auth
@@ -67,6 +68,12 @@ targets:
         CFBundleLocalizations: [en, es]
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        # iPad: every orientation, so TAOS works in Split View and Slide Over.
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
         # Keeps recording for the TAOS keyboard after the user goes back to their chat.
         UIBackgroundModes: [audio]
         NSMicrophoneUsageDescription: "TAOS Dictate records your voice so it can turn what you say into clean text."
@@ -76,7 +83,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(TAOS_BUNDLE_ID)
-        TARGETED_DEVICE_FAMILY: "1"  # iPhone only (the Mac has its own app)
+        TARGETED_DEVICE_FAMILY: "1,2"  # iPhone and iPad (the Mac has its own app)
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
 
@@ -111,7 +118,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(TAOS_BUNDLE_ID).keyboard
-        TARGETED_DEVICE_FAMILY: "1"  # iPhone only (the Mac has its own app)
+        TARGETED_DEVICE_FAMILY: "1,2"  # iPhone and iPad (the Mac has its own app)
         APPLICATION_EXTENSION_API_ONLY: YES
 
   # Menu bar app for the Mac: hold Right Option, talk, let go — typed where the cursor is.
