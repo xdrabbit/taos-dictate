@@ -37,6 +37,19 @@ struct SettingsView: View {
                         Button { prepareExport() } label: { Label(L("transfer.export"), systemImage: "square.and.arrow.up") }
                     }
                     Button { importing = true } label: { Label(L("transfer.import"), systemImage: "square.and.arrow.down") }
+                    Button {
+                        Task {
+                            if let s = await NotesBackup.restore() {
+                                transferMessage = String(format: L("transfer.imported"), s.notes, s.liveNotes, s.notebooks)
+                            } else {
+                                transferMessage = L("backup.none")
+                            }
+                        }
+                    } label: { Label(L("backup.restore"), systemImage: "icloud.and.arrow.down") }
+                    LabeledContent(L("backup.title"), value: NotesBackup.lastBackup.map {
+                        $0.formatted(date: .abbreviated, time: .shortened)
+                    } ?? L("backup.never"))
+                    .font(.footnote)
                     if let transferMessage { Text(transferMessage).font(.footnote).foregroundStyle(.secondary) }
                 } header: { Text(L("transfer.title")) } footer: { Text(L("transfer.footer")) }
                 Section {

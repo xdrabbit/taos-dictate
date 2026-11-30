@@ -58,7 +58,7 @@ struct DecoderView: View {
                         }
                         VStack(alignment: .leading, spacing: 6) {
                             Text(L("decoder.translation")).font(.caption.bold()).foregroundStyle(.secondary)
-                            ResultCard(text: r.translation)
+                            ResultCard(text: r.translation, readLang: .some(Prefs.myLanguage))
                         }
                         VStack(alignment: .leading, spacing: 6) {
                             Text(L("decoder.cleaned") + (r.sourceLanguage.map { " · \($0)" } ?? ""))
@@ -88,7 +88,14 @@ struct DecoderView: View {
     /// The short version first: what it says, then what needs an answer.
     private func gist(_ r: DecodeResult) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label(L("decoder.summary"), systemImage: "text.badge.star").font(.subheadline.bold())
+            HStack {
+                Label(L("decoder.summary"), systemImage: "text.badge.star").font(.subheadline.bold())
+                Spacer()
+                if let s = r.summary, !s.isEmpty {
+                    ReadAloudButton(text: ([s] + (r.asks ?? [])).joined(separator: "\n"), lang: Prefs.myLanguage)
+                        .controlSize(.small)
+                }
+            }
             if let s = r.summary, !s.isEmpty {
                 Text(s).font(.body).textSelection(.enabled)
             }
