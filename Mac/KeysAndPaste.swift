@@ -16,7 +16,9 @@ final class HotkeyMonitor {
     private var monitors: [Any] = []
     private var isDown = false
 
-    init(onDown: @escaping () -> Void, onUp: @escaping () -> Void, onCancel: @escaping () -> Void,
+    /// onDown/onUp get the key event's own time (seconds since boot), so a tap is measured
+    /// by when the key really went up, not by when the main thread got to it.
+    init(onDown: @escaping (TimeInterval) -> Void, onUp: @escaping (TimeInterval) -> Void, onCancel: @escaping () -> Void,
          onShift: @escaping () -> Void, onEscape: @escaping () -> Void) {
         let flags: (NSEvent) -> Void = { [weak self] e in
             guard let self else { return }
@@ -28,7 +30,8 @@ final class HotkeyMonitor {
             let down = e.modifierFlags.rawValue & Self.rightOptionMask != 0
             guard down != self.isDown else { return }
             self.isDown = down
-            DispatchQueue.main.async { down ? onDown() : onUp() }
+            let t = e.timestamp
+            DispatchQueue.main.async { down ? onDown(t) : onUp(t) }
         }
         let key: (NSEvent) -> Void = { [weak self] e in
             guard let self else { return }
