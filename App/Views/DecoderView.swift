@@ -53,6 +53,9 @@ struct DecoderView: View {
                     }
 
                     if let r = result {
+                        if (r.summary?.isEmpty == false) || (r.asks?.isEmpty == false) {
+                            gist(r)
+                        }
                         VStack(alignment: .leading, spacing: 6) {
                             Text(L("decoder.translation")).font(.caption.bold()).foregroundStyle(.secondary)
                             ResultCard(text: r.translation)
@@ -80,6 +83,27 @@ struct DecoderView: View {
             .navigationTitle(L("tab.decoder"))
             .navigationBarTitleDisplayMode(.inline)
         }
+    }
+
+    /// The short version first: what it says, then what needs an answer.
+    private func gist(_ r: DecodeResult) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label(L("decoder.summary"), systemImage: "text.badge.star").font(.subheadline.bold())
+            if let s = r.summary, !s.isEmpty {
+                Text(s).font(.body).textSelection(.enabled)
+            }
+            if let asks = r.asks, !asks.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(L("decoder.asks")).font(.caption.bold()).foregroundStyle(.secondary)
+                    ForEach(asks, id: \.self) { a in
+                        Label(a, systemImage: "arrowshape.turn.up.left").font(.callout)
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding()
+        .background(Color.taosAccent.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
     }
 
     private func decode() async {

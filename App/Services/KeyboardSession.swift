@@ -200,7 +200,8 @@ final class KeyboardSession: ObservableObject {
             do {
                 let r = try await api.decode(raw: String(text.prefix(6000)), reader: reader, other: other)
                 KeyboardBridge.publishDecode(id: id, DecodedMessage(
-                    translation: r.translation, cleaned: r.cleaned, notes: r.notes, sourceLanguage: r.sourceLanguage))
+                    translation: r.translation, cleaned: r.cleaned, notes: r.notes, sourceLanguage: r.sourceLanguage,
+                    summary: r.summary, asks: r.asks))
                 setPhase(.idle)
             } catch {
                 fail((error as? DictateError)?.errorDescription ?? error.localizedDescription)
