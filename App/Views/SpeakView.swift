@@ -64,19 +64,25 @@ struct SpeakView: View {
         }
     }
 
+    /// The four tones in a 2×2 grid; Word for word on its own row below them.
     private var stylePills: some View {
-        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
-            ForEach(DictateStyle.allCases) { s in
-                Button { model.style = s } label: {
-                    Text(s.label)
-                        .font(.headline)
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                        .background(model.style == s ? Color.taosAccent : Color.secondary.opacity(0.15), in: Capsule())
-                        .foregroundStyle(model.style == s ? .white : .primary)
-                }
-                .buttonStyle(.plain)
+        VStack(spacing: 8) {
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
+                ForEach(DictateStyle.allCases.filter { $0 != .verbatim }) { stylePill($0) }
             }
+            stylePill(.verbatim)
         }
+    }
+
+    private func stylePill(_ s: DictateStyle) -> some View {
+        Button { model.style = s } label: {
+            Text(s.label)
+                .font(.headline)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .background(model.style == s ? Color.taosAccent : Color.secondary.opacity(0.15), in: Capsule())
+                .foregroundStyle(model.style == s ? .white : .primary)
+        }
+        .buttonStyle(.plain)
     }
 
     private var formatRow: some View {
