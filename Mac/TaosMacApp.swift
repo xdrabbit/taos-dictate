@@ -64,6 +64,10 @@ struct MenuContent: View {
             ForEach(Language.all) { Text($0.label).tag($0.code) }
         }
 
+        if talk.perAppCount > 0 {
+            Button(String(format: L("mac.forget_apps"), talk.perAppCount)) { talk.forgetPerAppLanguages() }
+        }
+
         SettingsLink { Text(L("mac.settings")) }
             .keyboardShortcut(",")
 
