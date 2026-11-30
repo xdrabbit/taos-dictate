@@ -37,7 +37,9 @@ final class HoldToTalk: ObservableObject {
     private let recorder = MacRecorder()
     private var hotkey: HotkeyMonitor?
     private var held = false
-    private var downAt = Date.distantPast
+    /// Key event times (NSEvent.timestamp, seconds since boot).
+    private var downAt: TimeInterval = 0
+    private var upAt: TimeInterval = 0
     /// Started by a tap: the next press of the key finishes.
     private var tapped = false
     private var capTimer: Timer?
@@ -91,8 +93,8 @@ final class HoldToTalk: ObservableObject {
 
     private func installHotkey() {
         hotkey = HotkeyMonitor(
-            onDown: { [weak self] in self?.keyDown() },
-            onUp: { [weak self] in self?.keyUp() },
+            onDown: { [weak self] t in self?.keyDown(at: t) },
+            onUp: { [weak self] t in self?.keyUp(at: t) },
             onCancel: { [weak self] in self?.cancel() },
             onShift: { [weak self] in self?.swapOutput() },
             onEscape: { [weak self] in self?.escape() }
@@ -101,9 +103,9 @@ final class HoldToTalk: ObservableObject {
 
     // MARK: Hold or tap to talk
 
-    private func keyDown() {
+    private func keyDown(at t: TimeInterval) {
         held = true
-        downAt = Date()
+        downAt = t
         if phase == .listening, tapped { finish(); return } // the second tap
         guard phase == .idle else { return }
         guard case .signedIn = auth.state else {
@@ -124,7 +126,7 @@ final class HoldToTalk: ObservableObject {
             // Let go before the mic was ready: a quick tap still starts hands-free;
             // a longer hold that already ended (e.g. the permission prompt) does not.
             if !held {
-                guard Date().timeIntervalSince(downAt) < Self.tapSeconds + 0.5 else { return }
+                guard upAt - downAt < Self.tapSeconds + 0.5 else { return }
                 tapped = true
             }
             do {
@@ -142,10 +144,13 @@ final class HoldToTalk: ObservableObject {
         }
     }
 
-    private func keyUp() {
+    private func keyUp(at t: TimeInterval) {
         held = false
+        upAt = t
         guard phase == .listening, !tapped else { return }
-        if Date().timeIntervalSince(downAt) < Self.tapSeconds {
+        // Measured between the key events themselves: starting the mic can hold up
+        // the main thread, and a tap must not turn into a too-short hold.
+        if upAt - downAt < Self.tapSeconds {
             tapped = true // a tap: keep listening until the next one
             refreshHUD()
         } else {
