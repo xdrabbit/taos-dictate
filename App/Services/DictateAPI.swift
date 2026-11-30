@@ -1,4 +1,7 @@
 import Foundation
+#if os(iOS)
+import UIKit
+#endif
 
 // Client for POST https://taoslite.com/api/dictate.
 // Contract: docs/dictate/CLAUDE.md → "API contract" in xdrabbit/taos-lite (PR #145).
@@ -229,6 +232,11 @@ struct DictateAPI {
     /// One attempt with 401 → refresh → retry once, plus one retry on 502/504/network.
     private func perform<T: Decodable>(timeout: TimeInterval, url: URL,
                                        configure: (inout URLRequest) -> Void) async throws -> T {
+        // Leaving TAOS mid-request (to paste in Messages) used to freeze the app and lose
+        // the answer; the server logs showed the same recording sent again minutes later.
+        // Ask iOS for time to finish.
+        let work = await BackgroundWork.begin()
+        defer { Task { await BackgroundWork.end(work) } }
         do {
             return try await attempt(timeout: timeout, url: url, configure: configure)
         } catch let e as DictateError where e.retryable {
@@ -322,4 +330,28 @@ struct MultipartForm {
 
 private extension Data {
     mutating func append(_ s: String) { append(Data(s.utf8)) }
+}
+
+/// Extra time from iOS so a request in flight finishes after the user leaves the app
+/// (UIApplication.beginBackgroundTask). Nothing on the Mac, where apps aren't frozen.
+enum BackgroundWork {
+    #if os(iOS)
+    @MainActor static func begin() -> UIBackgroundTaskIdentifier {
+        var id = UIBackgroundTaskIdentifier.invalid
+        id = UIApplication.shared.beginBackgroundTask(withName: "taos.dictate.request") {
+            // Out of time: give it back; the request fails and the caller shows an error.
+            UIApplication.shared.endBackgroundTask(id)
+            id = .invalid
+        }
+        return id
+    }
+
+    @MainActor static func end(_ id: UIBackgroundTaskIdentifier) {
+        guard id != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(id)
+    }
+    #else
+    static func begin() async -> Int { 0 }
+    static func end(_ id: Int) async {}
+    #endif
 }

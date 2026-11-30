@@ -17,6 +17,8 @@ final class KeyboardViewController: UIInputViewController {
     private var poll: Timer?
     /// We asked the app to stop and are waiting for text.
     private var waiting = false
+    /// When the session was first seen gone while we were waiting (a call, iOS closed TAOS).
+    private var lostSince: Date?
     /// Decoder: request in flight (kept in the App Group so a fresh keyboard still
     /// shows it after the user comes back from the app), and the panel for the answer.
     private var decodeID: String? {
@@ -214,6 +216,20 @@ final class KeyboardViewController: UIInputViewController {
         }
 
         let alive = KeyboardBridge.sessionAlive
+        // Waiting on a session that has gone: give it a few seconds, then say so instead
+        // of spinning forever.
+        if waiting && !alive {
+            if lostSince == nil { lostSince = Date() }
+            if let t = lostSince, Date().timeIntervalSince(t) > 6 {
+                waiting = false
+                lostSince = nil
+                setMic(.idle)
+                status.text = L("kb.lost")
+                return
+            }
+        } else {
+            lostSince = nil
+        }
         let phase: KeyboardBridge.Phase = alive ? KeyboardBridge.phase : (waiting ? .working : .idle)
         switch phase {
         case .listening:
