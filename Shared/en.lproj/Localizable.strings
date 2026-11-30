@@ -195,3 +195,7 @@
 "read.aloud" = "Read aloud";
 "read.stop" = "Stop reading";
 "error.playback" = "Couldn't play the voice. Try again.";
+"backup.title" = "Backed up to iCloud";
+"backup.never" = "Not yet";
+"backup.restore" = "Restore from iCloud";
+"backup.none" = "No iCloud backup found. Is iCloud Drive on?";

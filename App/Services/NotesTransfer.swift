@@ -25,6 +25,17 @@ enum NotesTransfer {
 
     /// Writes the export to a temporary file and returns it, for the share sheet.
     static func exportFile() throws -> URL {
+        let day = Date().formatted(.iso8601.year().month().day())
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("TAOS-notes-\(day).json")
+        try exportData().write(to: url, options: [.atomic, .completeFileProtection])
+        return url
+    }
+
+    /// Something worth keeping: any personal or Live note (the starter notebooks alone aren't).
+    static var hasNotes: Bool { !NotebookStore.shared.notes.isEmpty || !NotesStore.shared.notes.isEmpty }
+
+    /// The export as JSON (also what the iCloud backup stores).
+    static func exportData() throws -> Data {
         let export = NotesExport(
             exportedAt: Date(),
             notebooks: NotebookStore.shared.notebooks,
@@ -36,10 +47,7 @@ enum NotesTransfer {
             otherLanguage: SharedPrefs.otherLanguage,
             style: SharedPrefs.style
         )
-        let day = Date().formatted(.iso8601.year().month().day())
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("TAOS-notes-\(day).json")
-        try encoder.encode(export).write(to: url, options: [.atomic, .completeFileProtection])
-        return url
+        return try encoder.encode(export)
     }
 
     struct Summary { let notebooks: Int; let notes: Int; let liveNotes: Int }
@@ -49,7 +57,12 @@ enum NotesTransfer {
     static func importFile(_ url: URL) throws -> Summary {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-        let export = try decoder.decode(NotesExport.self, from: Data(contentsOf: url))
+        return try importData(Data(contentsOf: url))
+    }
+
+    /// Same as importFile, from bytes (the iCloud backup).
+    static func importData(_ data: Data) throws -> Summary {
+        let export = try decoder.decode(NotesExport.self, from: data)
         let counts = NotebookStore.shared.merge(notebooks: export.notebooks, notes: export.notes)
         var live = 0
         for n in export.liveNotes where !NotesStore.shared.notes.contains(where: { $0.id == n.id }) {

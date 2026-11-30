@@ -13,7 +13,13 @@ final class ReadAloud: NSObject, ObservableObject, AVAudioPlayerDelegate {
     var api: DictateAPI?
 
     /// What is playing (the text it was asked to read), and whether it is still loading.
-    @Published private(set) var playing: String?
+    @Published private(set) var playing: String? {
+        didSet {
+            // The keyboard shows ▶︎/■ from this.
+            KeyboardBridge.readPlaying = playing != nil
+            DarwinNotify.post(KeyboardBridge.Note.state)
+        }
+    }
     @Published private(set) var loading = false
     @Published private(set) var error: String?
 
@@ -34,21 +40,26 @@ final class ReadAloud: NSObject, ObservableObject, AVAudioPlayerDelegate {
         next?.cancel(); next = nil
         player?.stop(); player = nil
         queue = []
-        playing = nil
+        if playing != nil { playing = nil }
         loading = false
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        // The keyboard session owns the audio session while it's open; leave it be.
+        if !KeyboardSession.shared.isOpen {
+            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        }
     }
 
     private func start(_ text: String, lang: String?) {
         stop()
         guard let api, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
-        // The keyboard's microphone session and playback can't share the audio session.
-        if KeyboardSession.shared.isOpen { KeyboardSession.shared.end() }
-        do {
-            try AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
-            try AVAudioSession.sharedInstance().setActive(true)
-        } catch {
-            self.error = L("error.playback"); return
+        // While the keyboard session is open it already holds a playAndRecord session
+        // (and must keep its microphone); play through that. Otherwise set up playback.
+        if !KeyboardSession.shared.isOpen {
+            do {
+                try AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
+                try AVAudioSession.sharedInstance().setActive(true)
+            } catch {
+                self.error = L("error.playback"); return
+            }
         }
         error = nil
         playing = text

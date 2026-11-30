@@ -19,6 +19,7 @@
 		320FBD7E7B5FE77288A21B90 /* TaosDictateApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7716EFAEF7E49775F997B1D2 /* TaosDictateApp.swift */; };
 		3345DD209A7934090FDDF4B1 /* NotebooksView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9ED1954A9F679368CF007B8 /* NotebooksView.swift */; };
 		3C13AE7B698A6ACDB8493248 /* KeyboardPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53CA641C9292A978F0DEA019 /* KeyboardPreview.swift */; };
+		44276A90B0AA77BB61BF2CA5 /* NotesBackup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26E2A79B44E734DE56B9E90C /* NotesBackup.swift */; };
 		4848EB6F9460178914DF7073 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 30ADDA1B4BE956400728498B /* Assets.xcassets */; };
 		4B28C62AB283D44634847543 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = A5318925819282909AEF1546 /* Localizable.strings */; };
 		4EF51CEA465A8D6CABC885E0 /* SpeakModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F85F64C97A50ECEC1FDB7976 /* SpeakModel.swift */; };
@@ -89,6 +90,7 @@
 		0D9DF842B9BF03D1B0171548 /* TaosMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TaosMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		109F6583ECDC526C5C9DAD42 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		1C8A8B98C535025DCDA8627F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		26E2A79B44E734DE56B9E90C /* NotesBackup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesBackup.swift; sourceTree = "<group>"; };
 		2D137772B0F91E58EAD72C5D /* NotesNavigationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesNavigationTests.swift; sourceTree = "<group>"; };
 		2FC4B167808D2EE480180EF8 /* LiveView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveView.swift; sourceTree = "<group>"; };
 		3077E04EF21F5FB0B60D501A /* TaosMac.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = TaosMac.entitlements; sourceTree = "<group>"; };
@@ -232,6 +234,7 @@
 				F9267BADEA55C14B00D1A0CF /* LiveModel.swift */,
 				348A6D9417C4D695464ED6AD /* LiveRecorder.swift */,
 				AFC95937C74381D90EDE2538 /* Notebooks.swift */,
+				26E2A79B44E734DE56B9E90C /* NotesBackup.swift */,
 				7D96805C7CCE2C1675BAEAD8 /* NotesTransfer.swift */,
 				F70C9188FFF2C298CF3F4E95 /* Prefs.swift */,
 				A3DD12B010689B837AC190E0 /* ReadAloud.swift */,
@@ -492,6 +495,7 @@
 				D3D428159537825E8CAAACB3 /* LiveView.swift in Sources */,
 				933689BB64A20CE4D20FFF2F /* Notebooks.swift in Sources */,
 				3345DD209A7934090FDDF4B1 /* NotebooksView.swift in Sources */,
+				44276A90B0AA77BB61BF2CA5 /* NotesBackup.swift in Sources */,
 				7B74A2AF7A491C529AFD3CDA /* NotesTransfer.swift in Sources */,
 				F957792EA2285893A2AD0A55 /* Prefs.swift in Sources */,
 				54CF2941547C9A4452BDC709 /* ReadAloud.swift in Sources */,

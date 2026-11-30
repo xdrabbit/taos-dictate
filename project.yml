@@ -48,6 +48,13 @@ targets:
       properties:
         com.apple.security.application-groups:
           - $(TAOS_APP_GROUP)
+        # Notes backup (App/Services/NotesBackup.swift): a private iCloud Documents container.
+        com.apple.developer.icloud-container-identifiers:
+          - iCloud.$(TAOS_BUNDLE_ID)
+        com.apple.developer.icloud-services:
+          - CloudDocuments
+        com.apple.developer.ubiquity-container-identifiers:
+          - iCloud.$(TAOS_BUNDLE_ID)
     info:
       path: App/Info.plist
       properties:

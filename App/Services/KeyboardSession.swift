@@ -99,7 +99,9 @@ final class KeyboardSession: ObservableObject {
         guard !isOpen else { return }
         do {
             let s = AVAudioSession.sharedInstance()
-            try s.setCategory(.record, mode: .default)
+            // playAndRecord, not record: the keyboard's Decode panel can ask us to read a
+            // message aloud while the session (and its microphone) stays open.
+            try s.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetoothA2DP])
             try s.setActive(true)
             let input = engine.inputNode
             let format = input.outputFormat(forBus: 0)
@@ -221,6 +223,11 @@ final class KeyboardSession: ObservableObject {
         }
         DarwinNotify.observe(KeyboardBridge.Note.stop) { [weak self] in self?.stopListening() }
         DarwinNotify.observe(KeyboardBridge.Note.end) { [weak self] in self?.end() }
+        DarwinNotify.observe(KeyboardBridge.Note.read) { [weak self] in
+            guard let self, self.isOpen, let text = KeyboardBridge.readText else { return }
+            self.lastActivity = Date()
+            ReadAloud.shared.toggle(text, lang: SharedPrefs.myLanguage)
+        }
         DarwinNotify.observe(KeyboardBridge.Note.decode) { [weak self] in
             guard let self else { return }
             if self.isOpen { self.decodePending() } else { self.fail(L("kb.session_closed")) }

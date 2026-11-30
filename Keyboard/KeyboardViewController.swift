@@ -19,6 +19,9 @@ final class KeyboardViewController: UIInputViewController {
     private var waiting = false
     /// When the session was first seen gone while we were waiting (a call, iOS closed TAOS).
     private var lostSince: Date?
+    /// The message in the Decode panel, and its 🔊.
+    private var panelMessage: DecodedMessage?
+    private let readButton = UIButton(type: .system)
     /// Decoder: request in flight (kept in the App Group so a fresh keyboard still
     /// shows it after the user comes back from the app), and the panel for the answer.
     private var decodeID: String? {
@@ -146,7 +149,11 @@ final class KeyboardViewController: UIInputViewController {
         let reply = key(L("kb.reply"), symbol: "mic.fill", action: #selector(replyTapped))
         reply.configuration?.baseBackgroundColor = Self.accent
         reply.configuration?.baseForegroundColor = .white
-        let panelButtons = UIStackView(arrangedSubviews: [close, reply])
+        readButton.configuration = key(nil, symbol: "speaker.wave.2.fill", action: nil).configuration
+        readButton.addTarget(self, action: #selector(readTapped), for: .touchUpInside)
+        readButton.accessibilityLabel = L("read.aloud")
+        readButton.widthAnchor.constraint(equalToConstant: 52).isActive = true
+        let panelButtons = UIStackView(arrangedSubviews: [close, readButton, reply])
         panelButtons.spacing = 8
         close.widthAnchor.constraint(equalToConstant: 52).isActive = true
         panel.axis = .vertical
@@ -239,6 +246,7 @@ final class KeyboardViewController: UIInputViewController {
 
     private func refresh() {
         updatePills()
+        readButton.configuration?.image = UIImage(systemName: KeyboardBridge.readPlaying ? "stop.fill" : "speaker.wave.2.fill")
 
         guard hasFullAccess else {
             setMic(.idle, enabled: false)
@@ -379,6 +387,7 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     private func showPanel(_ m: DecodedMessage) {
+        panelMessage = m
         let body = NSMutableAttributedString()
         let bold = UIFont.preferredFont(forTextStyle: .body).withTraits(.traitBold)
         if let s = m.summary, !s.isEmpty {
@@ -407,7 +416,22 @@ final class KeyboardViewController: UIInputViewController {
         view.setNeedsLayout()
     }
 
+    /// Ask TAOS (which holds the audio) to read the panel aloud: the short version
+    /// when there is one, else the translation. Tap again to stop.
+    @objc private func readTapped() {
+        guard let m = panelMessage else { return }
+        guard KeyboardBridge.sessionAlive else { status.text = L("kb.tap_to_start"); return }
+        if !KeyboardBridge.readPlaying {
+            let short = [m.summary ?? ""] + (m.asks ?? [])
+            let text = (m.summary?.isEmpty == false) ? short.filter { !$0.isEmpty }.joined(separator: "\n") : m.translation
+            KeyboardBridge.readText = text
+        }
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        DarwinNotify.post(KeyboardBridge.Note.read)
+    }
+
     @objc private func closePanel() {
+        if KeyboardBridge.readPlaying { DarwinNotify.post(KeyboardBridge.Note.read) }
         panel.isHidden = true
         status.isHidden = false
         micRowView?.isHidden = false

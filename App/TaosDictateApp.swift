@@ -3,6 +3,7 @@ import SwiftUI
 @main
 struct TaosDictateApp: App {
     @StateObject private var auth = AuthManager()
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
@@ -29,6 +30,10 @@ struct TaosDictateApp: App {
                 }
             }
             .environmentObject(auth)
+            .task { NotesBackup.restoreIfFresh() }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .background { NotesBackup.save() }
+            }
             .tint(Color.taosAccent)
             // The TAOS keyboard's mic opens taosdictate://session. Handled here, not in
             // RootView, so a cold launch (still restoring sign-in) isn't lost.

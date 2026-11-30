@@ -15,6 +15,7 @@ enum KeyboardBridge {
         static let stop  = "com.taoslite.dictate.kb.stop"    // keyboard → app
         static let end   = "com.taoslite.dictate.kb.end"     // keyboard → app
         static let decode = "com.taoslite.dictate.kb.decode" // keyboard → app
+        static let read = "com.taoslite.dictate.kb.read"     // keyboard → app: read aloud / stop
         static let state = "com.taoslite.dictate.app.state"  // app → keyboard
     }
 
@@ -34,6 +35,19 @@ enum KeyboardBridge {
         static let decodeResJSON = "kb.decode.result.json"
         static let decodeAwaiting = "kb.decode.awaiting"
         static let decodeAwaitingAt = "kb.decode.awaiting.at"
+        static let readText = "kb.read.text"
+        static let readPlaying = "kb.read.playing"
+    }
+
+    // MARK: Read aloud (the keyboard asks; the app, which holds the audio session, plays)
+
+    static var readText: String? {
+        get { defaults?.string(forKey: K.readText) }
+        set { defaults?.set(newValue, forKey: K.readText) }
+    }
+    static var readPlaying: Bool {
+        get { defaults?.bool(forKey: K.readPlaying) ?? false }
+        set { defaults?.set(newValue, forKey: K.readPlaying) }
     }
 
     static var defaults: UserDefaults? { UserDefaults(suiteName: TaosConfig.appGroup) }

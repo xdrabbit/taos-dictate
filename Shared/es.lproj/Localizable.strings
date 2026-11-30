@@ -195,3 +195,7 @@
 "read.aloud" = "Leer en voz alta"; // pendiente de revisión por Liz
 "read.stop" = "Dejar de leer"; // pendiente de revisión por Liz
 "error.playback" = "No se pudo reproducir la voz. Inténtalo otra vez."; // pendiente de revisión por Liz
+"backup.title" = "Copia en iCloud"; // pendiente de revisión por Liz
+"backup.never" = "Todavía no"; // pendiente de revisión por Liz
+"backup.restore" = "Restaurar desde iCloud"; // pendiente de revisión por Liz
+"backup.none" = "No hay copia en iCloud. ¿Está activado iCloud Drive?"; // pendiente de revisión por Liz
