@@ -181,7 +181,7 @@ struct PersonalNoteView: View {
                             Text(note.format == .markdown ? markdown(note.body) : AttributedString(note.body))
                                 .textSelection(.enabled)
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding()
+                                .padding().readableWidth()
                         }
                     }
                 }

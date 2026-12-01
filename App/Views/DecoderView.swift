@@ -77,7 +77,7 @@ struct DecoderView: View {
                         }
                     }
                 }
-                .padding()
+                .padding().readableWidth()
             }
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle(L("tab.decoder"))
