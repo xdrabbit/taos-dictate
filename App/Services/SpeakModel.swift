@@ -38,6 +38,12 @@ final class SpeakModel: ObservableObject {
         self.onSignedOut = onSignedOut
         recorder.onChunk = { [weak self] chunk in self?.job?.add(chunk) }
         recorder.onAutoStop = { [weak self] last in self?.finish(last: last) }
+        if RecordingTest.mode == "speak" {
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(3)); await start(); RecordingTest.log("recording")
+                try? await Task.sleep(for: .seconds(RecordingTest.seconds)); toggle(); RecordingTest.log("stopped")
+            }
+        }
         #if DEBUG
         // Simulator self-test: launch with -micSelfTest to start and stop the recorder once.
         if ProcessInfo.processInfo.arguments.contains("-micSelfTest") {
@@ -128,6 +134,7 @@ final class SpeakModel: ObservableObject {
     // MARK: Results
 
     private func show(_ r: DictateResult) {
+        RecordingTest.log("RAW: \(r.raw)")
         result = r
         error = nil
         SharedResult.save(r.styled)
