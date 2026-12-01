@@ -26,6 +26,7 @@ final class DictationJob {
             defer { try? FileManager.default.removeItem(at: chunk.url) }
             do {
                 let r = try await api.chunk(audio: chunk.url, source: source, index: chunk.index, ms: chunk.ms)
+                RecordingTest.log("chunk \(chunk.index) ms=\(chunk.ms): \(r.chunk.text)")
                 return .text(r.chunk.text, ms: chunk.ms)
             } catch {
                 // Contract: a failed earlier chunk does not abandon the dictation.

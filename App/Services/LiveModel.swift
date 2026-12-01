@@ -134,6 +134,12 @@ final class LiveModel: ObservableObject {
         self.onSignedOut = onSignedOut
         recorder.onPiece = { [weak self] p in self?.enqueue(p) }
         recorder.onInterrupted = { [weak self] in self?.stop() }
+        if RecordingTest.mode == "live" {
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(3)); await start(); RecordingTest.log("listening")
+                try? await Task.sleep(for: .seconds(RecordingTest.seconds)); stop(); RecordingTest.log("stopped")
+            }
+        }
     }
 
     func toggle() {
@@ -205,6 +211,7 @@ final class LiveModel: ObservableObject {
                                 text: r.text, textLang: r.textLang)
             seq += 1
             lines.append(line)
+            RecordingTest.log("line: \(line.heard)")
             keepOnline(line)
         } catch DictateError.nothingHeard {
             // a cough, a door: nothing to show
