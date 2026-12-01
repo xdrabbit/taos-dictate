@@ -35,7 +35,7 @@ struct SpeakView: View {
                         .font(.footnote)
                     }
                 }
-                .padding()
+                .padding().readableWidth()
             }
             .navigationTitle(L("tab.speak"))
             .navigationBarTitleDisplayMode(.inline)

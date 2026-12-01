@@ -57,7 +57,7 @@ struct LiveView: View {
                         .buttonStyle(.plain)
                 }
             }
-            .padding()
+            .padding().readableWidth()
         }
         .frame(maxHeight: .infinity)
     }
@@ -109,7 +109,7 @@ struct LiveView: View {
                     }
                     if let error = model.error { Text(error).font(.footnote).foregroundStyle(.red) }
                 }
-                .padding()
+                .padding().readableWidth()
             }
             .onChange(of: model.lines.count) { _, _ in
                 withAnimation { proxy.scrollTo(model.lines.last?.id, anchor: .bottom) }
@@ -294,7 +294,7 @@ struct NoteDetailView: View {
                         SubtitleRow(line: line, translated: line.text != line.heard)
                     }
                 }
-                .padding()
+                .padding().readableWidth()
             }
             .navigationTitle(note.title.isEmpty ? L("live.untitled") : note.title)
             .navigationBarTitleDisplayMode(.inline)
