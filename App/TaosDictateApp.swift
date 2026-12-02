@@ -53,3 +53,24 @@ struct TaosDictateApp: App {
 extension Color {
     static let taosAccent = Color(red: 0.86, green: 0.38, blue: 0.20)
 }
+
+/// The record button stays TAOS orange; while recording it breathes an orange glow.
+struct RecordingGlow: ViewModifier {
+    let on: Bool
+    @State private var bright = false
+
+    func body(content: Content) -> some View {
+        content
+            .shadow(color: Color.taosAccent.opacity(on ? (bright ? 0.9 : 0.35) : 0), radius: bright ? 34 : 14)
+            .onAppear(perform: update)
+            .onChange(of: on) { _, _ in update() }
+    }
+
+    private func update() {
+        if on {
+            withAnimation(.easeInOut(duration: 1.1).repeatForever(autoreverses: true)) { bright = true }
+        } else {
+            withAnimation(.easeOut(duration: 0.3)) { bright = false }
+        }
+    }
+}

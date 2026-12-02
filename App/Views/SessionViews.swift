@@ -22,9 +22,9 @@ struct SessionGuideView: View {
 
             ZStack {
                 Circle()
-                    .fill(session.phase == .listening ? Color.red : Color.taosAccent)
+                    .fill(Color.taosAccent)
                     .frame(width: 150, height: 150)
-                    .shadow(color: .red.opacity(session.phase == .listening ? 0.5 : 0), radius: 24)
+                    .modifier(RecordingGlow(on: session.phase == .listening))
                 if session.phase == .working {
                     ProgressView().tint(.white).scaleEffect(1.6)
                 } else {
