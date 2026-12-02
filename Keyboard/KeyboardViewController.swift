@@ -20,23 +20,17 @@ final class KeyboardViewController: UIInputViewController {
     private var waiting = false
     /// When the session was first seen gone while we were waiting (a call, iOS closed TAOS).
     private var lostSince: Date?
-    /// The message in the Decode panel, and its 🔊.
-    private var panelMessage: DecodedMessage?
-    private let readButton = UIButton(type: .system)
-    /// Decoder: request in flight (kept in the App Group so a fresh keyboard still
-    /// shows it after the user comes back from the app), and the panel for the answer.
-    private var decodeID: String? {
-        get { KeyboardBridge.awaitingDecode }
-        set { KeyboardBridge.awaitingDecode = newValue }
-    }
-    private let panel = UIStackView()
-    private let panelText = UITextView()
     private var heightConstraint: NSLayoutConstraint?
-    private var micRowView: UIView?
     /// The typing keys; they take the place of the mic, emoji and bottom rows.
     private var letters: LetterKeys?
     private var micViews: [UIView] = []
     private var typing = false
+    private let speller = Speller()
+    private let suggestBar = UIStackView()
+    private var statusHeight: NSLayoutConstraint?
+    /// The last autocorrection, undone by a delete straight after it.
+    private var corrected: (from: String, to: String, after: String)?
+    private var lastSpace = Date.distantPast
 
     private static let accent = UIColor(red: 0.86, green: 0.38, blue: 0.20, alpha: 1)
     private static let styles = ["formal", "professional", "conversational", "casual", "romantic", "verbatim"]
@@ -51,21 +45,8 @@ final class KeyboardViewController: UIInputViewController {
         DarwinNotify.observe(KeyboardBridge.Note.state) { [weak self] in self?.refresh() }
     }
 
-    #if DEBUG
-    /// The app's -kbPreview screen hosts this keyboard in the Simulator to check layout.
-    static var previewDecoded: DecodedMessage?
-    private var previewShown = false
-    #endif
-
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        #if DEBUG
-        if let m = Self.previewDecoded, !previewShown {
-            previewShown = true
-            showPanel(m)
-            return
-        }
-        #endif
         // Emojis they typed on Apple's emoji keyboard since we were last up.
         RecentEmojis.learn(from: textDocumentProxy.documentContextBeforeInput ?? "")
         fillQuickRow()
@@ -98,11 +79,11 @@ final class KeyboardViewController: UIInputViewController {
         status.numberOfLines = 2
         status.adjustsFontSizeToFitWidth = true
 
-        mic.layer.cornerRadius = 40
+        mic.layer.cornerRadius = 54
         mic.backgroundColor = Self.accent
         mic.tintColor = .white
         mic.setImage(UIImage(systemName: "mic.fill",
-                             withConfiguration: UIImage.SymbolConfiguration(pointSize: 32, weight: .bold)), for: .normal)
+                             withConfiguration: UIImage.SymbolConfiguration(pointSize: 44, weight: .bold)), for: .normal)
         mic.addTarget(self, action: #selector(micTapped), for: .touchUpInside)
         mic.accessibilityLabel = L("speak.start")
         mic.translatesAutoresizingMaskIntoConstraints = false
@@ -115,6 +96,8 @@ final class KeyboardViewController: UIInputViewController {
             c.cornerStyle = .capsule
             c.baseForegroundColor = .label
             c.titleLineBreakMode = .byTruncatingTail
+            c.contentInsets = NSDirectionalEdgeInsets(top: 8, leading: 6, bottom: 8, trailing: 6)
+            c.titleTextAttributesTransformer = .init { var a = $0; a.font = .systemFont(ofSize: 14, weight: .medium); return a }
             pill.configuration = c
         }
         stylePill.addTarget(self, action: #selector(cycleStyle), for: .touchUpInside)
@@ -128,8 +111,6 @@ final class KeyboardViewController: UIInputViewController {
         let globe = key(nil, symbol: "globe", action: nil)
         globe.addTarget(self, action: #selector(handleInputModeList(from:with:)), for: .allTouchEvents)
         globeButton = globe
-        let decode = key(L("kb.decode"), symbol: "text.magnifyingglass", action: #selector(decodeTapped))
-        decode.accessibilityHint = L("kb.decode_hint")
         let abc = key("ABC", symbol: nil, action: #selector(showLetters))
         let space = key(L("keyboard.space"), symbol: nil, action: #selector(spaceTapped))
         let delete = key(nil, symbol: "delete.left", action: nil)
@@ -139,48 +120,14 @@ final class KeyboardViewController: UIInputViewController {
 
         let quick = quickRow()
 
-        let bottomRow = UIStackView(arrangedSubviews: [globe, abc, decode, space, delete, ret])
+        let bottomRow = UIStackView(arrangedSubviews: [globe, abc, space, delete, ret])
         bottomRow.spacing = 6
-        space.widthAnchor.constraint(greaterThanOrEqualTo: bottomRow.widthAnchor, multiplier: 0.20).isActive = true
+        space.widthAnchor.constraint(greaterThanOrEqualTo: bottomRow.widthAnchor, multiplier: 0.34).isActive = true
 
-        panelText.isEditable = false
-        panelText.font = .preferredFont(forTextStyle: .body)
-        panelText.backgroundColor = .secondarySystemBackground
-        panelText.layer.cornerRadius = 10
-        panelText.textContainerInset = UIEdgeInsets(top: 8, left: 6, bottom: 8, right: 6)
-        // iOS 26 softly blurs a scroll view's edges; in a box this short that blurs the text itself.
-        if #available(iOS 26.0, *) {
-            for edge in [panelText.topEdgeEffect, panelText.bottomEdgeEffect,
-                         panelText.leftEdgeEffect, panelText.rightEdgeEffect] { edge.isHidden = true }
-        }
-        let close = key(nil, symbol: "xmark", action: #selector(closePanel))
-        close.accessibilityLabel = L("kb.close")
-        let reply = key(L("kb.reply"), symbol: "mic.fill", action: #selector(replyTapped))
-        reply.configuration?.baseBackgroundColor = Self.accent
-        reply.configuration?.baseForegroundColor = .white
-        readButton.configuration = key(nil, symbol: "speaker.wave.2.fill", action: nil).configuration
-        readButton.addTarget(self, action: #selector(readTapped), for: .touchUpInside)
-        readButton.accessibilityLabel = L("read.aloud")
-        readButton.widthAnchor.constraint(equalToConstant: 52).isActive = true
-        let panelButtons = UIStackView(arrangedSubviews: [close, readButton, reply])
-        panelButtons.spacing = 8
-        close.widthAnchor.constraint(equalToConstant: 52).isActive = true
-        panel.axis = .vertical
-        panel.spacing = 6
-        panel.addArrangedSubview(panelText)
-        panel.addArrangedSubview(panelButtons)
-        panel.isHidden = true
-        panelButtons.heightAnchor.constraint(equalToConstant: 40).isActive = true
-        // The panel takes the place of the status line and mic row, so the keyboard
-        // never changes height (iOS doesn't reliably resize a keyboard on screen).
-        // The text view is the one flexible piece: it gets whatever room is left.
-        panelText.setContentHuggingPriority(.defaultLow, for: .vertical)
-        panelText.setContentCompressionResistancePriority(.defaultLow, for: .vertical)
-        for v in [status, micRow, quick, bottomRow, panelButtons] as [UIView] {
+        for v in [status, micRow, quick, bottomRow] as [UIView] {
             v.setContentHuggingPriority(.required, for: .vertical)
             v.setContentCompressionResistancePriority(.required, for: .vertical)
         }
-        micRowView = micRow
         micViews = [micRow, quick, bottomRow]
 
         let letterGlobe = key(nil, symbol: "globe", action: nil)
@@ -190,15 +137,19 @@ final class KeyboardViewController: UIInputViewController {
         keys.isHidden = true
         keys.onType = { [weak self] text, replacing in
             guard let self else { return }
-            if replacing { self.textDocumentProxy.deleteBackward() }
-            self.textDocumentProxy.insertText(text)
+            self.typed(text, replacing: replacing)
         }
-        keys.onDeleteDown = { [weak self] in self?.deleteDown() }
+        keys.onDeleteDown = { [weak self] in self?.letterDelete() }
         keys.onDeleteUp = { [weak self] in self?.deleteUp() }
         keys.onMic = { [weak self] in self?.setTyping(false) }
         letters = keys
+        suggestBar.spacing = 6
+        suggestBar.distribution = .fillEqually
+        suggestBar.isHidden = true
+        suggestBar.heightAnchor.constraint(equalToConstant: 32).isActive = true
+        statusHeight = status.heightAnchor.constraint(equalToConstant: 32)
 
-        let stack = UIStackView(arrangedSubviews: [panel, status, keys, micRow, quick, bottomRow])
+        let stack = UIStackView(arrangedSubviews: [status, suggestBar, keys, micRow, quick, bottomRow])
         stack.axis = .vertical
         stack.spacing = 10
         stack.translatesAutoresizingMaskIntoConstraints = false
@@ -209,12 +160,12 @@ final class KeyboardViewController: UIInputViewController {
             stack.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -10),
             stack.topAnchor.constraint(equalTo: root.topAnchor, constant: 8),
             stack.bottomAnchor.constraint(equalTo: root.bottomAnchor, constant: -8),
-            mic.widthAnchor.constraint(equalToConstant: 80),
-            mic.heightAnchor.constraint(equalToConstant: 80),
+            mic.widthAnchor.constraint(equalToConstant: 108),
+            mic.heightAnchor.constraint(equalToConstant: 108),
             spinner.centerXAnchor.constraint(equalTo: mic.centerXAnchor),
             spinner.centerYAnchor.constraint(equalTo: mic.centerYAnchor),
             stylePill.widthAnchor.constraint(equalTo: translatePill.widthAnchor),
-            stylePill.widthAnchor.constraint(lessThanOrEqualTo: micRow.widthAnchor, multiplier: 0.33),
+            stylePill.widthAnchor.constraint(lessThanOrEqualTo: micRow.widthAnchor, multiplier: 0.32),
             bottomRow.heightAnchor.constraint(equalToConstant: 44),
         ])
         // Apple's way to change a keyboard's height: a constraint on the view itself.
@@ -279,7 +230,6 @@ final class KeyboardViewController: UIInputViewController {
     // MARK: Typing
 
     @objc private func showLetters() {
-        if !panel.isHidden { closePanel() }
         setTyping(true)
     }
 
@@ -287,28 +237,131 @@ final class KeyboardViewController: UIInputViewController {
         typing = on
         letters?.isHidden = !on
         micViews.forEach { $0.isHidden = on }
+        // The suggestions take the status line's place, at the same height, so no key moves.
+        statusHeight?.isActive = on
+        if on {
+            speller.known.formUnion(SharedPrefs.words.map { $0.lowercased() })
+            requestSupplementaryLexicon { [weak self] lexicon in
+                let words = lexicon.entries.flatMap { [$0.userInput.lowercased(), $0.documentText.lowercased()] }
+                DispatchQueue.main.async { self?.speller.known.formUnion(words) }
+            }
+        }
         updateShift()
+        updateSuggestions()
     }
 
     override func textDidChange(_ textInput: UITextInput?) {
         super.textDidChange(textInput)
         updateShift()
+        updateSuggestions()
+    }
+
+    // MARK: Suggestions and autocorrect
+
+    /// The word being typed, right before the cursor.
+    private var currentWord: String {
+        String((textDocumentProxy.documentContextBeforeInput ?? "").reversed()
+            .prefix { $0.isLetter || $0 == "'" || $0 == "’" }.reversed())
+    }
+
+    /// Off where the field says so, and for emails and web addresses.
+    private var correcting: Bool {
+        if textDocumentProxy.autocorrectionType == .no { return false }
+        return ![.emailAddress, .URL, .webSearch].contains(textDocumentProxy.keyboardType ?? .default)
+    }
+
+    private func check(_ word: String) -> (suggestions: [String], sure: String?) {
+        guard correcting else { return ([], nil) }
+        return speller.check(word, languages: [SharedPrefs.myLanguage, SharedPrefs.otherLanguage])
+    }
+
+    private func replaceWord(_ old: String, with new: String) {
+        for _ in old { textDocumentProxy.deleteBackward() }
+        textDocumentProxy.insertText(new)
+    }
+
+    private func typed(_ text: String, replacing: Bool) {
+        corrected = nil
+        if replacing { textDocumentProxy.deleteBackward() }
+        let endsWord = text == " " || text == "\n" || [".", ",", "?", "!", ";", ":"].contains(text)
+        let word = currentWord
+        // A capital in mid-sentence is a name: suggest, don't change it.
+        let name = word.first?.isUppercase == true && !atSentenceStart(beforeWord: word)
+        if endsWord, !word.isEmpty, !name, let fix = check(word).sure {
+            replaceWord(word, with: fix)
+            corrected = (word, fix, text)
+        }
+        if text == " ", Date().timeIntervalSince(lastSpace) < 0.7,
+           let before = textDocumentProxy.documentContextBeforeInput, before.hasSuffix(" "),
+           let c = before.dropLast().last, c.isLetter || c.isNumber || c == ")" {
+            textDocumentProxy.deleteBackward()
+            textDocumentProxy.insertText(". ")
+            lastSpace = .distantPast
+        } else {
+            textDocumentProxy.insertText(text)
+            lastSpace = text == " " ? Date() : .distantPast
+        }
+        updateShift()
+        updateSuggestions()
+    }
+
+    /// A delete straight after an autocorrection puts back what was typed, and leaves it alone from then on.
+    private func letterDelete() {
+        lastSpace = .distantPast
+        if let c = corrected, (textDocumentProxy.documentContextBeforeInput ?? "").hasSuffix(c.to + c.after) {
+            corrected = nil
+            replaceWord(c.to + c.after, with: c.from + c.after)
+            speller.known.insert(c.from.lowercased())
+            updateSuggestions()
+            return
+        }
+        corrected = nil
+        deleteDown()
+        updateSuggestions()
+    }
+
+    private func atSentenceStart(beforeWord word: String) -> Bool {
+        let before = String((textDocumentProxy.documentContextBeforeInput ?? "").dropLast(word.count))
+        return startsSentence(before)
+    }
+
+    private func startsSentence(_ before: String) -> Bool {
+        before.isEmpty || before.hasSuffix("\n")
+            || before.range(of: "[.!?…]\\s+$", options: .regularExpression) != nil
+    }
+
+    private func updateSuggestions() {
+        let word = currentWord
+        let found = typing && !word.isEmpty ? check(word).suggestions : []
+        suggestBar.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        for s in found {
+            let b = key(s, symbol: nil, action: nil)
+            b.configuration?.titleLineBreakMode = .byTruncatingTail
+            b.addAction(UIAction { [weak self] _ in
+                guard let self else { return }
+                self.replaceWord(self.currentWord, with: s)
+                self.textDocumentProxy.insertText(" ")
+                self.corrected = nil
+                self.updateShift()
+                self.updateSuggestions()
+            }, for: .touchUpInside)
+            suggestBar.addArrangedSubview(b)
+        }
+        suggestBar.isHidden = found.isEmpty
+        status.isHidden = !found.isEmpty
     }
 
     private func updateShift() {
         guard typing else { return }
         let wanted = textDocumentProxy.autocapitalizationType ?? .sentences
         let before = textDocumentProxy.documentContextBeforeInput ?? ""
-        let start = before.isEmpty || before.hasSuffix("\n")
-            || before.range(of: "[.!?…]\\s+$", options: .regularExpression) != nil
-        letters?.updateShift(sentenceStart: wanted != .none && start)
+        letters?.updateShift(sentenceStart: wanted != .none && startsSentence(before))
     }
 
     // MARK: State
 
     private func refresh() {
         updatePills()
-        readButton.configuration?.image = UIImage(systemName: KeyboardBridge.readPlaying ? "stop.fill" : "speaker.wave.2.fill")
 
         guard hasFullAccess else {
             setMic(.idle, enabled: false)
@@ -320,11 +373,6 @@ final class KeyboardViewController: UIInputViewController {
             insert(text)
             waiting = false
         }
-        if let id = decodeID, let m = KeyboardBridge.decodeResult(for: id) {
-            decodeID = nil
-            showPanel(m)
-        }
-
         let alive = KeyboardBridge.sessionAlive
         // Waiting on a session that has gone: give it a few seconds, then say so instead
         // of spinning forever.
@@ -348,16 +396,14 @@ final class KeyboardViewController: UIInputViewController {
             status.text = String(format: L("kb.listening"), secs / 60, secs % 60)
         case .working:
             setMic(.working)
-            status.text = L(decodeID != nil ? "session.decoding" : "speak.working")
+            status.text = L("speak.working")
         case .error:
             setMic(.idle)
             waiting = false
-            decodeID = nil
             status.text = KeyboardBridge.error ?? L("kb.tap_to_talk")
         case .idle:
             setMic(.idle)
-            status.text = decodeID != nil ? L("session.decoding")
-                : L(alive ? "kb.tap_to_talk" : "kb.tap_to_start")
+            status.text = L(alive ? "kb.tap_to_talk" : "kb.tap_to_start")
         }
     }
 
@@ -369,7 +415,7 @@ final class KeyboardViewController: UIInputViewController {
         mic.imageView?.alpha = look == .working ? 0 : 1
         let icon = look == .listening ? "stop.fill" : "mic.fill"
         mic.setImage(UIImage(systemName: icon,
-                             withConfiguration: UIImage.SymbolConfiguration(pointSize: 32, weight: .bold)), for: .normal)
+                             withConfiguration: UIImage.SymbolConfiguration(pointSize: 44, weight: .bold)), for: .normal)
         mic.accessibilityLabel = L(look == .listening ? "speak.stop" : "speak.start")
         if look == .working { spinner.startAnimating() } else { spinner.stopAnimating() }
     }
@@ -430,85 +476,6 @@ final class KeyboardViewController: UIInputViewController {
         UINotificationFeedbackGenerator().notificationOccurred(.success)
     }
 
-    // MARK: Decoder
-
-    /// Decode what the user copied (long-press a message → Copy).
-    @objc private func decodeTapped() {
-        guard hasFullAccess else { return }
-        guard let text = UIPasteboard.general.string?.trimmingCharacters(in: .whitespacesAndNewlines),
-              !text.isEmpty else {
-            status.text = L("kb.copy_first")
-            return
-        }
-        decodeID = KeyboardBridge.requestDecode(text)
-        status.text = L("session.decoding")
-        if KeyboardBridge.sessionAlive {
-            DarwinNotify.post(KeyboardBridge.Note.decode)
-        } else {
-            openApp(decode: true)
-        }
-    }
-
-    private func showPanel(_ m: DecodedMessage) {
-        setTyping(false)
-        panelMessage = m
-        let body = NSMutableAttributedString()
-        let bold = UIFont.preferredFont(forTextStyle: .body).withTraits(.traitBold)
-        if let s = m.summary, !s.isEmpty {
-            body.append(NSAttributedString(string: s + "\n", attributes: [.font: bold, .foregroundColor: UIColor.label]))
-        }
-        if let asks = m.asks, !asks.isEmpty {
-            body.append(NSAttributedString(string: asks.map { "→ " + $0 }.joined(separator: "\n") + "\n", attributes: [
-                .font: bold, .foregroundColor: Self.accent]))
-        }
-        if body.length > 0 {
-            body.append(NSAttributedString(string: "\n" + L("decoder.translation") + "\n", attributes: [
-                .font: UIFont.preferredFont(forTextStyle: .footnote), .foregroundColor: UIColor.secondaryLabel]))
-        }
-        body.append(NSAttributedString(string: m.translation, attributes: [
-            .font: UIFont.preferredFont(forTextStyle: .body), .foregroundColor: UIColor.label]))
-        if !m.notes.isEmpty {
-            body.append(NSAttributedString(string: "\n\n" + L("decoder.notes") + "\n" +
-                                           m.notes.map { "• " + $0 }.joined(separator: "\n"), attributes: [
-                .font: UIFont.preferredFont(forTextStyle: .footnote), .foregroundColor: UIColor.secondaryLabel]))
-        }
-        panelText.attributedText = body
-        panelText.setContentOffset(.zero, animated: false)
-        status.isHidden = true
-        micRowView?.isHidden = true
-        panel.isHidden = false
-        view.setNeedsLayout()
-    }
-
-    /// Ask TAOS (which holds the audio) to read the panel aloud: the short version
-    /// when there is one, else the translation. Tap again to stop.
-    @objc private func readTapped() {
-        guard let m = panelMessage else { return }
-        guard KeyboardBridge.sessionAlive else { status.text = L("kb.tap_to_start"); return }
-        if !KeyboardBridge.readPlaying {
-            let short = [m.summary ?? ""] + (m.asks ?? [])
-            let text = (m.summary?.isEmpty == false) ? short.filter { !$0.isEmpty }.joined(separator: "\n") : m.translation
-            KeyboardBridge.readText = text
-        }
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
-        DarwinNotify.post(KeyboardBridge.Note.read)
-    }
-
-    @objc private func closePanel() {
-        if KeyboardBridge.readPlaying { DarwinNotify.post(KeyboardBridge.Note.read) }
-        panel.isHidden = true
-        status.isHidden = false
-        micRowView?.isHidden = false
-        refresh()
-    }
-
-    /// Answer in your language; it goes out in theirs (turns the translate pill on).
-    @objc private func replyTapped() {
-        SharedPrefs.target = SharedPrefs.otherLanguage
-        closePanel()
-        micTapped()
-    }
-
     @objc private func spaceTapped() { textDocumentProxy.insertText(" ") }
     @objc private func returnTapped() { textDocumentProxy.insertText("\n") }
 
@@ -531,11 +498,11 @@ final class KeyboardViewController: UIInputViewController {
     /// This walks the responder chain to the host UIApplication and calls its public
     /// open(_:options:completionHandler:). Not private API, but Apple could stop it working;
     /// if it does, the status line tells the user to open the app themselves.
-    private func openApp(decode: Bool = false) {
+    private func openApp() {
         var responder: UIResponder? = self
         while let r = responder {
             if let app = r as? UIApplication {
-                app.open(URL(string: decode ? "taosdictate://session?decode=1" : "taosdictate://session")!, options: [:]) { [weak self] ok in
+                app.open(URL(string: "taosdictate://session")!, options: [:]) { [weak self] ok in
                     if !ok { self?.status.text = L("keyboard.open_manually") }
                 }
                 return
@@ -543,12 +510,5 @@ final class KeyboardViewController: UIInputViewController {
             responder = r.next
         }
         status.text = L("keyboard.open_manually")
-    }
-}
-
-private extension UIFont {
-    func withTraits(_ traits: UIFontDescriptor.SymbolicTraits) -> UIFont {
-        guard let d = fontDescriptor.withSymbolicTraits(traits) else { return self }
-        return UIFont(descriptor: d, size: 0)
     }
 }

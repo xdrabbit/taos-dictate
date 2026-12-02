@@ -40,6 +40,7 @@ targets:
       - path: Keyboard/KeyboardViewController.swift
       - path: Keyboard/RecentEmojis.swift
       - path: Keyboard/LetterKeys.swift
+      - path: Keyboard/Speller.swift
     dependencies:
       - package: Supabase
         product: Auth

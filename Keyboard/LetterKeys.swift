@@ -68,7 +68,8 @@ final class LetterKeys: UIView {
             rows.addArrangedSubview(charRow("zxcvbnm", leading: s, trailing: deleteKey()))
         }
         let mic = special(symbol: "mic.fill") { [weak self] in self?.onMic?() }
-        mic.configuration?.baseForegroundColor = UIColor(red: 0.86, green: 0.38, blue: 0.20, alpha: 1)
+        mic.configuration?.baseBackgroundColor = UIColor(red: 0.86, green: 0.38, blue: 0.20, alpha: 1)
+        mic.configuration?.baseForegroundColor = .white
         mic.accessibilityLabel = L("speak.start")
         let page = special(title: numbers ? "ABC" : "123") { [weak self] in
             guard let self else { return }
