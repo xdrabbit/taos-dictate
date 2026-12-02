@@ -14,8 +14,8 @@
 "lang.pt" = "Portuguese";
 "lang.it" = "Italian";
 "lang.de" = "German";
-"signin.subtitle" = "Sign in with your TAOS account. We'll email you a 6-digit code.";
-"signin.code_sent" = "Check your email and enter the 6-digit code.";
+"signin.subtitle" = "Sign in with your TAOS account. We'll email you a sign-in code.";
+"signin.code_sent" = "Check your email and enter the code.";
 "signin.email" = "Email";
 "signin.send_code" = "Send code";
 "signin.code" = "123456";

@@ -126,6 +126,12 @@ final class AACFileWriter {
     /// Finishes the file (releasing AVAudioFile writes its header) and returns it.
     func close() -> AudioChunk {
         file = nil
+        #if DEBUG
+        if RecordingTest.mode != nil {
+            let readable = (try? AVAudioFile(forReading: url)).map { Double($0.length) / $0.fileFormat.sampleRate } ?? -1
+            RecordingTest.log(String(format: "closed file %d: wrote %.2f s, file holds %.2f s", index, seconds, readable))
+        }
+        #endif
         return AudioChunk(index: index, url: url, ms: ms)
     }
 
