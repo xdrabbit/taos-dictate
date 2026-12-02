@@ -14,8 +14,8 @@
 "lang.pt" = "Portugués"; // pendiente de revisión por Liz
 "lang.it" = "Italiano"; // pendiente de revisión por Liz
 "lang.de" = "Alemán"; // pendiente de revisión por Liz
-"signin.subtitle" = "Inicia sesión con tu cuenta de TAOS. Te enviaremos un código de 6 dígitos por correo."; // pendiente de revisión por Liz
-"signin.code_sent" = "Revisa tu correo y escribe el código de 6 dígitos."; // pendiente de revisión por Liz
+"signin.subtitle" = "Inicia sesión con tu cuenta de TAOS. Te enviaremos un código por correo."; // pendiente de revisión por Liz
+"signin.code_sent" = "Revisa tu correo y escribe el código."; // pendiente de revisión por Liz
 "signin.email" = "Correo electrónico"; // pendiente de revisión por Liz
 "signin.send_code" = "Enviar código"; // pendiente de revisión por Liz
 "signin.code" = "123456"; // pendiente de revisión por Liz
