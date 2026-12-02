@@ -49,20 +49,21 @@ final class WebMic: NSObject {
     var seconds: Double { Double(bytes) / 32_000 }
 
     private var web: WKWebView?
-    private var ready = false
     private var started = false
     private var lastAudio = Date()
     private var file: FileHandle?
     private var beat: Timer?
     private var giveUp: Timer?
+    private var hadMusic = false
 
     /// The web view has to be in the keyboard's view for WebKit to capture.
     func start(in view: UIView) {
         capturing = true; started = false; bytes = 0
+        hadMusic = AVAudioSession.sharedInstance().isOtherAudioPlaying
+        Self.audioLog("start: music playing \(hadMusic)")
         giveUp = Timer.scheduledTimer(withTimeInterval: 5, repeats: false) { [weak self] _ in
             MainActor.assumeIsolated { self?.failed(.busy) }
         }
-        if web != nil { if ready { begin() }; return }
         let c = WKWebViewConfiguration()
         c.allowsInlineMediaPlayback = true
         c.mediaTypesRequiringUserActionForPlayback = []
@@ -87,16 +88,51 @@ final class WebMic: NSObject {
         capturing = false
         try? file?.close()
         file = nil
-        web?.evaluateJavaScript("stopCapture(); 0")
+        closePage()
     }
 
-    func tearDown() {
-        stop()
-        web?.configuration.userContentController.removeScriptMessageHandler(forName: "cap")
-        web?.removeFromSuperview()
+    /// The page goes after every dictation: while it lives, WebKit can keep the audio.
+    private func closePage() {
+        guard let w = web else { return }
         web = nil
-        ready = false
+        w.uiDelegate = nil
+        w.navigationDelegate = nil
+        w.configuration.userContentController.removeScriptMessageHandler(forName: "cap")
+        w.evaluateJavaScript("stopCapture(); 0")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { w.removeFromSuperview() }
+        guard hadMusic else { return }
+        hadMusic = false
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
+            if self?.capturing != true { Self.giveBackAudio() }
+        }
     }
+
+    /// WebKit lets go of the audio without telling other apps, so music stays off. Taking it
+    /// for a moment and letting go with the notice is what tells them to carry on.
+    private static func giveBackAudio() {
+        DispatchQueue.global(qos: .userInitiated).async {
+            let s = AVAudioSession.sharedInstance()
+            audioLog("after stop: music playing \(s.isOtherAudioPlaying)")
+            guard !s.isOtherAudioPlaying else { return }
+            do {
+                try s.setCategory(.playback, mode: .default)
+                try s.setActive(true)
+                try s.setActive(false, options: .notifyOthersOnDeactivation)
+                audioLog("notice sent")
+            } catch { audioLog("notice failed: \(error)") }
+            DispatchQueue.global().asyncAfter(deadline: .now() + 3) {
+                audioLog("3 s later: music playing \(s.isOtherAudioPlaying)")
+            }
+        }
+    }
+
+    // TEMPORARY, remove before the PR: did the music come back?
+    private static func audioLog(_ s: String) {
+        let d = KeyboardBridge.defaults
+        d?.set(((d?.stringArray(forKey: "kb.audio.log") ?? []) + ["\(Date().formatted(date: .omitted, time: .standard)) \(s)"]).suffix(40).map { $0 }, forKey: "kb.audio.log")
+    }
+
+    func tearDown() { stop() }
 
     private func begin() {
         guard capturing else { return }
@@ -109,8 +145,9 @@ final class WebMic: NSObject {
                 if self.started, Date().timeIntervalSince(self.lastAudio) > 3 { self.cut() }
             }
         }
-        web?.evaluateJavaScript("startCapture(); 0") { [weak self] _, e in
-            if e != nil { MainActor.assumeIsolated { self?.failed(.unavailable) } }
+        let w = web
+        w?.evaluateJavaScript("startCapture(); 0") { [weak self] _, e in
+            MainActor.assumeIsolated { if e != nil, self?.web === w { self?.failed(.unavailable) } }
         }
     }
 
@@ -137,7 +174,6 @@ final class WebMic: NSObject {
         guard let d = body as? [String: Any], let type = d["type"] as? String else { return }
         switch type {
         case "ready":
-            ready = true
             begin()
         case "started":
             guard capturing else { return }
