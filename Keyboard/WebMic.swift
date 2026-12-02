@@ -195,9 +195,10 @@ final class WebMic: NSObject {
       let done = false, stream, ctx, src, proc, sink, dog;
       const as = navigator.audioSession, prev = as?.type ?? 'auto';
       const clean = () => { if (done) return; done = true; clearInterval(dog);
+        // First: WebKit keeps the audio session, and music stays off, while a type is set.
+        try { if (as) as.type = prev; } catch (_) {}
         if (proc) { proc.onaudioprocess = null; proc.disconnect(); } src?.disconnect(); sink?.disconnect();
-        stream?.getTracks().forEach(t => t.stop()); ctx?.close().catch(() => {});
-        try { if (as) as.type = prev; } catch (_) {} };
+        stream?.getTracks().forEach(t => t.stop()); ctx?.close().catch(() => {}); };
       const cut = r => { if (!done) { clean(); post({type: 'interrupted', reason: r}); } };
       stopC = clean;
       try {
