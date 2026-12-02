@@ -130,8 +130,8 @@ final class LetterKeys: UIView {
         return b
     }
 
-    /// TAOS's touch: a key lights up blue-green, like something glowing in the sea, and fades.
-    private static let glowColor = UIColor(red: 0.25, green: 0.95, blue: 0.85, alpha: 1)
+    /// TAOS's touch: a key lights up in the TAOS orange, like an ember, and fades.
+    private static let glowColor = UIColor(red: 0.86, green: 0.38, blue: 0.20, alpha: 1)
 
     private func glow(_ key: UIView) {
         let v = UIView(frame: key.convert(key.bounds, to: self))
