@@ -478,7 +478,28 @@ final class KeyboardViewController: UIInputViewController {
     private func setMic(_ look: MicLook, enabled: Bool = true) {
         mic.isEnabled = enabled && look != .working
         mic.alpha = enabled ? 1 : 0.4
-        mic.backgroundColor = look == .listening ? .systemRed : Self.accent
+        // Orange throughout; while listening it breathes, like the keys' glow.
+        mic.backgroundColor = Self.accent
+        if look == .listening {
+            if mic.layer.animation(forKey: "pulse") == nil {
+                mic.layer.shadowColor = Self.accent.cgColor
+                mic.layer.shadowOffset = .zero
+                let radius = CABasicAnimation(keyPath: "shadowRadius")
+                radius.fromValue = 6; radius.toValue = 22
+                let glow = CABasicAnimation(keyPath: "shadowOpacity")
+                glow.fromValue = 0.35; glow.toValue = 0.95
+                let pulse = CAAnimationGroup()
+                pulse.animations = [radius, glow]
+                pulse.duration = 1.1
+                pulse.autoreverses = true
+                pulse.repeatCount = .infinity
+                pulse.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+                mic.layer.add(pulse, forKey: "pulse")
+            }
+        } else {
+            mic.layer.removeAnimation(forKey: "pulse")
+            mic.layer.shadowOpacity = 0
+        }
         mic.imageView?.alpha = look == .working ? 0 : 1
         let icon = look == .listening ? "stop.fill" : "mic.fill"
         mic.setImage(UIImage(systemName: icon,

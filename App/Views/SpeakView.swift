@@ -112,9 +112,9 @@ struct SpeakView: View {
             Button(action: model.toggle) {
                 ZStack {
                     Circle()
-                        .fill(model.phase == .recording ? Color.red : Color.taosAccent)
+                        .fill(Color.taosAccent)
                         .frame(width: 168, height: 168)
-                        .shadow(color: (model.phase == .recording ? Color.red : .clear).opacity(0.5), radius: 24)
+                        .modifier(RecordingGlow(on: model.phase == .recording))
                     if model.phase == .working {
                         ProgressView().tint(.white).scaleEffect(1.8)
                     } else {
