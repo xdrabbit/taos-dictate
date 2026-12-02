@@ -1,3 +1,4 @@
+import AVFAudio
 import SwiftUI
 
 @main
@@ -33,6 +34,8 @@ struct TaosDictateApp: App {
             .task { NotesBackup.restoreIfFresh() }
             .onChange(of: scenePhase) { _, phase in
                 if phase == .background { NotesBackup.save() }
+                // Also on the way out: permission may have been given while TAOS was open.
+                if phase != .inactive { SharedPrefs.micGranted = AVAudioApplication.shared.recordPermission == .granted }
             }
             .tint(Color.taosAccent)
             // The TAOS keyboard's mic opens taosdictate://session. Handled here, not in

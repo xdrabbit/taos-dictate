@@ -8,14 +8,21 @@
 
 /* Begin PBXBuildFile section */
 		02FC9C060D2486BB504BC7AE /* KeyboardBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D4E2D10A3FB11F7D1F45CB6 /* KeyboardBridge.swift */; };
+		0376A30A7EF758F6179B34BB /* DictateAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2381681BCBC3B390B797B58 /* DictateAPI.swift */; };
 		066EAD8EC8FECF636BBBD44A /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = A5318925819282909AEF1546 /* Localizable.strings */; };
 		06CC7677CA33FF39899F894E /* LiveModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9267BADEA55C14B00D1A0CF /* LiveModel.swift */; };
+		088B54AE7A14208B75242929 /* WebMic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C5CF3F5C30C3183A4D9339D /* WebMic.swift */; };
+		0950A099904435079FFBDC9A /* Speller.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0F69C1520A45F0F9CC609F0 /* Speller.swift */; };
 		0CF05E3A55A627CD503A1D70 /* KeyboardViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B011E9F30A0F3B80F8418793 /* KeyboardViewController.swift */; };
+		0D10B741E9811D149A80268B /* Auth in Frameworks */ = {isa = PBXBuildFile; productRef = F84A17485BDA3341C591EA32 /* Auth */; };
+		0D2A8B4A7A4F526ED7AA74B4 /* AuthManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F33F046514D032FAE77A2053 /* AuthManager.swift */; };
 		0FDFC2C2185DE0637D61AAB6 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 1186883962AF277028B228D1 /* InfoPlist.strings */; };
 		109FF1EF2BA4BAEB42FC961E /* SessionViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4665E6605AB286FAAEA3449A /* SessionViews.swift */; };
 		16211FA13AB911C02035716C /* Shared.swift in Sources */ = {isa = PBXBuildFile; fileRef = D67111C3D5AAE96BB8EECD55 /* Shared.swift */; };
 		1C1337620CAA926FFDD5FCBD /* MacViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9BF3715986986B24F58AEB1 /* MacViews.swift */; };
+		20AC971D91009E635F74F8E0 /* WebMic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C5CF3F5C30C3183A4D9339D /* WebMic.swift */; };
 		26F304DF71163BE2932DD0CE /* HoldToTalk.swift in Sources */ = {isa = PBXBuildFile; fileRef = E250B22A0B06C9C30E71FB53 /* HoldToTalk.swift */; };
+		312F844E7E5A0A03071E7FCF /* Speller.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0F69C1520A45F0F9CC609F0 /* Speller.swift */; };
 		320FBD7E7B5FE77288A21B90 /* TaosDictateApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7716EFAEF7E49775F997B1D2 /* TaosDictateApp.swift */; };
 		3345DD209A7934090FDDF4B1 /* NotebooksView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9ED1954A9F679368CF007B8 /* NotebooksView.swift */; };
 		3C13AE7B698A6ACDB8493248 /* KeyboardPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53CA641C9292A978F0DEA019 /* KeyboardPreview.swift */; };
@@ -23,7 +30,9 @@
 		4659FFA6C09D8CB67194DD03 /* RecordingTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EDE170EBBE63404DC743719 /* RecordingTest.swift */; };
 		4848EB6F9460178914DF7073 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 30ADDA1B4BE956400728498B /* Assets.xcassets */; };
 		4B28C62AB283D44634847543 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = A5318925819282909AEF1546 /* Localizable.strings */; };
+		4C134B2AE0199DD9958B574F /* PendingDictation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2378D6B9B7B6AEEDEC6D977F /* PendingDictation.swift */; };
 		4EF51CEA465A8D6CABC885E0 /* SpeakModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F85F64C97A50ECEC1FDB7976 /* SpeakModel.swift */; };
+		51581817C14101F690C6539F /* PendingDictation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2378D6B9B7B6AEEDEC6D977F /* PendingDictation.swift */; };
 		546BACCEAAC67FAE821A2A6F /* DictateAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2381681BCBC3B390B797B58 /* DictateAPI.swift */; };
 		54CF2941547C9A4452BDC709 /* ReadAloud.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3DD12B010689B837AC190E0 /* ReadAloud.swift */; };
 		6062CFE6D33E84B8988B614F /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69C57D053F6A95367349D183 /* RootView.swift */; };
@@ -34,11 +43,13 @@
 		7DC3803B3CA2BE482D8A34EB /* ChunkedRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B7496C5B20C50859913B69C /* ChunkedRecorder.swift */; };
 		7E5A6F6AE7D1FD9BBAE666E2 /* KeyboardBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D4E2D10A3FB11F7D1F45CB6 /* KeyboardBridge.swift */; };
 		8050451DEFAE1EA9B00C6E93 /* DecoderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCDADBFDEF5289191958FBF6 /* DecoderView.swift */; };
+		86FA229D0551D3145F03F699 /* PendingDictation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2378D6B9B7B6AEEDEC6D977F /* PendingDictation.swift */; };
 		8C6664EF5BDD2BC6DA6CE002 /* TaosMacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F740E3E31F4425119E596983 /* TaosMacApp.swift */; };
 		933689BB64A20CE4D20FFF2F /* Notebooks.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFC95937C74381D90EDE2538 /* Notebooks.swift */; };
 		995EFE8FF5F09EC49F58AAFD /* Shared.swift in Sources */ = {isa = PBXBuildFile; fileRef = D67111C3D5AAE96BB8EECD55 /* Shared.swift */; };
 		9BCEB3F32DC6AEF8ACA93716 /* Shared.swift in Sources */ = {isa = PBXBuildFile; fileRef = D67111C3D5AAE96BB8EECD55 /* Shared.swift */; };
 		A47DBB0A28800DB9591F306B /* Auth in Frameworks */ = {isa = PBXBuildFile; productRef = 9775AA8D23D88C257F6DEFE2 /* Auth */; };
+		A9B03AEAB621726DBE2D1A1F /* LetterKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 992F794E2DF74C68E08179C2 /* LetterKeys.swift */; };
 		AFE0D8470553269AE520E264 /* NotesNavigationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D137772B0F91E58EAD72C5D /* NotesNavigationTests.swift */; };
 		BCC01F91DFEBAE1EA8506C76 /* MicStream.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2187CD808E2E12F87D8ADF84 /* MicStream.swift */; };
 		BF19DBD94440F8E364D655D5 /* TaosKeyboard.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 6DA0836B90EF6FF93805E813 /* TaosKeyboard.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -48,6 +59,7 @@
 		D3D428159537825E8CAAACB3 /* LiveView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FC4B167808D2EE480180EF8 /* LiveView.swift */; };
 		DA89459806CF56E0D6E41485 /* LiveRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 348A6D9417C4D695464ED6AD /* LiveRecorder.swift */; };
 		DE27AF6DD0DE8BCD14EE65FB /* ReadableWidth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CF522C946215FC4182ACD4E /* ReadableWidth.swift */; };
+		DE8FF3095E4F6CD59B7C3923 /* LetterKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 992F794E2DF74C68E08179C2 /* LetterKeys.swift */; };
 		E0DD1BB7F4B8DDBAEE44BDEA /* KeysAndPaste.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BD6C962BCA31F9358061AED /* KeysAndPaste.swift */; };
 		E394A3FDF686F8DDA33C1406 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = A5318925819282909AEF1546 /* Localizable.strings */; };
 		E7B0BF870F71EDCE112BE2A6 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 109F6583ECDC526C5C9DAD42 /* SettingsView.swift */; };
@@ -96,7 +108,9 @@
 		109F6583ECDC526C5C9DAD42 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		1C8A8B98C535025DCDA8627F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		2187CD808E2E12F87D8ADF84 /* MicStream.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicStream.swift; sourceTree = "<group>"; };
+		2378D6B9B7B6AEEDEC6D977F /* PendingDictation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PendingDictation.swift; sourceTree = "<group>"; };
 		26E2A79B44E734DE56B9E90C /* NotesBackup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesBackup.swift; sourceTree = "<group>"; };
+		2C5CF3F5C30C3183A4D9339D /* WebMic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebMic.swift; sourceTree = "<group>"; };
 		2D137772B0F91E58EAD72C5D /* NotesNavigationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesNavigationTests.swift; sourceTree = "<group>"; };
 		2FC4B167808D2EE480180EF8 /* LiveView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveView.swift; sourceTree = "<group>"; };
 		3077E04EF21F5FB0B60D501A /* TaosMac.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = TaosMac.entitlements; sourceTree = "<group>"; };
@@ -119,6 +133,7 @@
 		8B7496C5B20C50859913B69C /* ChunkedRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChunkedRecorder.swift; sourceTree = "<group>"; };
 		8BD6C962BCA31F9358061AED /* KeysAndPaste.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeysAndPaste.swift; sourceTree = "<group>"; };
 		97FF8586E2B5826BF52E8E73 /* RecentEmojis.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentEmojis.swift; sourceTree = "<group>"; };
+		992F794E2DF74C68E08179C2 /* LetterKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LetterKeys.swift; sourceTree = "<group>"; };
 		9C598F3B56C5158B955638E6 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		9FE330A6FDEA1D3B8D327100 /* SpeakView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeakView.swift; sourceTree = "<group>"; };
 		A3DD12B010689B837AC190E0 /* ReadAloud.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadAloud.swift; sourceTree = "<group>"; };
@@ -131,6 +146,7 @@
 		D2381681BCBC3B390B797B58 /* DictateAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictateAPI.swift; sourceTree = "<group>"; };
 		D67111C3D5AAE96BB8EECD55 /* Shared.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shared.swift; sourceTree = "<group>"; };
 		D9BF3715986986B24F58AEB1 /* MacViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacViews.swift; sourceTree = "<group>"; };
+		E0F69C1520A45F0F9CC609F0 /* Speller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Speller.swift; sourceTree = "<group>"; };
 		E250B22A0B06C9C30E71FB53 /* HoldToTalk.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoldToTalk.swift; sourceTree = "<group>"; };
 		E9E10EA0AB6D4FE3CCFAB976 /* SignInView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignInView.swift; sourceTree = "<group>"; };
 		E9ED1954A9F679368CF007B8 /* NotebooksView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotebooksView.swift; sourceTree = "<group>"; };
@@ -162,6 +178,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		CF56131C695432A14C341ED2 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0D10B741E9811D149A80268B /* Auth in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -181,8 +205,11 @@
 			children = (
 				1C8A8B98C535025DCDA8627F /* Info.plist */,
 				B011E9F30A0F3B80F8418793 /* KeyboardViewController.swift */,
+				992F794E2DF74C68E08179C2 /* LetterKeys.swift */,
 				97FF8586E2B5826BF52E8E73 /* RecentEmojis.swift */,
+				E0F69C1520A45F0F9CC609F0 /* Speller.swift */,
 				F6BA46442F5FF86259B3F073 /* TaosKeyboard.entitlements */,
+				2C5CF3F5C30C3183A4D9339D /* WebMic.swift */,
 			);
 			path = Keyboard;
 			sourceTree = "<group>";
@@ -273,6 +300,7 @@
 			isa = PBXGroup;
 			children = (
 				4D4E2D10A3FB11F7D1F45CB6 /* KeyboardBridge.swift */,
+				2378D6B9B7B6AEEDEC6D977F /* PendingDictation.swift */,
 				D67111C3D5AAE96BB8EECD55 /* Shared.swift */,
 				A5318925819282909AEF1546 /* Localizable.strings */,
 			);
@@ -323,6 +351,7 @@
 			buildPhases = (
 				C0EAC075F62D73CCA2BC379B /* Sources */,
 				27EAFBAB7B0F3830D11577D6 /* Resources */,
+				CF56131C695432A14C341ED2 /* Frameworks */,
 			);
 			buildRules = (
 			);
@@ -330,6 +359,7 @@
 			);
 			name = TaosKeyboard;
 			packageProductDependencies = (
+				F84A17485BDA3341C591EA32 /* Auth */,
 			);
 			productName = TaosKeyboard;
 			productReference = 6DA0836B90EF6FF93805E813 /* TaosKeyboard.appex */;
@@ -467,6 +497,7 @@
 				02FC9C060D2486BB504BC7AE /* KeyboardBridge.swift in Sources */,
 				E0DD1BB7F4B8DDBAEE44BDEA /* KeysAndPaste.swift in Sources */,
 				1C1337620CAA926FFDD5FCBD /* MacViews.swift in Sources */,
+				4C134B2AE0199DD9958B574F /* PendingDictation.swift in Sources */,
 				995EFE8FF5F09EC49F58AAFD /* Shared.swift in Sources */,
 				8C6664EF5BDD2BC6DA6CE002 /* TaosMacApp.swift in Sources */,
 			);
@@ -484,10 +515,16 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				0D2A8B4A7A4F526ED7AA74B4 /* AuthManager.swift in Sources */,
+				0376A30A7EF758F6179B34BB /* DictateAPI.swift in Sources */,
 				7E5A6F6AE7D1FD9BBAE666E2 /* KeyboardBridge.swift in Sources */,
 				0CF05E3A55A627CD503A1D70 /* KeyboardViewController.swift in Sources */,
+				DE8FF3095E4F6CD59B7C3923 /* LetterKeys.swift in Sources */,
+				51581817C14101F690C6539F /* PendingDictation.swift in Sources */,
 				77B052E9C4F5D0C4235FC379 /* RecentEmojis.swift in Sources */,
 				9BCEB3F32DC6AEF8ACA93716 /* Shared.swift in Sources */,
+				312F844E7E5A0A03071E7FCF /* Speller.swift in Sources */,
+				20AC971D91009E635F74F8E0 /* WebMic.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -504,6 +541,7 @@
 				3C13AE7B698A6ACDB8493248 /* KeyboardPreview.swift in Sources */,
 				FE0D68593D042167891176E6 /* KeyboardSession.swift in Sources */,
 				EE0F58522981DA63E97F6642 /* KeyboardViewController.swift in Sources */,
+				A9B03AEAB621726DBE2D1A1F /* LetterKeys.swift in Sources */,
 				06CC7677CA33FF39899F894E /* LiveModel.swift in Sources */,
 				DA89459806CF56E0D6E41485 /* LiveRecorder.swift in Sources */,
 				D3D428159537825E8CAAACB3 /* LiveView.swift in Sources */,
@@ -512,6 +550,7 @@
 				3345DD209A7934090FDDF4B1 /* NotebooksView.swift in Sources */,
 				44276A90B0AA77BB61BF2CA5 /* NotesBackup.swift in Sources */,
 				7B74A2AF7A491C529AFD3CDA /* NotesTransfer.swift in Sources */,
+				86FA229D0551D3145F03F699 /* PendingDictation.swift in Sources */,
 				F957792EA2285893A2AD0A55 /* Prefs.swift in Sources */,
 				54CF2941547C9A4452BDC709 /* ReadAloud.swift in Sources */,
 				DE27AF6DD0DE8BCD14EE65FB /* ReadableWidth.swift in Sources */,
@@ -524,7 +563,9 @@
 				C98A1DB7D5631EC55E90C5A7 /* SignInView.swift in Sources */,
 				4EF51CEA465A8D6CABC885E0 /* SpeakModel.swift in Sources */,
 				FF42F5A9507320352101772C /* SpeakView.swift in Sources */,
+				0950A099904435079FFBDC9A /* Speller.swift in Sources */,
 				320FBD7E7B5FE77288A21B90 /* TaosDictateApp.swift in Sources */,
+				088B54AE7A14208B75242929 /* WebMic.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -648,6 +689,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = "$(TAOS_BUNDLE_ID).keyboard";
 				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) KEYBOARD_EXTENSION";
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
@@ -682,6 +724,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = "$(TAOS_BUNDLE_ID).keyboard";
 				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) KEYBOARD_EXTENSION";
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
@@ -902,6 +945,11 @@
 			productName = Auth;
 		};
 		C4E92CED94F515B8C1B93E9A /* Auth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 840AA5D0DB0B490BF196826B /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Auth;
+		};
+		F84A17485BDA3341C591EA32 /* Auth */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 840AA5D0DB0B490BF196826B /* XCRemoteSwiftPackageReference "supabase-swift" */;
 			productName = Auth;

@@ -49,7 +49,7 @@
 "settings.my_language" = "My language";
 "settings.other_language" = "Other language";
 "settings.keyboard" = "TAOS keyboard";
-"settings.keyboard_help" = "Add it in Settings › General › Keyboard › Keyboards › Add New Keyboard › TAOS, then turn on Allow Full Access. In any chat, switch to TAOS with 🌐 and tap the mic. The first time, TAOS opens and starts listening — tap ◀ at the top left to go back and keep talking; tap the mic again and the text lands in the message. For a few minutes after, the mic works straight from the keyboard. Full Access lets the keyboard talk to this app; the keyboard itself has no microphone and sends nothing anywhere.";
+"settings.keyboard_help" = "Add it in Settings › General › Keyboard › Keyboards › Add New Keyboard › TAOS, then turn on Allow Full Access. In any chat, switch to TAOS with 🌐, tap the mic, talk, and tap again: the text lands in the message. If the keyboard can't record by itself, TAOS opens and starts listening — tap ◀ at the top left to go back and keep talking. Full Access lets the keyboard record while you dictate, send that recording to TAOS, and share settings with this app. It doesn't send what you type.";
 "settings.open_settings" = "Open Settings";
 "settings.sign_out" = "Sign out";
 "error.nothing_heard" = "Nothing was heard — try again.";
@@ -73,6 +73,11 @@
 "kb.tap_to_talk" = "Tap the mic and talk";
 "kb.tap_to_start" = "Tap the mic to start — TAOS opens once, then tap ◀ to come back";
 "kb.listening" = "Listening %d:%02d — tap to finish";
+"kb.starting" = "Starting the mic…";
+"kb.mic_busy" = "The mic is busy. Are you on a call? Tap to try again.";
+"kb.stops_in" = "Listening %d:%02d — stops in %d s";
+"kb.unsent" = "Insert unfinished dictation";
+"kb.unsent_discard" = "Discard unfinished dictation";
 "kb.translate_on" = "Translating to %@. Tap to turn off.";
 "kb.translate_off" = "Tap to translate to %@";
 "kb.session_closed" = "The TAOS session ended. Tap the mic to start again.";

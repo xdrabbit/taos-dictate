@@ -39,6 +39,9 @@ targets:
       # DEBUG -kbPreview hosts the keyboard inside the app to check its layout.
       - path: Keyboard/KeyboardViewController.swift
       - path: Keyboard/RecentEmojis.swift
+      - path: Keyboard/LetterKeys.swift
+      - path: Keyboard/Speller.swift
+      - path: Keyboard/WebMic.swift
     dependencies:
       - package: Supabase
         product: Auth
@@ -93,6 +96,11 @@ targets:
     sources:
       - path: Keyboard
       - path: Shared
+      - path: App/Services/DictateAPI.swift
+      - path: App/Services/AuthManager.swift
+    dependencies:
+      - package: Supabase
+        product: Auth
     entitlements:
       path: Keyboard/TaosKeyboard.entitlements
       properties:
@@ -103,6 +111,8 @@ targets:
       properties:
         CFBundleDisplayName: TAOS
         TaosAppGroup: $(TAOS_APP_GROUP)
+        TaosDictateURL: $(TAOS_DICTATE_URL)
+        NSMicrophoneUsageDescription: "TAOS Dictate records your voice so it can turn what you say into clean text."
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [en, es]
         NSExtension:
@@ -112,14 +122,15 @@ targets:
             IsASCIICapable: false
             PrefersRightToLeft: false
             PrimaryLanguage: mul
-            # Full Access is required to read the App Group container the app
-            # writes the last dictation into. See README "Keyboard & Full Access".
+            # Full Access is required for the network, the microphone and the App Group
+            # container shared with the app. See README "Keyboard & Full Access".
             RequestsOpenAccess: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(TAOS_BUNDLE_ID).keyboard
         TARGETED_DEVICE_FAMILY: "1,2"  # iPhone and iPad (the Mac has its own app)
         APPLICATION_EXTENSION_API_ONLY: YES
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) KEYBOARD_EXTENSION
 
   # Menu bar app for the Mac: hold Right Option, talk, let go — typed where the cursor is.
   TaosMac:

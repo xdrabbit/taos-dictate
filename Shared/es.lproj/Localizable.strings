@@ -49,7 +49,7 @@
 "settings.my_language" = "Mi idioma"; // pendiente de revisión por Liz
 "settings.other_language" = "Otro idioma"; // pendiente de revisión por Liz
 "settings.keyboard" = "Teclado TAOS"; // pendiente de revisión por Liz
-"settings.keyboard_help" = "Agrégalo en Ajustes › General › Teclado › Teclados › Agregar teclado › TAOS y activa Permitir acceso total. En cualquier chat, cambia a TAOS con 🌐 y toca el micrófono. La primera vez, TAOS se abre y empieza a escuchar — toca ◀ arriba a la izquierda para volver y sigue hablando; toca el micrófono otra vez y el texto aparece en el mensaje. Durante unos minutos después, el micrófono funciona directo desde el teclado. El acceso total deja que el teclado hable con esta app; el teclado en sí no tiene micrófono y no envía nada a ningún sitio."; // pendiente de revisión por Liz
+"settings.keyboard_help" = "Agrégalo en Ajustes › General › Teclado › Teclados › Agregar teclado › TAOS y activa Permitir acceso total. En cualquier chat, cambia a TAOS con 🌐, toca el micrófono, habla y tócalo otra vez: el texto aparece en el mensaje. Si el teclado no puede grabar por sí solo, TAOS se abre y empieza a escuchar — toca ◀ arriba a la izquierda para volver y sigue hablando. El acceso total deja que el teclado grabe mientras dictas, envíe esa grabación a TAOS y comparta los ajustes con esta app. No envía lo que escribes con las teclas."; // pendiente de revisión por Liz
 "settings.open_settings" = "Abrir Ajustes"; // pendiente de revisión por Liz
 "settings.sign_out" = "Cerrar sesión"; // pendiente de revisión por Liz
 "error.nothing_heard" = "No se escuchó nada — intenta de nuevo."; // pendiente de revisión por Liz
@@ -73,6 +73,11 @@
 "kb.tap_to_talk" = "Toca el micrófono y habla"; // pendiente de revisión por Liz
 "kb.tap_to_start" = "Toca el micrófono para empezar — TAOS se abre una vez; luego toca ◀ para volver"; // pendiente de revisión por Liz
 "kb.listening" = "Escuchando %d:%02d — toca para terminar"; // pendiente de revisión por Liz
+"kb.starting" = "Iniciando el micrófono…"; // pendiente de revisión por Liz
+"kb.mic_busy" = "El micrófono está ocupado. ¿Estás en una llamada? Toca para intentarlo otra vez."; // pendiente de revisión por Liz
+"kb.stops_in" = "Escuchando %d:%02d — termina en %d s"; // pendiente de revisión por Liz
+"kb.unsent" = "Insertar dictado sin terminar"; // pendiente de revisión por Liz
+"kb.unsent_discard" = "Descartar dictado sin terminar"; // pendiente de revisión por Liz
 "kb.translate_on" = "Traduciendo al %@. Toca para desactivar."; // pendiente de revisión por Liz
 "kb.translate_off" = "Toca para traducir al %@"; // pendiente de revisión por Liz
 "kb.session_closed" = "La sesión de TAOS terminó. Toca el micrófono para empezar otra vez."; // pendiente de revisión por Liz
