@@ -142,7 +142,11 @@ final class KeyboardViewController: UIInputViewController {
 
         let bottomRow = UIStackView(arrangedSubviews: [globe, abc, space, delete, ret])
         bottomRow.spacing = 6
-        space.widthAnchor.constraint(greaterThanOrEqualTo: bottomRow.widthAnchor, multiplier: 0.34).isActive = true
+        // The space bar takes what the others leave.
+        abc.configuration?.titleLineBreakMode = .byClipping
+        abc.configuration?.contentInsets = .zero
+        abc.widthAnchor.constraint(equalToConstant: 68).isActive = true
+        for b in [globe, delete, ret] { b.widthAnchor.constraint(equalToConstant: 56).isActive = true }
 
         for v in [status, micRow, quick, bottomRow] as [UIView] {
             v.setContentHuggingPriority(.required, for: .vertical)

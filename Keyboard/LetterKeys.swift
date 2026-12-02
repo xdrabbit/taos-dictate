@@ -81,7 +81,11 @@ final class LetterKeys: UIView {
         let ret = special(symbol: "return") { [weak self] in self?.type("\n") }
         let bottom = UIStackView(arrangedSubviews: [page, globe, mic, space, ret])
         bottom.spacing = 6
-        for b in [page, globe, mic, ret] { b.widthAnchor.constraint(equalToConstant: 50).isActive = true }
+        // One line, always: "ABC" wrapped in a 50-point key.
+        page.configuration?.titleLineBreakMode = .byClipping
+        page.configuration?.titleTextAttributesTransformer = .init { var a = $0; a.font = .systemFont(ofSize: 17); return a }
+        page.widthAnchor.constraint(equalToConstant: 68).isActive = true
+        for b in [globe, mic, ret] { b.widthAnchor.constraint(equalToConstant: 50).isActive = true }
         rows.addArrangedSubview(bottom)
         relabel()
     }
