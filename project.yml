@@ -39,6 +39,7 @@ targets:
       # DEBUG -kbPreview hosts the keyboard inside the app to check its layout.
       - path: Keyboard/KeyboardViewController.swift
       - path: Keyboard/RecentEmojis.swift
+      - path: Keyboard/LetterKeys.swift
     dependencies:
       - package: Supabase
         product: Auth

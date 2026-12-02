@@ -39,6 +39,7 @@
 		995EFE8FF5F09EC49F58AAFD /* Shared.swift in Sources */ = {isa = PBXBuildFile; fileRef = D67111C3D5AAE96BB8EECD55 /* Shared.swift */; };
 		9BCEB3F32DC6AEF8ACA93716 /* Shared.swift in Sources */ = {isa = PBXBuildFile; fileRef = D67111C3D5AAE96BB8EECD55 /* Shared.swift */; };
 		A47DBB0A28800DB9591F306B /* Auth in Frameworks */ = {isa = PBXBuildFile; productRef = 9775AA8D23D88C257F6DEFE2 /* Auth */; };
+		A9B03AEAB621726DBE2D1A1F /* LetterKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 992F794E2DF74C68E08179C2 /* LetterKeys.swift */; };
 		AFE0D8470553269AE520E264 /* NotesNavigationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D137772B0F91E58EAD72C5D /* NotesNavigationTests.swift */; };
 		BCC01F91DFEBAE1EA8506C76 /* MicStream.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2187CD808E2E12F87D8ADF84 /* MicStream.swift */; };
 		BF19DBD94440F8E364D655D5 /* TaosKeyboard.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 6DA0836B90EF6FF93805E813 /* TaosKeyboard.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -48,6 +49,7 @@
 		D3D428159537825E8CAAACB3 /* LiveView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FC4B167808D2EE480180EF8 /* LiveView.swift */; };
 		DA89459806CF56E0D6E41485 /* LiveRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 348A6D9417C4D695464ED6AD /* LiveRecorder.swift */; };
 		DE27AF6DD0DE8BCD14EE65FB /* ReadableWidth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CF522C946215FC4182ACD4E /* ReadableWidth.swift */; };
+		DE8FF3095E4F6CD59B7C3923 /* LetterKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 992F794E2DF74C68E08179C2 /* LetterKeys.swift */; };
 		E0DD1BB7F4B8DDBAEE44BDEA /* KeysAndPaste.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BD6C962BCA31F9358061AED /* KeysAndPaste.swift */; };
 		E394A3FDF686F8DDA33C1406 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = A5318925819282909AEF1546 /* Localizable.strings */; };
 		E7B0BF870F71EDCE112BE2A6 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 109F6583ECDC526C5C9DAD42 /* SettingsView.swift */; };
@@ -119,6 +121,7 @@
 		8B7496C5B20C50859913B69C /* ChunkedRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChunkedRecorder.swift; sourceTree = "<group>"; };
 		8BD6C962BCA31F9358061AED /* KeysAndPaste.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeysAndPaste.swift; sourceTree = "<group>"; };
 		97FF8586E2B5826BF52E8E73 /* RecentEmojis.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentEmojis.swift; sourceTree = "<group>"; };
+		992F794E2DF74C68E08179C2 /* LetterKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LetterKeys.swift; sourceTree = "<group>"; };
 		9C598F3B56C5158B955638E6 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		9FE330A6FDEA1D3B8D327100 /* SpeakView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeakView.swift; sourceTree = "<group>"; };
 		A3DD12B010689B837AC190E0 /* ReadAloud.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadAloud.swift; sourceTree = "<group>"; };
@@ -181,6 +184,7 @@
 			children = (
 				1C8A8B98C535025DCDA8627F /* Info.plist */,
 				B011E9F30A0F3B80F8418793 /* KeyboardViewController.swift */,
+				992F794E2DF74C68E08179C2 /* LetterKeys.swift */,
 				97FF8586E2B5826BF52E8E73 /* RecentEmojis.swift */,
 				F6BA46442F5FF86259B3F073 /* TaosKeyboard.entitlements */,
 			);
@@ -486,6 +490,7 @@
 			files = (
 				7E5A6F6AE7D1FD9BBAE666E2 /* KeyboardBridge.swift in Sources */,
 				0CF05E3A55A627CD503A1D70 /* KeyboardViewController.swift in Sources */,
+				DE8FF3095E4F6CD59B7C3923 /* LetterKeys.swift in Sources */,
 				77B052E9C4F5D0C4235FC379 /* RecentEmojis.swift in Sources */,
 				9BCEB3F32DC6AEF8ACA93716 /* Shared.swift in Sources */,
 			);
@@ -504,6 +509,7 @@
 				3C13AE7B698A6ACDB8493248 /* KeyboardPreview.swift in Sources */,
 				FE0D68593D042167891176E6 /* KeyboardSession.swift in Sources */,
 				EE0F58522981DA63E97F6642 /* KeyboardViewController.swift in Sources */,
+				A9B03AEAB621726DBE2D1A1F /* LetterKeys.swift in Sources */,
 				06CC7677CA33FF39899F894E /* LiveModel.swift in Sources */,
 				DA89459806CF56E0D6E41485 /* LiveRecorder.swift in Sources */,
 				D3D428159537825E8CAAACB3 /* LiveView.swift in Sources */,

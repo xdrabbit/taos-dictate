@@ -13,6 +13,7 @@ final class KeyboardViewController: UIInputViewController {
     private let stylePill = UIButton(type: .system)
     private let translatePill = UIButton(type: .system)
     private var globeButton: UIButton?
+    private var letterGlobeButton: UIButton?
     private var deleteTimer: Timer?
     private var poll: Timer?
     /// We asked the app to stop and are waiting for text.
@@ -32,18 +33,16 @@ final class KeyboardViewController: UIInputViewController {
     private let panelText = UITextView()
     private var heightConstraint: NSLayoutConstraint?
     private var micRowView: UIView?
+    /// The typing keys; they take the place of the mic, emoji and bottom rows.
+    private var letters: LetterKeys?
+    private var micViews: [UIView] = []
+    private var typing = false
 
     private static let accent = UIColor(red: 0.86, green: 0.38, blue: 0.20, alpha: 1)
     private static let styles = ["formal", "professional", "conversational", "casual", "romantic", "verbatim"]
     private static let baseHeight: CGFloat = 276
-    /// One-tap replies (Liz: "sometimes one just wants to write 'ok'"), in the user's language:
-    /// the short answers, then their own recent emojis, then the longer phrases.
-    private static var quickReplies: [String] {
-        let es = SharedPrefs.myLanguage == "es"
-        let short = es ? ["OK", "Sí", "No"] : ["OK", "Yes", "No"]
-        let long = es ? ["Ya voy", "Gracias", "Te amo", "Jajaja"] : ["On my way", "Thanks", "Love you", "Haha"]
-        return short + RecentEmojis.list + long
-    }
+    /// Their own recent emojis. (The fixed phrases went: they didn't earn a permanent row.)
+    private static var quickReplies: [String] { RecentEmojis.list }
     private let quickStack = UIStackView()
 
     override func viewDidLoad() {
@@ -70,6 +69,8 @@ final class KeyboardViewController: UIInputViewController {
         // Emojis they typed on Apple's emoji keyboard since we were last up.
         RecentEmojis.learn(from: textDocumentProxy.documentContextBeforeInput ?? "")
         fillQuickRow()
+        // Without Full Access the mic can't work, so open on the typing keys.
+        if !hasFullAccess { setTyping(true) }
         refresh()
         // Belt and braces: Darwin notifications can be missed while we're off screen.
         poll = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in self?.refresh() }
@@ -83,6 +84,7 @@ final class KeyboardViewController: UIInputViewController {
     override func viewWillLayoutSubviews() {
         super.viewWillLayoutSubviews()
         globeButton?.isHidden = !needsInputModeSwitchKey
+        letterGlobeButton?.isHidden = !needsInputModeSwitchKey
     }
 
     // MARK: UI
@@ -128,6 +130,7 @@ final class KeyboardViewController: UIInputViewController {
         globeButton = globe
         let decode = key(L("kb.decode"), symbol: "text.magnifyingglass", action: #selector(decodeTapped))
         decode.accessibilityHint = L("kb.decode_hint")
+        let abc = key("ABC", symbol: nil, action: #selector(showLetters))
         let space = key(L("keyboard.space"), symbol: nil, action: #selector(spaceTapped))
         let delete = key(nil, symbol: "delete.left", action: nil)
         delete.addTarget(self, action: #selector(deleteDown), for: .touchDown)
@@ -136,9 +139,9 @@ final class KeyboardViewController: UIInputViewController {
 
         let quick = quickRow()
 
-        let bottomRow = UIStackView(arrangedSubviews: [globe, decode, space, delete, ret])
+        let bottomRow = UIStackView(arrangedSubviews: [globe, abc, decode, space, delete, ret])
         bottomRow.spacing = 6
-        space.widthAnchor.constraint(greaterThanOrEqualTo: bottomRow.widthAnchor, multiplier: 0.30).isActive = true
+        space.widthAnchor.constraint(greaterThanOrEqualTo: bottomRow.widthAnchor, multiplier: 0.20).isActive = true
 
         panelText.isEditable = false
         panelText.font = .preferredFont(forTextStyle: .body)
@@ -178,8 +181,24 @@ final class KeyboardViewController: UIInputViewController {
             v.setContentCompressionResistancePriority(.required, for: .vertical)
         }
         micRowView = micRow
+        micViews = [micRow, quick, bottomRow]
 
-        let stack = UIStackView(arrangedSubviews: [panel, status, micRow, quick, bottomRow])
+        let letterGlobe = key(nil, symbol: "globe", action: nil)
+        letterGlobe.addTarget(self, action: #selector(handleInputModeList(from:with:)), for: .allTouchEvents)
+        letterGlobeButton = letterGlobe
+        let keys = LetterKeys(globe: letterGlobe)
+        keys.isHidden = true
+        keys.onType = { [weak self] text, replacing in
+            guard let self else { return }
+            if replacing { self.textDocumentProxy.deleteBackward() }
+            self.textDocumentProxy.insertText(text)
+        }
+        keys.onDeleteDown = { [weak self] in self?.deleteDown() }
+        keys.onDeleteUp = { [weak self] in self?.deleteUp() }
+        keys.onMic = { [weak self] in self?.setTyping(false) }
+        letters = keys
+
+        let stack = UIStackView(arrangedSubviews: [panel, status, keys, micRow, quick, bottomRow])
         stack.axis = .vertical
         stack.spacing = 10
         stack.translatesAutoresizingMaskIntoConstraints = false
@@ -255,6 +274,34 @@ final class KeyboardViewController: UIInputViewController {
         let b = UIButton(configuration: c)
         if let action { b.addTarget(self, action: action, for: .touchUpInside) }
         return b
+    }
+
+    // MARK: Typing
+
+    @objc private func showLetters() {
+        if !panel.isHidden { closePanel() }
+        setTyping(true)
+    }
+
+    private func setTyping(_ on: Bool) {
+        typing = on
+        letters?.isHidden = !on
+        micViews.forEach { $0.isHidden = on }
+        updateShift()
+    }
+
+    override func textDidChange(_ textInput: UITextInput?) {
+        super.textDidChange(textInput)
+        updateShift()
+    }
+
+    private func updateShift() {
+        guard typing else { return }
+        let wanted = textDocumentProxy.autocapitalizationType ?? .sentences
+        let before = textDocumentProxy.documentContextBeforeInput ?? ""
+        let start = before.isEmpty || before.hasSuffix("\n")
+            || before.range(of: "[.!?…]\\s+$", options: .regularExpression) != nil
+        letters?.updateShift(sentenceStart: wanted != .none && start)
     }
 
     // MARK: State
@@ -403,6 +450,7 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     private func showPanel(_ m: DecodedMessage) {
+        setTyping(false)
         panelMessage = m
         let body = NSMutableAttributedString()
         let bold = UIFont.preferredFont(forTextStyle: .body).withTraits(.traitBold)
