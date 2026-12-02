@@ -125,7 +125,27 @@ final class LetterKeys: UIView {
         if title?.count == 1 {
             c.titleTextAttributesTransformer = .init { var a = $0; a.font = .systemFont(ofSize: 21); return a }
         }
-        return UIButton(configuration: c)
+        let b = UIButton(configuration: c)
+        b.addAction(UIAction { [weak self, weak b] _ in if let b { self?.glow(b) } }, for: .touchDown)
+        return b
+    }
+
+    /// TAOS's touch: a key lights up in the TAOS orange, like an ember, and fades.
+    private static let glowColor = UIColor(red: 0.86, green: 0.38, blue: 0.20, alpha: 1)
+
+    private func glow(_ key: UIView) {
+        let v = UIView(frame: key.convert(key.bounds, to: self))
+        v.isUserInteractionEnabled = false
+        v.backgroundColor = Self.glowColor.withAlphaComponent(0.45)
+        v.layer.cornerRadius = 8
+        v.layer.shadowColor = Self.glowColor.cgColor
+        v.layer.shadowOffset = .zero
+        v.layer.shadowRadius = 12
+        v.layer.shadowOpacity = 0.9
+        if let popup { insertSubview(v, belowSubview: popup) } else { addSubview(v) }
+        UIView.animate(withDuration: 1.0, delay: 0.05, options: [.curveEaseOut, .allowUserInteraction]) {
+            v.alpha = 0
+        } completion: { _ in v.removeFromSuperview() }
     }
 
     private func special(title: String? = nil, symbol: String? = nil, action: @escaping () -> Void) -> UIButton {
