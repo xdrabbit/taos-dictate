@@ -13,13 +13,42 @@ final class AuthManager: ObservableObject {
     let client: AuthClient
 
     init() {
-        client = AuthClient(configuration: .init(
+        client = Self.makeClient(autoRefresh: true)
+        Task { await listen() }
+    }
+
+    /// On iPhone the session lives in the App Group's Keychain, so the keyboard can send
+    /// dictations itself. Both read it fresh each time and renew it through the same SDK.
+    nonisolated static func makeClient(autoRefresh: Bool) -> AuthClient {
+        AuthClient(configuration: .init(
             url: TaosConfig.supabaseURL.appendingPathComponent("auth/v1"),
             headers: ["apikey": TaosConfig.supabaseKey],
-            localStorage: KeychainLocalStorage(),
+            localStorage: storage(),
+            autoRefreshToken: autoRefresh,
             emitLocalSessionAsInitialSession: true
         ))
-        Task { await listen() }
+    }
+
+    nonisolated private static func storage() -> any AuthLocalStorage {
+        #if os(iOS)
+        // Its own service name: without one, a lookup in the old place would also find this.
+        let shared = KeychainLocalStorage(service: "taos.auth", accessGroup: TaosConfig.appGroup)
+        #if !KEYBOARD_EXTENSION
+        // Move a sign-in from before the keyboard could record, so nobody is signed out.
+        let old = KeychainLocalStorage()
+        let key = "supabase.auth.token"
+        if let session = try? old.retrieve(key: key) {
+            if (try? shared.retrieve(key: key)) == nil {
+                guard (try? shared.store(key: key, value: session)) != nil,
+                      (try? shared.retrieve(key: key)) == session else { return old }
+            }
+            try? old.remove(key: key)
+        }
+        #endif
+        return shared
+        #else
+        return KeychainLocalStorage()
+        #endif
     }
 
     private func listen() async {
@@ -45,6 +74,9 @@ final class AuthManager: ObservableObject {
 
     func signOut() async {
         try? await client.signOut(scope: .local)
+        #if os(iOS)
+        PendingDictation.clear()
+        #endif
         state = .signedOut
     }
 
@@ -62,7 +94,14 @@ struct SupabaseTokens: TokenProvider {
     let client: AuthClient
 
     func accessToken(forceRefresh: Bool) async throws -> String {
-        if forceRefresh { return try await client.refreshSession().accessToken }
-        return try await client.session.accessToken
+        do {
+            if forceRefresh { return try await client.refreshSession().accessToken }
+            return try await client.session.accessToken
+        } catch AuthError.refreshDiscarded {
+            // The app or the keyboard renewed it first; use theirs.
+            return try await client.session.accessToken
+        } catch is URLError {
+            throw DictateError.network(L("error.network"))
+        }
     }
 }

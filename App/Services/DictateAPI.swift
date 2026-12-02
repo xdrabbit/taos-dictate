@@ -1,5 +1,5 @@
 import Foundation
-#if os(iOS)
+#if os(iOS) && !KEYBOARD_EXTENSION
 import UIKit
 #endif
 
@@ -285,6 +285,7 @@ struct DictateAPI {
                      configure: (inout URLRequest) -> Void) async throws -> (Data, Int) {
         let token: String
         do { token = try await tokens.accessToken(forceRefresh: forceRefresh) }
+        catch let e as DictateError { throw e }
         catch { throw DictateError.signedOut }
         var req = URLRequest(url: url, timeoutInterval: timeout)
         req.httpMethod = "POST"
@@ -357,7 +358,7 @@ private extension Data {
 /// Extra time from iOS so a request in flight finishes after the user leaves the app
 /// (UIApplication.beginBackgroundTask). Nothing on the Mac, where apps aren't frozen.
 enum BackgroundWork {
-    #if os(iOS)
+    #if os(iOS) && !KEYBOARD_EXTENSION
     @MainActor static func begin() -> UIBackgroundTaskIdentifier {
         var id = UIBackgroundTaskIdentifier.invalid
         id = UIApplication.shared.beginBackgroundTask(withName: "taos.dictate.request") {

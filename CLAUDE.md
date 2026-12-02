@@ -14,7 +14,7 @@ Owner: Tom Ashby. Primary first user: Liz (iPhone, Spanish speaker, types fast w
 
 ## Platform facts (verified 2026-11-27)
 
-- **iOS keyboard extensions cannot use the microphone.** Apple has disallowed mic access for app extensions since 2014. Dictation apps (Wispr Flow etc.) record in the containing app instead.
+- **iOS keyboard extensions have no microphone API of their own** (Apple, 2014). Since November 2026 dictation keyboards record through a hidden `WKWebView` (`getUserMedia`); tested on Tom's iPhone 2026-12-02. Public API, but Apple could close it or reject it, so keep recording in the containing app as the fallback. See README "Keyboard & Full Access".
 - There is **no clean public API** for the containing app to send the user back to the host app (WhatsApp/Messages) after recording; developers are still asking Apple about it. Don't build on private APIs.
 - Building requires Xcode on a Mac → this repo lives and builds on **Ada** (M4 Mac mini). Blackbird (Linux) can't build it.
 

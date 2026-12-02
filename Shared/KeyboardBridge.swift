@@ -211,6 +211,12 @@ enum SharedPrefs {
         set { d.set(newValue, forKey: "taos.dictate.target") }
     }
 
+    /// Set by the app, where the permission is asked for: the keyboard can't ask.
+    static var micGranted: Bool {
+        get { d.bool(forKey: "taos.mic.granted") }
+        set { d.set(newValue, forKey: "taos.mic.granted") }
+    }
+
     /// "Our words": names and words spelled the user's way ("Lu", not "Lou").
     /// Sent with every request; the server uses them as a spelling hint.
     static var words: [String] {

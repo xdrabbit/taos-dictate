@@ -2,10 +2,10 @@ import UIKit
 
 /// TAOS keyboard: tap the mic, talk, tap again — the text is typed into the field.
 ///
-/// iOS keyboards can't use the microphone, so the TAOS app records for us. The first
-/// tap of a session opens the app (it starts listening at once); the user taps ◀ in the
-/// status bar to come back and keeps talking. While the session is open, later taps
-/// start and stop the app's recording directly. See KeyboardBridge.
+/// The keyboard records by itself (WebMic), up to two minutes, and sends the recording to
+/// the TAOS server. Where it can't (Lockdown Mode, no permission or sign-in yet, or Apple
+/// closes the way WebMic works), the TAOS app records instead: the first tap opens the app,
+/// the user taps ◀ to come back, and later taps drive it from here. See KeyboardBridge.
 final class KeyboardViewController: UIInputViewController {
     private let status = UILabel()
     private let mic = UIButton(type: .custom)
@@ -32,6 +32,20 @@ final class KeyboardViewController: UIInputViewController {
     private var corrected: (from: String, to: String, after: String)?
     private var lastSpace = Date.distantPast
 
+    /// What our own recording is doing. `off` leaves the screen to the app's session.
+    private enum Local: Equatable { case off, starting, listening, working, note(String, until: Date) }
+    private var local = Local.off
+    private let webMic = WebMic()
+    /// Recording here doesn't work on this phone, or we're signed out: the mic opens TAOS.
+    private var useApp = false
+    private var busyTries = 0
+    private var onScreen = false
+    /// The field the current dictation belongs to.
+    private var field: UUID?
+    private let recoverBar = UIStackView()
+    private lazy var auth = AuthManager.makeClient(autoRefresh: false)
+    private static let maxSeconds = 120
+
     private static let accent = UIColor(red: 0.86, green: 0.38, blue: 0.20, alpha: 1)
     private static let styles = ["formal", "professional", "conversational", "casual", "romantic", "verbatim"]
     private static let baseHeight: CGFloat = 276
@@ -47,6 +61,7 @@ final class KeyboardViewController: UIInputViewController {
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        onScreen = true
         // Emojis they typed on Apple's emoji keyboard since we were last up.
         RecentEmojis.learn(from: textDocumentProxy.documentContextBeforeInput ?? "")
         fillQuickRow()
@@ -60,6 +75,11 @@ final class KeyboardViewController: UIInputViewController {
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         poll?.invalidate(); poll = nil
+        onScreen = false
+        // Mid-dictation: the words so far are in the file, and recoverBar offers them next time.
+        if local == .listening { keepForLater() }
+        if local == .starting || local == .listening { local = .off }
+        webMic.tearDown()
     }
 
     override func viewWillLayoutSubviews() {
@@ -147,9 +167,20 @@ final class KeyboardViewController: UIInputViewController {
         suggestBar.distribution = .fillEqually
         suggestBar.isHidden = true
         suggestBar.heightAnchor.constraint(equalToConstant: 32).isActive = true
+        recoverBar.spacing = 6
+        recoverBar.isHidden = true
+        recoverBar.heightAnchor.constraint(equalToConstant: 32).isActive = true
+        let insertIt = key(L("kb.unsent"), symbol: "arrow.down.doc", action: #selector(insertPending))
+        insertIt.configuration?.imagePadding = 6
+        insertIt.configuration?.titleLineBreakMode = .byTruncatingTail
+        let drop = key(nil, symbol: "xmark", action: #selector(dropPending))
+        drop.accessibilityLabel = L("kb.unsent_discard")
+        drop.widthAnchor.constraint(equalToConstant: 44).isActive = true
+        recoverBar.addArrangedSubview(insertIt)
+        recoverBar.addArrangedSubview(drop)
         statusHeight = status.heightAnchor.constraint(equalToConstant: 32)
 
-        let stack = UIStackView(arrangedSubviews: [status, suggestBar, keys, micRow, quick, bottomRow])
+        let stack = UIStackView(arrangedSubviews: [status, recoverBar, suggestBar, keys, micRow, quick, bottomRow])
         stack.axis = .vertical
         stack.spacing = 10
         stack.translatesAutoresizingMaskIntoConstraints = false
@@ -247,6 +278,7 @@ final class KeyboardViewController: UIInputViewController {
             }
         }
         updateShift()
+        refresh()
         updateSuggestions()
     }
 
@@ -348,7 +380,7 @@ final class KeyboardViewController: UIInputViewController {
             suggestBar.addArrangedSubview(b)
         }
         suggestBar.isHidden = found.isEmpty
-        status.isHidden = !found.isEmpty
+        status.isHidden = !found.isEmpty || !recoverBar.isHidden
     }
 
     private func updateShift() {
@@ -366,6 +398,37 @@ final class KeyboardViewController: UIInputViewController {
         guard hasFullAccess else {
             setMic(.idle, enabled: false)
             status.text = L("keyboard.need_full_access")
+            return
+        }
+
+        if case let .note(_, until) = local, Date() >= until { local = .off }
+        let offer = local == .off && !typing && PendingDictation.current() != nil
+        if recoverBar.isHidden == offer {
+            recoverBar.isHidden = !offer
+            if !typing { status.isHidden = offer }
+        }
+        switch local {
+        case .off:
+            break
+        case .starting:
+            setMic(.working)
+            status.text = L("kb.starting")
+            return
+        case .listening:
+            let s = Int(webMic.seconds), left = Self.maxSeconds - s
+            setMic(.listening)
+            status.text = left > 15
+                ? String(format: L("kb.listening"), s / 60, s % 60)
+                : String(format: L("kb.stops_in"), s / 60, s % 60, max(left, 0))
+            if left <= 0 { finishLocal() }
+            return
+        case .working:
+            setMic(.working)
+            status.text = L("speak.working")
+            return
+        case let .note(text, _):
+            setMic(.idle)
+            status.text = text
             return
         }
 
@@ -403,7 +466,7 @@ final class KeyboardViewController: UIInputViewController {
             status.text = KeyboardBridge.error ?? L("kb.tap_to_talk")
         case .idle:
             setMic(.idle)
-            status.text = L(alive ? "kb.tap_to_talk" : "kb.tap_to_start")
+            status.text = L(alive || canRecordHere ? "kb.tap_to_talk" : "kb.tap_to_start")
         }
     }
 
@@ -436,6 +499,11 @@ final class KeyboardViewController: UIInputViewController {
     @objc private func micTapped() {
         guard hasFullAccess else { return }
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        switch local {
+        case .listening: finishLocal(); return
+        case .starting, .working: return
+        case .off, .note: local = .off
+        }
         if KeyboardBridge.sessionAlive && KeyboardBridge.phase == .listening {
             waiting = true
             DarwinNotify.post(KeyboardBridge.Note.stop)
@@ -443,6 +511,15 @@ final class KeyboardViewController: UIInputViewController {
             status.text = L("speak.working")
             return
         }
+        // The app is already listening for us: let it, so two microphones don't fight.
+        if !KeyboardBridge.sessionAlive, !waiting, canRecordHere, auth.currentSession != nil {
+            startLocal()
+            return
+        }
+        recordInApp()
+    }
+
+    private func recordInApp() {
         KeyboardBridge.requestID = UUID().uuidString
         if KeyboardBridge.sessionAlive {
             DarwinNotify.post(KeyboardBridge.Note.start)
@@ -450,6 +527,110 @@ final class KeyboardViewController: UIInputViewController {
             status.text = String(format: L("kb.listening"), 0, 0)
         } else {
             openApp()
+        }
+    }
+
+    // MARK: Recording here
+
+    private var canRecordHere: Bool { !useApp && SharedPrefs.micGranted }
+
+    /// Asked for by selector: Swift would crash on the nil some apps give.
+    private var fieldNow: UUID? {
+        (textDocumentProxy as? NSObjectProtocol)?
+            .perform(#selector(getter: UITextDocumentProxy.documentIdentifier))?.takeUnretainedValue() as? UUID
+    }
+
+    private func startLocal() {
+        local = .starting
+        field = fieldNow
+        webMic.onStarted = { [weak self] in
+            guard let self else { return }
+            self.busyTries = 0
+            PendingDictation(source: SharedPrefs.myLanguage, style: SharedPrefs.style, target: SharedPrefs.target).save()
+            self.local = .listening
+            self.refresh()
+        }
+        webMic.onFailed = { [weak self] why in
+            guard let self else { return }
+            self.local = .off
+            self.busyTries += 1
+            if why == .unavailable || self.busyTries > 1 {
+                self.useApp = why == .unavailable
+                self.busyTries = 0
+                self.recordInApp()
+            } else {
+                self.note(L("kb.mic_busy"))
+            }
+        }
+        // A call or another app took the mic: send what was heard.
+        webMic.onCut = { [weak self] in self?.finishLocal() }
+        webMic.start(in: view)
+        refresh()
+    }
+
+    private func note(_ text: String) {
+        local = .note(text, until: Date().addingTimeInterval(4))
+        refresh()
+    }
+
+    /// The style and language as they are now: the pills may have changed while talking.
+    private func keepForLater() {
+        PendingDictation(source: SharedPrefs.myLanguage, style: SharedPrefs.style, target: SharedPrefs.target).save()
+    }
+
+    private func finishLocal() {
+        guard local == .listening else { return }
+        webMic.stop()
+        keepForLater()
+        guard let p = PendingDictation.current() else { note(L("error.too_short")); return }
+        send(p)
+    }
+
+    @objc private func insertPending() {
+        guard local == .off, let p = PendingDictation.current() else { return }
+        if let text = p.text {
+            insert(text)
+            PendingDictation.clear()
+            refresh()
+            return
+        }
+        field = fieldNow
+        send(p)
+    }
+
+    @objc private func dropPending() {
+        PendingDictation.clear()
+        refresh()
+    }
+
+    private func send(_ p: PendingDictation) {
+        local = .working
+        refresh()
+        let api = DictateAPI(tokens: SupabaseTokens(client: auth))
+        Task { @MainActor in
+            do {
+                let audio = try await Task.detached { try WebMic.writeM4A() }.value
+                defer { try? FileManager.default.removeItem(at: audio) }
+                let r = try await api.speak(audio: audio, source: p.source,
+                                            style: DictateStyle(rawValue: p.style) ?? .professional, target: p.target)
+                SharedResult.save(r.styled)
+                // Never type into a different chat than the one it was spoken for.
+                if onScreen, field == fieldNow {
+                    insert(r.styled)
+                    PendingDictation.clear()
+                } else {
+                    var done = p
+                    done.text = r.styled
+                    done.save()
+                }
+                local = .off
+                refresh()
+            } catch {
+                let e = error as? DictateError
+                if e == .nothingHeard { PendingDictation.clear() }
+                if e == .signedOut { useApp = true }
+                note(e?.errorDescription ?? L("error.network"))
+            }
         }
     }
 
