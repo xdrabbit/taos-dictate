@@ -204,3 +204,16 @@
 "backup.never" = "Not yet";
 "backup.restore" = "Restore from iCloud";
 "backup.none" = "No iCloud backup found. Is iCloud Drive on?";
+
+/* Consent, shown once before the first recording */
+"consent.title" = "Before you start";
+"consent.intro" = "TAOS uses AI to turn your voice into text. Here's where your words go.";
+"consent.dictate" = "When you dictate, your recording goes to the TAOS server (taoslite.com), which sends it to OpenAI to be transcribed, cleaned up and translated. Text you decode or re-style goes the same way.";
+"consent.read_aloud" = "Read aloud sends the text to a voice service (OpenAI, Google or ElevenLabs) to make the speech.";
+"consent.server" = "The TAOS server doesn't keep your dictations. OpenAI handles them under its API terms.";
+"consent.notes" = "Your notebooks stay on this device, with a backup in your own iCloud Drive.";
+"consent.keyboard" = "The TAOS keyboard sends only what you dictate, never what you type.";
+"consent.policy" = "Read the Privacy Policy";
+"consent.agree" = "I agree, continue";
+"settings.privacy" = "Privacy Policy";
+"kb.finish_setup" = "Open the TAOS app once to finish setting up, then come back here.";

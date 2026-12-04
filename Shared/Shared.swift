@@ -14,6 +14,7 @@ enum TaosConfig {
     static let supabaseKey = "sb_publishable_LBhw7XTAhPWjNhbmjcf3uA_r_tbaALD"
     /// URL the keyboard opens to bring the user to the Speak screen.
     static let speakURL = URL(string: "taosdictate://speak")!
+    static let privacyURL = URL(string: "https://taoslite.com/privacy")!
 }
 
 /// The latest result, written by the app and read by the keyboard's Insert key.

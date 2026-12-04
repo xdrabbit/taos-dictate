@@ -211,6 +211,13 @@ enum SharedPrefs {
         set { d.set(newValue, forKey: "taos.dictate.target") }
     }
 
+    /// The user said yes on the consent screen (where dictations go, which AI). Shared so the
+    /// keyboard won't record before it. Versioned: a new disclosure asks again.
+    static var aiConsent: Bool {
+        get { d.bool(forKey: "taos.ai.consent.v1") }
+        set { d.set(newValue, forKey: "taos.ai.consent.v1") }
+    }
+
     /// Set by the app, where the permission is asked for: the keyboard can't ask.
     static var micGranted: Bool {
         get { d.bool(forKey: "taos.mic.granted") }
