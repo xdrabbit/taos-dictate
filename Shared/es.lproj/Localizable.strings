@@ -49,7 +49,7 @@
 "settings.my_language" = "Mi idioma"; // pendiente de revisión por Liz
 "settings.other_language" = "Otro idioma"; // pendiente de revisión por Liz
 "settings.keyboard" = "Teclado TAOS"; // pendiente de revisión por Liz
-"settings.keyboard_help" = "Agrégalo en Ajustes › General › Teclado › Teclados › Agregar teclado › TAOS y activa Permitir acceso total. En cualquier chat, cambia a TAOS con 🌐, toca el micrófono, habla y tócalo otra vez: el texto aparece en el mensaje. Si el teclado no puede grabar por sí solo, TAOS se abre y empieza a escuchar — toca ◀ arriba a la izquierda para volver y sigue hablando. El acceso total deja que el teclado grabe mientras dictas, envíe esa grabación a TAOS y comparta los ajustes con esta app. No envía lo que escribes con las teclas."; // pendiente de revisión por Liz
+"settings.keyboard_help" = "Agrégalo en Ajustes › General › Teclado › Teclados › Agregar teclado › TAOS y activa Permitir acceso total. En cualquier chat, cambia a TAOS con 🌐, toca el micrófono, habla y tócalo otra vez: el texto aparece en el mensaje. Abre esta app una vez antes para que el teclado pueda usar el micrófono. Si el teclado aun así no puede grabar, te dice qué hacer. El acceso total deja que el teclado grabe mientras dictas, envíe esa grabación a TAOS y comparta los ajustes con esta app. No envía lo que escribes con las teclas."; // pendiente de revisión por Liz
 "settings.open_settings" = "Abrir Ajustes"; // pendiente de revisión por Liz
 "settings.sign_out" = "Cerrar sesión"; // pendiente de revisión por Liz
 "error.nothing_heard" = "No se escuchó nada — intenta de nuevo."; // pendiente de revisión por Liz
@@ -64,14 +64,14 @@
 "keyboard.insert" = "Insertar"; // pendiente de revisión por Liz
 "keyboard.dictate" = "Dictar"; // pendiente de revisión por Liz
 "keyboard.space" = "espacio"; // pendiente de revisión por Liz
-"keyboard.nothing_yet" = "Aún no hay dictado. Toca Dictar para abrir TAOS."; // pendiente de revisión por Liz
 "keyboard.need_full_access" = "Activa Permitir acceso total para TAOS para insertar tu dictado."; // pendiente de revisión por Liz
-"keyboard.open_manually" = "Abre la app TAOS Dictate para dictar y luego vuelve."; // pendiente de revisión por Liz
 "signin.rate_limited" = "Se pidieron demasiados códigos. Espera una hora y pide uno más."; // pendiente de revisión por Liz
 "signin.no_account" = "No hay una cuenta de TAOS con ese correo. Usa el correo con el que entras a taoslite.com."; // pendiente de revisión por Liz
 "signin.expired" = "Ese código caducó o ya se usó (tocar el enlace del correo lo gasta). Pide uno nuevo."; // pendiente de revisión por Liz
 "kb.tap_to_talk" = "Toca el micrófono y habla"; // pendiente de revisión por Liz
-"kb.tap_to_start" = "Toca el micrófono para empezar — TAOS se abre una vez; luego toca ◀ para volver"; // pendiente de revisión por Liz
+"kb.sign_in_first" = "Abre la app TAOS e inicia sesión; luego vuelve aquí."; // pendiente de revisión por Liz
+"kb.allow_mic" = "Abre la app TAOS una vez para permitir el micrófono; luego vuelve aquí."; // pendiente de revisión por Liz
+"kb.record_in_app" = "El micrófono no puede grabar en este teclado ahora. Dicta en la app TAOS y luego pega aquí."; // pendiente de revisión por Liz
 "kb.listening" = "Escuchando %d:%02d — toca para terminar"; // pendiente de revisión por Liz
 "kb.starting" = "Iniciando el micrófono…"; // pendiente de revisión por Liz
 "kb.mic_busy" = "El micrófono está ocupado. ¿Estás en una llamada? Toca para intentarlo otra vez."; // pendiente de revisión por Liz

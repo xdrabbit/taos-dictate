@@ -49,7 +49,7 @@
 "settings.my_language" = "My language";
 "settings.other_language" = "Other language";
 "settings.keyboard" = "TAOS keyboard";
-"settings.keyboard_help" = "Add it in Settings › General › Keyboard › Keyboards › Add New Keyboard › TAOS, then turn on Allow Full Access. In any chat, switch to TAOS with 🌐, tap the mic, talk, and tap again: the text lands in the message. If the keyboard can't record by itself, TAOS opens and starts listening — tap ◀ at the top left to go back and keep talking. Full Access lets the keyboard record while you dictate, send that recording to TAOS, and share settings with this app. It doesn't send what you type.";
+"settings.keyboard_help" = "Add it in Settings › General › Keyboard › Keyboards › Add New Keyboard › TAOS, then turn on Allow Full Access. In any chat, switch to TAOS with 🌐, tap the mic, talk, and tap again: the text lands in the message. Open this app once first so the keyboard can use the microphone. If the keyboard still can't record, it says what to do. Full Access lets the keyboard record while you dictate, send that recording to TAOS, and share settings with this app. It doesn't send what you type.";
 "settings.open_settings" = "Open Settings";
 "settings.sign_out" = "Sign out";
 "error.nothing_heard" = "Nothing was heard — try again.";
@@ -64,14 +64,14 @@
 "keyboard.insert" = "Insert";
 "keyboard.dictate" = "Dictate";
 "keyboard.space" = "space";
-"keyboard.nothing_yet" = "Nothing dictated yet. Tap Dictate to open TAOS.";
 "keyboard.need_full_access" = "Turn on Allow Full Access for TAOS to insert your dictation.";
-"keyboard.open_manually" = "Open the TAOS Dictate app to dictate, then come back.";
 "signin.rate_limited" = "Too many codes requested. Wait an hour, then send one more.";
 "signin.no_account" = "There's no TAOS account with that email. Use the email you sign in to taoslite.com with.";
 "signin.expired" = "That code has expired or was already used (tapping the link in the email uses it up). Request a new one.";
 "kb.tap_to_talk" = "Tap the mic and talk";
-"kb.tap_to_start" = "Tap the mic to start — TAOS opens once, then tap ◀ to come back";
+"kb.sign_in_first" = "Open the TAOS app and sign in, then come back here.";
+"kb.allow_mic" = "Open the TAOS app once to allow the microphone, then come back here.";
+"kb.record_in_app" = "The mic can't record in this keyboard right now. Dictate in the TAOS app, then paste here.";
 "kb.listening" = "Listening %d:%02d — tap to finish";
 "kb.starting" = "Starting the mic…";
 "kb.mic_busy" = "The mic is busy. Are you on a call? Tap to try again.";
