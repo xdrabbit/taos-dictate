@@ -22,6 +22,18 @@ enum NotesBackup {
         return docs.appendingPathComponent(fileName)
     }
 
+    /// Account deleted (LocalData): remove the backup from the user's iCloud Drive too.
+    static func erase() {
+        UserDefaults.standard.removeObject(forKey: lastKey)
+        Task.detached(priority: .utility) {
+            guard let url = fileURL() else { return }
+            var error: NSError?
+            NSFileCoordinator().coordinate(writingItemAt: url, options: .forDeleting, error: &error) { u in
+                try? FileManager.default.removeItem(at: u)
+            }
+        }
+    }
+
     static func save() {
         guard NotesTransfer.hasNotes, let data = try? NotesTransfer.exportData() else { return }
         Task.detached(priority: .utility) {

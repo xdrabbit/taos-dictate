@@ -87,6 +87,12 @@ final class NotesStore: ObservableObject {
         notes.removeAll { $0.id == id }
     }
 
+    /// Account deleted (LocalData): every Live note gone.
+    func eraseAll() {
+        for n in notes { try? FileManager.default.removeItem(at: file(n.id)) }
+        notes = []
+    }
+
     private func file(_ id: UUID) -> URL { dir.appendingPathComponent("\(id.uuidString).json") }
     private static let encoder: JSONEncoder = { let e = JSONEncoder(); e.dateEncodingStrategy = .iso8601; return e }()
     private static let decoder: JSONDecoder = { let d = JSONDecoder(); d.dateDecodingStrategy = .iso8601; return d }()
