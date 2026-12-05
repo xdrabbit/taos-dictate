@@ -13,6 +13,7 @@
 		06CC7677CA33FF39899F894E /* LiveModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9267BADEA55C14B00D1A0CF /* LiveModel.swift */; };
 		088B54AE7A14208B75242929 /* WebMic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C5CF3F5C30C3183A4D9339D /* WebMic.swift */; };
 		0950A099904435079FFBDC9A /* Speller.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0F69C1520A45F0F9CC609F0 /* Speller.swift */; };
+		0A3ADFEE36DD2ACD04DEFDB9 /* DeleteAccountTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA684BD8DB58526E8BDD7CEE /* DeleteAccountTests.swift */; };
 		0CF05E3A55A627CD503A1D70 /* KeyboardViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B011E9F30A0F3B80F8418793 /* KeyboardViewController.swift */; };
 		0D10B741E9811D149A80268B /* Auth in Frameworks */ = {isa = PBXBuildFile; productRef = F84A17485BDA3341C591EA32 /* Auth */; };
 		0D2A8B4A7A4F526ED7AA74B4 /* AuthManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F33F046514D032FAE77A2053 /* AuthManager.swift */; };
@@ -27,6 +28,7 @@
 		3345DD209A7934090FDDF4B1 /* NotebooksView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9ED1954A9F679368CF007B8 /* NotebooksView.swift */; };
 		36ACB91B29ECF366509C8722 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 3C6A5A9BA7E6804539E5733E /* PrivacyInfo.xcprivacy */; };
 		3C13AE7B698A6ACDB8493248 /* KeyboardPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53CA641C9292A978F0DEA019 /* KeyboardPreview.swift */; };
+		3FFBEF45DDCD3D8434520C84 /* LocalData.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9135496768CE8C2DC29C2D6 /* LocalData.swift */; };
 		44276A90B0AA77BB61BF2CA5 /* NotesBackup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26E2A79B44E734DE56B9E90C /* NotesBackup.swift */; };
 		4659FFA6C09D8CB67194DD03 /* RecordingTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EDE170EBBE63404DC743719 /* RecordingTest.swift */; };
 		4848EB6F9460178914DF7073 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 30ADDA1B4BE956400728498B /* Assets.xcassets */; };
@@ -149,6 +151,7 @@
 		B011E9F30A0F3B80F8418793 /* KeyboardViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardViewController.swift; sourceTree = "<group>"; };
 		BCDADBFDEF5289191958FBF6 /* DecoderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DecoderView.swift; sourceTree = "<group>"; };
 		BEEAE3915DE501C35FE06B28 /* KeyboardSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardSession.swift; sourceTree = "<group>"; };
+		CA684BD8DB58526E8BDD7CEE /* DeleteAccountTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeleteAccountTests.swift; sourceTree = "<group>"; };
 		D2381681BCBC3B390B797B58 /* DictateAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictateAPI.swift; sourceTree = "<group>"; };
 		D67111C3D5AAE96BB8EECD55 /* Shared.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shared.swift; sourceTree = "<group>"; };
 		D9BF3715986986B24F58AEB1 /* MacViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacViews.swift; sourceTree = "<group>"; };
@@ -162,6 +165,7 @@
 		F70C9188FFF2C298CF3F4E95 /* Prefs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Prefs.swift; sourceTree = "<group>"; };
 		F740E3E31F4425119E596983 /* TaosMacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaosMacApp.swift; sourceTree = "<group>"; };
 		F85F64C97A50ECEC1FDB7976 /* SpeakModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeakModel.swift; sourceTree = "<group>"; };
+		F9135496768CE8C2DC29C2D6 /* LocalData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalData.swift; sourceTree = "<group>"; };
 		F9267BADEA55C14B00D1A0CF /* LiveModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveModel.swift; sourceTree = "<group>"; };
 		F94CFA17A5F16ADAC7147143 /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
 		FF8E1E2D86FF336D90D5D11D /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/Localizable.strings; sourceTree = "<group>"; };
@@ -265,6 +269,7 @@
 		7BE0A787EBA78EF72BA69CBC /* UITests */ = {
 			isa = PBXGroup;
 			children = (
+				CA684BD8DB58526E8BDD7CEE /* DeleteAccountTests.swift */,
 				2D137772B0F91E58EAD72C5D /* NotesNavigationTests.swift */,
 			);
 			path = UITests;
@@ -280,6 +285,7 @@
 				BEEAE3915DE501C35FE06B28 /* KeyboardSession.swift */,
 				F9267BADEA55C14B00D1A0CF /* LiveModel.swift */,
 				348A6D9417C4D695464ED6AD /* LiveRecorder.swift */,
+				F9135496768CE8C2DC29C2D6 /* LocalData.swift */,
 				2187CD808E2E12F87D8ADF84 /* MicStream.swift */,
 				AFC95937C74381D90EDE2538 /* Notebooks.swift */,
 				26E2A79B44E734DE56B9E90C /* NotesBackup.swift */,
@@ -518,6 +524,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				0A3ADFEE36DD2ACD04DEFDB9 /* DeleteAccountTests.swift in Sources */,
 				AFE0D8470553269AE520E264 /* NotesNavigationTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -557,6 +564,7 @@
 				06CC7677CA33FF39899F894E /* LiveModel.swift in Sources */,
 				DA89459806CF56E0D6E41485 /* LiveRecorder.swift in Sources */,
 				D3D428159537825E8CAAACB3 /* LiveView.swift in Sources */,
+				3FFBEF45DDCD3D8434520C84 /* LocalData.swift in Sources */,
 				BCC01F91DFEBAE1EA8506C76 /* MicStream.swift in Sources */,
 				933689BB64A20CE4D20FFF2F /* Notebooks.swift in Sources */,
 				3345DD209A7934090FDDF4B1 /* NotebooksView.swift in Sources */,

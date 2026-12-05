@@ -9,6 +9,9 @@ struct SettingsView: View {
     @State private var exportURL: URL?
     @State private var importing = false
     @State private var transferMessage: String?
+    @State private var confirmingDelete = false
+    @State private var deleting = false
+    @State private var deleteError: String?
 
     var body: some View {
         NavigationStack {
@@ -62,9 +65,25 @@ struct SettingsView: View {
                     if case let .signedIn(email) = auth.state { Text(email).foregroundStyle(.secondary) }
                     Link(L("settings.privacy"), destination: TaosConfig.privacyURL)
                     Button(L("settings.sign_out"), role: .destructive) { Task { await auth.signOut() } }
+                        .disabled(deleting)
                 }
+                Section {
+                    Button(role: .destructive) { confirmingDelete = true } label: {
+                        HStack {
+                            Text(L("delete.button"))
+                            if deleting { Spacer(); ProgressView() }
+                        }
+                    }
+                    .disabled(deleting)
+                    .accessibilityIdentifier("deleteAccount")
+                    if let deleteError { Text(deleteError).font(.footnote).foregroundStyle(.red) }
+                } footer: { Text(L("delete.footer")) }
             }
             .navigationTitle(L("tab.settings"))
+            .alert(L("delete.confirm_title"), isPresented: $confirmingDelete) {
+                Button(L("delete.confirm_action"), role: .destructive) { deleteAccount() }
+                Button(L("delete.cancel"), role: .cancel) {}
+            } message: { Text(L("delete.confirm_message")) }
             .onAppear { wordCount = SharedPrefs.words.count }
             .onChange(of: mine) { _, v in
                 Prefs.myLanguage = v
@@ -78,6 +97,19 @@ struct SettingsView: View {
                 case .failure: transferMessage = L("transfer.import_failed")
                 }
             }
+        }
+    }
+
+    private func deleteAccount() {
+        deleting = true
+        deleteError = nil
+        Task {
+            do {
+                try await auth.deleteAccount()  // signs out on success: this screen goes away
+            } catch {
+                deleteError = (error as? LocalizedError)?.errorDescription ?? L("delete.failed")
+            }
+            deleting = false
         }
     }
 

@@ -109,6 +109,19 @@ final class NotebookStore: ObservableObject {
     private init() {
         notebooks = (try? Self.decoder.decode([Notebook].self, from: Data(contentsOf: notebooksFile))) ?? []
         notes = (try? Self.decoder.decode([PersonalNote].self, from: Data(contentsOf: notesFile))) ?? []
+        seedIfEmpty()
+    }
+
+    /// Account deleted (LocalData): every note and notebook gone, back to the starters.
+    func eraseAll() {
+        try? FileManager.default.removeItem(at: notebooksFile)
+        try? FileManager.default.removeItem(at: notesFile)
+        notes = []
+        notebooks = []
+        seedIfEmpty()
+    }
+
+    private func seedIfEmpty() {
         if notebooks.isEmpty {
             let now = Date()
             notebooks = [

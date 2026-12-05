@@ -210,6 +210,15 @@ struct DictateAPI {
         let _: OK = try await send(json: body, timeout: 20, url: url)
     }
 
+    /// Delete this account and everything it owns on TAOS (POST /api/account/delete).
+    /// The body is the server's half of "are you sure"; the screen asks first.
+    func deleteAccount() async throws {
+        struct Deleted: Decodable { let deleted: Bool? }
+        let url = URL(string: "/api/account/delete", relativeTo: TaosConfig.dictateURL)!.absoluteURL
+        let reply: Deleted = try await send(json: ["confirm": "DELETE"], timeout: 60, url: url)
+        guard reply.deleted == true else { throw DictateError.server(0, L("delete.failed")) }
+    }
+
     // MARK: Transport
 
     /// Read aloud: the TAOS voice for `text` (POST /api/tts, the website's speech

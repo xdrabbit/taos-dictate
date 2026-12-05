@@ -217,3 +217,12 @@
 "consent.agree" = "I agree, continue";
 "settings.privacy" = "Privacy Policy";
 "kb.finish_setup" = "Open the TAOS app once to finish setting up, then come back here.";
+
+/* Delete account (Settings) */
+"delete.button" = "Delete account";
+"delete.footer" = "Deletes your TAOS account and everything it holds: your history, recordings and notes, on TAOS and on this iPhone. Chats you shared stay with the other person.";
+"delete.confirm_title" = "Delete your account?";
+"delete.confirm_message" = "This can't be undone. Your TAOS account, your history and recordings, and the notebooks on this iPhone (and their iCloud backup) are deleted. An active subscription is cancelled. Chats you shared stay with the other person, shown as from a deleted account.";
+"delete.confirm_action" = "Delete account";
+"delete.cancel" = "Cancel";
+"delete.failed" = "We couldn't finish deleting your account. It still exists — please try again.";

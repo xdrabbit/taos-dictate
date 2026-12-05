@@ -217,3 +217,12 @@
 "consent.agree" = "Acepto, continuar"; // pendiente de revisión por Liz
 "settings.privacy" = "Política de privacidad"; // pendiente de revisión por Liz
 "kb.finish_setup" = "Abre la app TAOS una vez para terminar de configurarla; luego vuelve aquí."; // pendiente de revisión por Liz
+
+/* Eliminar cuenta (Ajustes) */
+"delete.button" = "Eliminar cuenta"; // pendiente de revisión por Liz
+"delete.footer" = "Elimina tu cuenta de TAOS y todo lo que contiene: tu historial, grabaciones y notas, en TAOS y en este iPhone. Los chats que compartiste se quedan con la otra persona."; // pendiente de revisión por Liz
+"delete.confirm_title" = "¿Eliminar tu cuenta?"; // pendiente de revisión por Liz
+"delete.confirm_message" = "No se puede deshacer. Se eliminan tu cuenta de TAOS, tu historial y grabaciones, y los cuadernos de este iPhone (y su copia en iCloud). Si tienes una suscripción activa, se cancela. Los chats que compartiste se quedan con la otra persona, como de una cuenta eliminada."; // pendiente de revisión por Liz
+"delete.confirm_action" = "Eliminar cuenta"; // pendiente de revisión por Liz
+"delete.cancel" = "Cancelar"; // pendiente de revisión por Liz
+"delete.failed" = "No pudimos terminar de eliminar tu cuenta. Todavía existe; inténtalo de nuevo."; // pendiente de revisión por Liz
