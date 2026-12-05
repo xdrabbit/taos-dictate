@@ -560,13 +560,14 @@ final class KeyboardViewController: UIInputViewController {
     /// Why the mic can't record here, as the string key the status line shows.
     private var blockedReason: String {
         if auth.currentSession == nil { return "kb.sign_in_first" }
+        if !SharedPrefs.aiConsent { return "kb.finish_setup" }
         if !SharedPrefs.micGranted { return "kb.allow_mic" }
         return "kb.record_in_app"
     }
 
     // MARK: Recording here
 
-    private var canRecordHere: Bool { !useApp && SharedPrefs.micGranted }
+    private var canRecordHere: Bool { !useApp && SharedPrefs.micGranted && SharedPrefs.aiConsent }
 
     /// Asked for by selector: Swift would crash on the nil some apps give.
     private var fieldNow: UUID? {

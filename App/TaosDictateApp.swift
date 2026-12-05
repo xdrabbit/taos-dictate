@@ -6,6 +6,11 @@ struct TaosDictateApp: App {
     @StateObject private var auth = AuthManager()
     @Environment(\.scenePhase) private var scenePhase
 
+    /// Mirrors SharedPrefs.aiConsent (App Group), so the screen updates when it's given.
+
+    @State private var consented = SharedPrefs.aiConsent
+
+
     var body: some Scene {
         WindowGroup {
             Group {
@@ -15,7 +20,11 @@ struct TaosDictateApp: App {
                 #else
                 let preview = false
                 #endif
-                if ProcessInfo.processInfo.arguments.contains("-kbPreview") {
+                if ProcessInfo.processInfo.arguments.contains("-consentPreview") {
+                    #if DEBUG
+                    ConsentView {}
+                    #endif
+                } else if ProcessInfo.processInfo.arguments.contains("-kbPreview") {
                     #if DEBUG
                     KeyboardPreview().ignoresSafeArea(edges: .bottom).background(Color(white: 0.82))
                     #endif
@@ -26,7 +35,9 @@ struct TaosDictateApp: App {
                 case .signedOut:
                     SignInView()
                 case .signedIn:
-                    RootView(auth: auth)
+                    if consented { RootView(auth: auth) } else {
+                        ConsentView { SharedPrefs.aiConsent = true; consented = true }
+                    }
                 }
                 }
             }

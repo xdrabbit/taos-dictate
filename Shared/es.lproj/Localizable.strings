@@ -204,3 +204,16 @@
 "backup.never" = "Todavía no"; // pendiente de revisión por Liz
 "backup.restore" = "Restaurar desde iCloud"; // pendiente de revisión por Liz
 "backup.none" = "No hay copia en iCloud. ¿Está activado iCloud Drive?"; // pendiente de revisión por Liz
+
+/* Consentimiento, se muestra una vez antes de la primera grabación */
+"consent.title" = "Antes de empezar"; // pendiente de revisión por Liz
+"consent.intro" = "TAOS usa inteligencia artificial para convertir tu voz en texto. Esto es a dónde van tus palabras."; // pendiente de revisión por Liz
+"consent.dictate" = "Cuando dictas, tu grabación va al servidor de TAOS (taoslite.com), que la envía a OpenAI para transcribirla, limpiarla y traducirla. El texto que descifras o cambias de estilo sigue el mismo camino."; // pendiente de revisión por Liz
+"consent.read_aloud" = "Leer en voz alta envía el texto a un servicio de voz (OpenAI, Google o ElevenLabs) para crear el audio."; // pendiente de revisión por Liz
+"consent.server" = "El servidor de TAOS no guarda tus dictados. OpenAI los procesa según sus condiciones de uso de la API."; // pendiente de revisión por Liz
+"consent.notes" = "Tus cuadernos se quedan en este dispositivo, con una copia en tu propio iCloud Drive."; // pendiente de revisión por Liz
+"consent.keyboard" = "El teclado TAOS solo envía lo que dictas, nunca lo que escribes."; // pendiente de revisión por Liz
+"consent.policy" = "Leer la Política de privacidad"; // pendiente de revisión por Liz
+"consent.agree" = "Acepto, continuar"; // pendiente de revisión por Liz
+"settings.privacy" = "Política de privacidad"; // pendiente de revisión por Liz
+"kb.finish_setup" = "Abre la app TAOS una vez para terminar de configurarla; luego vuelve aquí."; // pendiente de revisión por Liz

@@ -60,6 +60,7 @@ struct SettingsView: View {
                 } header: { Text(L("settings.keyboard")) }
                 Section {
                     if case let .signedIn(email) = auth.state { Text(email).foregroundStyle(.secondary) }
+                    Link(L("settings.privacy"), destination: TaosConfig.privacyURL)
                     Button(L("settings.sign_out"), role: .destructive) { Task { await auth.signOut() } }
                 }
             }
