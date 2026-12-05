@@ -470,7 +470,7 @@ final class KeyboardViewController: UIInputViewController {
             status.text = KeyboardBridge.error ?? L("kb.tap_to_talk")
         case .idle:
             setMic(.idle)
-            status.text = L(alive || canRecordHere ? "kb.tap_to_talk" : "kb.tap_to_start")
+            status.text = alive || (canRecordHere && auth.currentSession != nil) ? L("kb.tap_to_talk") : L(blockedReason)
         }
     }
 
@@ -551,8 +551,17 @@ final class KeyboardViewController: UIInputViewController {
             setMic(.listening)
             status.text = String(format: L("kb.listening"), 0, 0)
         } else {
-            openApp()
+            // App Review 4.4.1: a keyboard may not open other apps. Say what to do instead.
+            setMic(.idle)
+            status.text = L(blockedReason)
         }
+    }
+
+    /// Why the mic can't record here, as the string key the status line shows.
+    private var blockedReason: String {
+        if auth.currentSession == nil { return "kb.sign_in_first" }
+        if !SharedPrefs.micGranted { return "kb.allow_mic" }
+        return "kb.record_in_app"
     }
 
     // MARK: Recording here
@@ -698,23 +707,5 @@ final class KeyboardViewController: UIInputViewController {
     @objc private func deleteUp() {
         deleteTimer?.invalidate()
         deleteTimer = nil
-    }
-
-    /// Keyboards get no public "open my app" call (extensionContext.open is for Today widgets).
-    /// This walks the responder chain to the host UIApplication and calls its public
-    /// open(_:options:completionHandler:). Not private API, but Apple could stop it working;
-    /// if it does, the status line tells the user to open the app themselves.
-    private func openApp() {
-        var responder: UIResponder? = self
-        while let r = responder {
-            if let app = r as? UIApplication {
-                app.open(URL(string: "taosdictate://session")!, options: [:]) { [weak self] ok in
-                    if !ok { self?.status.text = L("keyboard.open_manually") }
-                }
-                return
-            }
-            responder = r.next
-        }
-        status.text = L("keyboard.open_manually")
     }
 }
