@@ -192,6 +192,16 @@ enum DarwinNotify {
 /// Choices shared by app and keyboard: languages, style, output language.
 enum SharedPrefs {
     private static var d: UserDefaults { UserDefaults(suiteName: TaosConfig.appGroup) ?? .standard }
+    /// For SwiftUI's @AppStorage, so app screens and the keyboard read the same switch.
+    static var store: UserDefaults { d }
+
+    /// Under a translation, what was said, smaller: Speak, Live and the keyboard's top line.
+    /// On unless turned off (2026-12-06).
+    static let showSaidKey = "taos.dictate.show_said"
+    static var showSaid: Bool {
+        get { d.object(forKey: showSaidKey) == nil ? true : d.bool(forKey: showSaidKey) }
+        set { d.set(newValue, forKey: showSaidKey) }
+    }
 
     static var style: String {
         get { d.string(forKey: "taos.dictate.style") ?? "professional" }
