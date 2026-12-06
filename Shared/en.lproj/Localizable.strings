@@ -75,6 +75,7 @@
 "kb.listening" = "Listening %d:%02d — tap to finish";
 "kb.starting" = "Starting the mic…";
 "kb.mic_busy" = "The mic is busy. Are you on a call? Tap to try again.";
+"kb.rewrite_left" = "Your text changed, so it was left as it is. The next dictation will use this.";
 "kb.stops_in" = "Listening %d:%02d — stops in %d s";
 "kb.unsent" = "Insert unfinished dictation";
 "kb.unsent_discard" = "Discard unfinished dictation";
