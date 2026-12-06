@@ -12,6 +12,7 @@ struct SettingsView: View {
     @State private var confirmingDelete = false
     @State private var deleting = false
     @State private var deleteError: String?
+    @AppStorage(Prefs.showSaidKey) private var showSaid = true
 
     var body: some View {
         NavigationStack {
@@ -26,6 +27,10 @@ struct SettingsView: View {
                     }
                     dialectPicker(for: other)
                 } header: { Text(L("settings.languages")) } footer: { Text(L("settings.dialect_help")) }
+                Section {
+                    Toggle(L("settings.show_said"), isOn: $showSaid)
+                        .accessibilityIdentifier("showSaid")
+                } footer: { Text(L("settings.show_said_help")) }
                 Section {
                     NavigationLink {
                         OurWordsView()

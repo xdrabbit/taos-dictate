@@ -53,6 +53,15 @@ final class SpeakModel: ObservableObject {
                 catch { print("[taos-mic] self-test failed: \(error)") }
             }
         }
+        // UI tests: launch with -resultPreview for an English → Spanish result, no server.
+        if ProcessInfo.processInfo.arguments.contains("-resultPreview") {
+            let json = #"{"raw":"I'll be there at seven, save me a seat.","styled":"Llego a las siete, guárdame un asiento.","style":"casual","lang":"es"}"#
+            if let r = try? JSONDecoder().decode(DictateResult.self, from: Data(json.utf8)) {
+                target = "es"
+                showOriginal = Prefs.showSaid
+                result = r
+            }
+        }
         #endif
     }
 
@@ -100,7 +109,9 @@ final class SpeakModel: ObservableObject {
             do {
                 switch try await job.finish(last: last, style: style, target: target, format: format) {
                 case .tooShort: error = L("error.too_short")
-                case let .result(r): show(r)
+                case let .result(r):
+                    showOriginal = target != nil && Prefs.showSaid
+                    show(r)
                 }
             } catch {
                 handle(error)
@@ -121,6 +132,7 @@ final class SpeakModel: ObservableObject {
                 let r = try await api.restyle(raw: current.raw, style: style, source: source, target: target,
                                               format: format)
                 guard !Task.isCancelled else { return }
+                if target != nil && Prefs.showSaid { showOriginal = true }
                 show(r)
             } catch is CancellationError {
                 return
