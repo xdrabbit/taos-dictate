@@ -23,11 +23,9 @@ enum Prefs {
         get { DictateFormat(rawValue: UserDefaults.standard.string(forKey: "taos.dictate.format") ?? "") ?? .text }
         set { UserDefaults.standard.set(newValue.rawValue, forKey: "taos.dictate.format") }
     }
-    /// Under a translation, what was said, smaller (Speak and Live). On unless turned off.
-    static let showSaidKey = "taos.dictate.show_said"
-    static var showSaid: Bool {
-        UserDefaults.standard.object(forKey: showSaidKey) == nil ? true : UserDefaults.standard.bool(forKey: showSaidKey)
-    }
+    /// Under a translation, what was said, smaller. Lives in SharedPrefs so the keyboard reads it too.
+    static let showSaidKey = SharedPrefs.showSaidKey
+    static var showSaid: Bool { SharedPrefs.showSaid }
     static var tab: String {
         get { UserDefaults.standard.string(forKey: "taos.dictate.mode") ?? "speak" }
         set { UserDefaults.standard.set(newValue, forKey: "taos.dictate.mode") }

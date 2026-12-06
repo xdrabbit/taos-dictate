@@ -12,7 +12,7 @@ struct SettingsView: View {
     @State private var confirmingDelete = false
     @State private var deleting = false
     @State private var deleteError: String?
-    @AppStorage(Prefs.showSaidKey) private var showSaid = true
+    @AppStorage(Prefs.showSaidKey, store: SharedPrefs.store) private var showSaid = true
 
     var body: some View {
         NavigationStack {

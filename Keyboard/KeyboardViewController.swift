@@ -45,7 +45,7 @@ final class KeyboardViewController: UIInputViewController {
     private let recoverBar = UIStackView()
     private lazy var auth = AuthManager.makeClient(autoRefresh: false)
     /// The last dictation we typed, so a pill tap straight after can rewrite it in place.
-    private struct Typed { let raw: String; let source: String; let text: String; let field: UUID? }
+    private struct Typed { let raw: String; let source: String; let text: String; let field: UUID?; let translated: Bool }
     private var lastTyped: Typed?
     private var rewriting: Task<Void, Never>?
     private static let maxSeconds = 120
@@ -103,6 +103,9 @@ final class KeyboardViewController: UIInputViewController {
         status.textAlignment = .center
         status.numberOfLines = 2
         status.adjustsFontSizeToFitWidth = true
+        // A long "You said" line ends in … rather than shrinking out of reach.
+        status.minimumScaleFactor = 0.8
+        status.lineBreakMode = .byTruncatingTail
 
         mic.layer.cornerRadius = 54
         mic.backgroundColor = Self.accent
@@ -137,7 +140,9 @@ final class KeyboardViewController: UIInputViewController {
         globe.addTarget(self, action: #selector(handleInputModeList(from:with:)), for: .allTouchEvents)
         globeButton = globe
         let abc = key("ABC", symbol: nil, action: #selector(showLetters))
-        let space = key(L("keyboard.space"), symbol: nil, action: #selector(spaceTapped))
+        // The brand on the space bar, like Gboard; VoiceOver still says "space".
+        let space = key("TAOS", symbol: nil, action: #selector(spaceTapped))
+        space.accessibilityLabel = L("keyboard.space")
         let delete = key(nil, symbol: "delete.left", action: nil)
         delete.addTarget(self, action: #selector(deleteDown), for: .touchDown)
         delete.addTarget(self, action: #selector(deleteUp), for: [.touchUpInside, .touchUpOutside, .touchCancel])
@@ -477,7 +482,17 @@ final class KeyboardViewController: UIInputViewController {
             status.text = KeyboardBridge.error ?? L("kb.tap_to_talk")
         case .idle:
             setMic(.idle)
-            status.text = alive || (canRecordHere && auth.currentSession != nil) ? L("kb.tap_to_talk") : L(blockedReason)
+            if alive || (canRecordHere && auth.currentSession != nil) {
+                // After a translated dictation, what was said, in place of "tap to talk" — never
+                // typed into the chat. Gone with the first key, like the rewrite (2026-12-06).
+                if let t = lastTyped, t.translated, SharedPrefs.showSaid {
+                    status.text = String(format: L("kb.you_said"), t.raw)
+                } else {
+                    status.text = L("kb.tap_to_talk")
+                }
+            } else {
+                status.text = L(blockedReason)
+            }
         }
     }
 
@@ -660,7 +675,7 @@ final class KeyboardViewController: UIInputViewController {
                 // Never type into a different chat than the one it was spoken for.
                 if onScreen, field == fieldNow {
                     let typed = insert(r.styled)
-                    lastTyped = Typed(raw: r.raw, source: p.source, text: typed, field: field)
+                    lastTyped = Typed(raw: r.raw, source: p.source, text: typed, field: field, translated: p.target != nil)
                     PendingDictation.clear()
                 } else {
                     var done = p
@@ -718,7 +733,7 @@ final class KeyboardViewController: UIInputViewController {
                 }
                 for _ in t.text { textDocumentProxy.deleteBackward() }
                 let typed = insert(r.styled)
-                lastTyped = Typed(raw: t.raw, source: t.source, text: typed, field: t.field)
+                lastTyped = Typed(raw: t.raw, source: t.source, text: typed, field: t.field, translated: target != nil)
                 SharedResult.save(r.styled)
                 local = .off
                 refresh()
