@@ -76,7 +76,9 @@ final class LetterKeys: UIView {
             self.numbers.toggle()
             self.rebuild()
         }
-        let space = special(title: L("keyboard.space")) { [weak self] in self?.type(" ") }
+        // The brand on the space bar, like Gboard; VoiceOver still says "space".
+        let space = special(title: "TAOS") { [weak self] in self?.type(" ") }
+        space.accessibilityLabel = L("keyboard.space")
         space.configuration?.baseBackgroundColor = .systemBackground
         let ret = special(symbol: "return") { [weak self] in self?.type("\n") }
         let bottom = UIStackView(arrangedSubviews: [page, globe, mic, space, ret])

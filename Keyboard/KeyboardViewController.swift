@@ -140,7 +140,9 @@ final class KeyboardViewController: UIInputViewController {
         globe.addTarget(self, action: #selector(handleInputModeList(from:with:)), for: .allTouchEvents)
         globeButton = globe
         let abc = key("ABC", symbol: nil, action: #selector(showLetters))
-        let space = key(L("keyboard.space"), symbol: nil, action: #selector(spaceTapped))
+        // The brand on the space bar, like Gboard; VoiceOver still says "space".
+        let space = key("TAOS", symbol: nil, action: #selector(spaceTapped))
+        space.accessibilityLabel = L("keyboard.space")
         let delete = key(nil, symbol: "delete.left", action: nil)
         delete.addTarget(self, action: #selector(deleteDown), for: .touchDown)
         delete.addTarget(self, action: #selector(deleteUp), for: [.touchUpInside, .touchUpOutside, .touchCancel])
