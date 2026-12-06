@@ -22,6 +22,7 @@ struct SpeakView: View {
                             text: r.styled,
                             busy: model.phase == .restyling,
                             secondary: model.showOriginal ? r.raw : nil,
+                            prominent: model.showOriginal && model.target != nil,
                             secondaryTitle: L("speak.original"),
                             readLang: .some(model.target ?? Prefs.myLanguage)
                         )
@@ -158,6 +159,8 @@ struct ResultCard: View {
     let text: String
     var busy = false
     var secondary: String? = nil
+    /// A translation shown over what was said: the translation big, the rest small.
+    var prominent = false
     var secondaryTitle = ""
     /// Language to read it aloud in; nil hides 🔊.
     var readLang: String?? = nil
@@ -167,6 +170,7 @@ struct ResultCard: View {
         VStack(alignment: .leading, spacing: 12) {
             ZStack(alignment: .topTrailing) {
                 Text(text)
+                    .font(prominent ? .title3.weight(.semibold) : .body)
                     .textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .opacity(busy ? 0.4 : 1)

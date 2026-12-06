@@ -177,10 +177,11 @@ struct LiveView: View {
 private struct SubtitleRow: View {
     let line: LiveLine
     let translated: Bool
+    @AppStorage(Prefs.showSaidKey) private var showSaid = true
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(line.text).font(.title3.weight(.semibold)).textSelection(.enabled)
-            if translated {
+            if translated && showSaid {
                 Text(line.heard).font(.callout).foregroundStyle(.secondary).textSelection(.enabled)
             }
         }

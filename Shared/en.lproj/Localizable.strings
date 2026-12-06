@@ -75,6 +75,7 @@
 "kb.listening" = "Listening %d:%02d — tap to finish";
 "kb.starting" = "Starting the mic…";
 "kb.mic_busy" = "The mic is busy. Are you on a call? Tap to try again.";
+"kb.rewrite_left" = "Your text changed, so it was left as it is. The next dictation will use this.";
 "kb.stops_in" = "Listening %d:%02d — stops in %d s";
 "kb.unsent" = "Insert unfinished dictation";
 "kb.unsent_discard" = "Discard unfinished dictation";
@@ -109,6 +110,8 @@
 "settings.dialect" = "Dialect";
 "settings.dialect_none" = "Not set";
 "settings.dialect_help" = "Pick where each language is from. TAOS reads messages with the meaning words have there — in Venezuela “arrecho” means angry — and writes in words a reader from there uses. Sayings are translated by what they mean.";
+"settings.show_said" = "Show what I said";
+"settings.show_said_help" = "Under a translation, your own words in smaller type, so you can check what was understood. On Speak and Live.";
 
 /* Live notes */
 "tab.live" = "Live";

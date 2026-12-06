@@ -75,6 +75,7 @@
 "kb.listening" = "Escuchando %d:%02d — toca para terminar"; // pendiente de revisión por Liz
 "kb.starting" = "Iniciando el micrófono…"; // pendiente de revisión por Liz
 "kb.mic_busy" = "El micrófono está ocupado. ¿Estás en una llamada? Toca para intentarlo otra vez."; // pendiente de revisión por Liz
+"kb.rewrite_left" = "Tu texto cambió, así que se dejó como estaba. El próximo dictado usará esto."; // pendiente de revisión por Liz
 "kb.stops_in" = "Escuchando %d:%02d — termina en %d s"; // pendiente de revisión por Liz
 "kb.unsent" = "Insertar dictado sin terminar"; // pendiente de revisión por Liz
 "kb.unsent_discard" = "Descartar dictado sin terminar"; // pendiente de revisión por Liz
@@ -109,6 +110,8 @@
 "settings.dialect" = "Variante"; // pendiente de revisión por Liz
 "settings.dialect_none" = "Sin elegir"; // pendiente de revisión por Liz
 "settings.dialect_help" = "Elige de dónde es cada idioma. TAOS lee los mensajes con el sentido que tienen las palabras allí — en Venezuela «arrecho» significa enojado — y escribe con palabras que usa un lector de allí. Los refranes se traducen por lo que quieren decir."; // pendiente de revisión por Liz
+"settings.show_said" = "Mostrar lo que dije"; // pendiente de revisión por Liz
+"settings.show_said_help" = "Debajo de una traducción, tus propias palabras en letra más pequeña, para que veas qué se entendió. En Dictar y En vivo."; // pendiente de revisión por Liz
 
 /* Live notes — pendiente de revisión por Liz */
 "tab.live" = "En vivo";

@@ -44,6 +44,10 @@ final class KeyboardViewController: UIInputViewController {
     private var field: UUID?
     private let recoverBar = UIStackView()
     private lazy var auth = AuthManager.makeClient(autoRefresh: false)
+    /// The last dictation we typed, so a pill tap straight after can rewrite it in place.
+    private struct Typed { let raw: String; let source: String; let text: String; let field: UUID? }
+    private var lastTyped: Typed?
+    private var rewriting: Task<Void, Never>?
     private static let maxSeconds = 120
 
     private static let accent = UIColor(red: 0.86, green: 0.38, blue: 0.20, alpha: 1)
@@ -76,6 +80,7 @@ final class KeyboardViewController: UIInputViewController {
         super.viewWillDisappear(animated)
         poll?.invalidate(); poll = nil
         onScreen = false
+        lastTyped = nil
         // Mid-dictation: the words so far are in the file, and recoverBar offers them next time.
         if local == .listening { keepForLater() }
         if local == .starting || local == .listening { local = .off }
@@ -318,6 +323,7 @@ final class KeyboardViewController: UIInputViewController {
 
     private func typed(_ text: String, replacing: Bool) {
         corrected = nil
+        lastTyped = nil
         if replacing { textDocumentProxy.deleteBackward() }
         let endsWord = text == " " || text == "\n" || [".", ",", "?", "!", ";", ":"].contains(text)
         let word = currentWord
@@ -344,6 +350,7 @@ final class KeyboardViewController: UIInputViewController {
     /// A delete straight after an autocorrection puts back what was typed, and leaves it alone from then on.
     private func letterDelete() {
         lastSpace = .distantPast
+        lastTyped = nil
         if let c = corrected, (textDocumentProxy.documentContextBeforeInput ?? "").hasSuffix(c.to + c.after) {
             corrected = nil
             replaceWord(c.to + c.after, with: c.from + c.after)
@@ -576,6 +583,7 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     private func startLocal() {
+        lastTyped = nil
         local = .starting
         field = fieldNow
         webMic.onStarted = { [weak self] in
@@ -651,7 +659,8 @@ final class KeyboardViewController: UIInputViewController {
                 SharedResult.save(r.styled)
                 // Never type into a different chat than the one it was spoken for.
                 if onScreen, field == fieldNow {
-                    insert(r.styled)
+                    let typed = insert(r.styled)
+                    lastTyped = Typed(raw: r.raw, source: p.source, text: typed, field: field)
                     PendingDictation.clear()
                 } else {
                     var done = p
@@ -672,16 +681,60 @@ final class KeyboardViewController: UIInputViewController {
     @objc private func cycleStyle() {
         let i = Self.styles.firstIndex(of: SharedPrefs.style) ?? 1
         SharedPrefs.style = Self.styles[(i + 1) % Self.styles.count]
-        updatePills()
+        pillChanged()
     }
 
     @objc private func toggleTranslate() {
         SharedPrefs.target = SharedPrefs.target == nil ? SharedPrefs.otherLanguage : nil
+        pillChanged()
+    }
+
+    /// Straight after a dictation, a pill tap rewrites what we just typed: the same words, in the
+    /// new style or language, without recording again. Anything else in the field is left alone.
+    private func pillChanged() {
         updatePills()
+        guard let t = lastTyped else { return }
+        switch local {
+        case .off, .note: break
+        case .working where rewriting != nil: rewriting?.cancel()
+        default: return
+        }
+        let style = DictateStyle(rawValue: SharedPrefs.style) ?? .professional, target = SharedPrefs.target
+        local = .working
+        refresh()
+        let api = DictateAPI(tokens: SupabaseTokens(client: auth))
+        rewriting = Task { @MainActor in
+            do {
+                let r = try await api.restyle(raw: t.raw, style: style, source: t.source, target: target)
+                guard !Task.isCancelled else { return }
+                rewriting = nil
+                guard onScreen, lastTyped?.text == t.text, fieldNow == t.field,
+                      textDocumentProxy.selectedText?.isEmpty ?? true,
+                      Rewrite.canReplace(before: textDocumentProxy.documentContextBeforeInput ?? "", typed: t.text)
+                else {
+                    lastTyped = nil
+                    note(L("kb.rewrite_left"))
+                    return
+                }
+                for _ in t.text { textDocumentProxy.deleteBackward() }
+                let typed = insert(r.styled)
+                lastTyped = Typed(raw: t.raw, source: t.source, text: typed, field: t.field)
+                SharedResult.save(r.styled)
+                local = .off
+                refresh()
+            } catch {
+                guard !Task.isCancelled else { return }
+                rewriting = nil
+                note((error as? DictateError)?.errorDescription ?? L("error.network"))
+            }
+        }
     }
 
     /// Types the text, adding a space if it would otherwise run into the previous word.
-    private func insert(_ text: String) {
+    /// Returns exactly what went into the field.
+    @discardableResult
+    private func insert(_ text: String) -> String {
+        lastTyped = nil
         var t = text
         if let before = textDocumentProxy.documentContextBeforeInput, let lastChar = before.last,
            !lastChar.isWhitespace, !(t.first?.isWhitespace ?? true) {
@@ -690,12 +743,14 @@ final class KeyboardViewController: UIInputViewController {
         textDocumentProxy.insertText(t)
         RecentEmojis.learn(from: text)
         UINotificationFeedbackGenerator().notificationOccurred(.success)
+        return t
     }
 
-    @objc private func spaceTapped() { textDocumentProxy.insertText(" ") }
-    @objc private func returnTapped() { textDocumentProxy.insertText("\n") }
+    @objc private func spaceTapped() { lastTyped = nil; textDocumentProxy.insertText(" ") }
+    @objc private func returnTapped() { lastTyped = nil; textDocumentProxy.insertText("\n") }
 
     @objc private func deleteDown() {
+        lastTyped = nil
         textDocumentProxy.deleteBackward()
         deleteTimer?.invalidate()
         deleteTimer = Timer.scheduledTimer(withTimeInterval: 0.4, repeats: false) { [weak self] _ in
