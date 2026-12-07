@@ -26,12 +26,8 @@ final class LetterKeys: UIView {
         "u": ["ú", "ü", "ù"], "n": ["ñ"], "c": ["ç"], "?": ["¿"], "!": ["¡"],
     ]
 
-    /// The iPad's hide-keyboard key, owned by the keyboard (nil on iPhone).
-    private let hide: UIButton?
-
-    init(globe: UIButton, hide: UIButton? = nil) {
+    init(globe: UIButton) {
         self.globe = globe
-        self.hide = hide
         super.init(frame: .zero)
         rows.axis = .vertical
         rows.spacing = 8
@@ -85,14 +81,13 @@ final class LetterKeys: UIView {
         space.accessibilityLabel = L("keyboard.space")
         space.configuration?.baseBackgroundColor = .systemBackground
         let ret = special(symbol: "return") { [weak self] in self?.type("\n") }
-        let bottom = UIStackView(arrangedSubviews: [page, globe, mic, space, ret] + [hide].compactMap { $0 })
+        let bottom = UIStackView(arrangedSubviews: [page, globe, mic, space, ret])
         bottom.spacing = 6
         // One line, always: "ABC" wrapped in a 50-point key.
         page.configuration?.titleLineBreakMode = .byClipping
         page.configuration?.titleTextAttributesTransformer = .init { var a = $0; a.font = .systemFont(ofSize: 17); return a }
         page.widthAnchor.constraint(equalToConstant: 68).isActive = true
         for b in [globe, mic, ret] { b.widthAnchor.constraint(equalToConstant: 50).isActive = true }
-        if let hide, hide.constraints.isEmpty { hide.widthAnchor.constraint(equalToConstant: 50).isActive = true }
         rows.addArrangedSubview(bottom)
         relabel()
     }
