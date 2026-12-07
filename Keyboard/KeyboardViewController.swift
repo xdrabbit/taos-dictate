@@ -150,24 +150,42 @@ final class KeyboardViewController: UIInputViewController {
 
         let quick = quickRow()
 
-        let bottomRow = UIStackView(arrangedSubviews: [globe, abc, space, delete, ret])
+        // iPad keyboards carry a key that hides them (iPhone ones don't): Apple's dismissKeyboard().
+        let hide: UIButton? = Self.isPad ? hideKey() : nil
+        let bottomRow = UIStackView(arrangedSubviews: [globe, abc, space, delete, ret] + [hide].compactMap { $0 })
         bottomRow.spacing = 6
         // The space bar takes what the others leave.
         abc.configuration?.titleLineBreakMode = .byClipping
         abc.configuration?.contentInsets = .zero
         abc.widthAnchor.constraint(equalToConstant: 68).isActive = true
-        for b in [globe, delete, ret] { b.widthAnchor.constraint(equalToConstant: 56).isActive = true }
+        for b in [globe, delete, ret] + [hide].compactMap({ $0 }) { b.widthAnchor.constraint(equalToConstant: 56).isActive = true }
 
         for v in [status, micRow, quick, bottomRow] as [UIView] {
             v.setContentHuggingPriority(.required, for: .vertical)
             v.setContentCompressionResistancePriority(.required, for: .vertical)
         }
-        micViews = [micRow, quick, bottomRow]
+        // On the iPad's wide screen the pills stay near the mic instead of drifting to the edges.
+        let micHolder = UIView()
+        micRow.translatesAutoresizingMaskIntoConstraints = false
+        micHolder.addSubview(micRow)
+        let fullWidth = micRow.widthAnchor.constraint(equalTo: micHolder.widthAnchor)
+        fullWidth.priority = .defaultHigh
+        NSLayoutConstraint.activate([
+            micRow.centerXAnchor.constraint(equalTo: micHolder.centerXAnchor),
+            micRow.topAnchor.constraint(equalTo: micHolder.topAnchor),
+            micRow.bottomAnchor.constraint(equalTo: micHolder.bottomAnchor),
+            micRow.widthAnchor.constraint(lessThanOrEqualToConstant: 560),
+            micRow.widthAnchor.constraint(lessThanOrEqualTo: micHolder.widthAnchor),
+            fullWidth,
+        ])
+        micHolder.setContentHuggingPriority(.required, for: .vertical)
+        micHolder.setContentCompressionResistancePriority(.required, for: .vertical)
+        micViews = [micHolder, quick, bottomRow]
 
         let letterGlobe = key(nil, symbol: "globe", action: nil)
         letterGlobe.addTarget(self, action: #selector(handleInputModeList(from:with:)), for: .allTouchEvents)
         letterGlobeButton = letterGlobe
-        let keys = LetterKeys(globe: letterGlobe)
+        let keys = LetterKeys(globe: letterGlobe, hide: Self.isPad ? hideKey() : nil)
         keys.isHidden = true
         keys.onType = { [weak self] text, replacing in
             guard let self else { return }
@@ -194,7 +212,7 @@ final class KeyboardViewController: UIInputViewController {
         recoverBar.addArrangedSubview(drop)
         statusHeight = status.heightAnchor.constraint(equalToConstant: 32)
 
-        let stack = UIStackView(arrangedSubviews: [status, recoverBar, suggestBar, keys, micRow, quick, bottomRow])
+        let stack = UIStackView(arrangedSubviews: [status, recoverBar, suggestBar, keys, micHolder, quick, bottomRow])
         stack.axis = .vertical
         stack.spacing = 10
         stack.translatesAutoresizingMaskIntoConstraints = false
@@ -219,6 +237,16 @@ final class KeyboardViewController: UIInputViewController {
         h.isActive = true
         heightConstraint = h
     }
+
+    private static var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
+
+    private func hideKey() -> UIButton {
+        let b = key(nil, symbol: "keyboard.chevron.compact.down", action: #selector(hideTapped))
+        b.accessibilityLabel = L("kb.hide")
+        return b
+    }
+
+    @objc private func hideTapped() { dismissKeyboard() }
 
     /// A sideways-scrolling row of quick replies.
     private func quickRow() -> UIView {
