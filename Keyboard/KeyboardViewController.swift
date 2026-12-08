@@ -150,6 +150,8 @@ final class KeyboardViewController: UIInputViewController {
 
         let quick = quickRow()
 
+        // No hide key: after dismissKeyboard() the iPad brings back Apple's keyboard next time
+        // (Tom's iPad mini, 2026-12-07). Swiping the page down keeps TAOS.
         let bottomRow = UIStackView(arrangedSubviews: [globe, abc, space, delete, ret])
         bottomRow.spacing = 6
         // The space bar takes what the others leave.
@@ -162,7 +164,23 @@ final class KeyboardViewController: UIInputViewController {
             v.setContentHuggingPriority(.required, for: .vertical)
             v.setContentCompressionResistancePriority(.required, for: .vertical)
         }
-        micViews = [micRow, quick, bottomRow]
+        // On the iPad's wide screen the pills stay near the mic instead of drifting to the edges.
+        let micHolder = UIView()
+        micRow.translatesAutoresizingMaskIntoConstraints = false
+        micHolder.addSubview(micRow)
+        let fullWidth = micRow.widthAnchor.constraint(equalTo: micHolder.widthAnchor)
+        fullWidth.priority = .defaultHigh
+        NSLayoutConstraint.activate([
+            micRow.centerXAnchor.constraint(equalTo: micHolder.centerXAnchor),
+            micRow.topAnchor.constraint(equalTo: micHolder.topAnchor),
+            micRow.bottomAnchor.constraint(equalTo: micHolder.bottomAnchor),
+            micRow.widthAnchor.constraint(lessThanOrEqualToConstant: 560),
+            micRow.widthAnchor.constraint(lessThanOrEqualTo: micHolder.widthAnchor),
+            fullWidth,
+        ])
+        micHolder.setContentHuggingPriority(.required, for: .vertical)
+        micHolder.setContentCompressionResistancePriority(.required, for: .vertical)
+        micViews = [micHolder, quick, bottomRow]
 
         let letterGlobe = key(nil, symbol: "globe", action: nil)
         letterGlobe.addTarget(self, action: #selector(handleInputModeList(from:with:)), for: .allTouchEvents)
@@ -194,7 +212,7 @@ final class KeyboardViewController: UIInputViewController {
         recoverBar.addArrangedSubview(drop)
         statusHeight = status.heightAnchor.constraint(equalToConstant: 32)
 
-        let stack = UIStackView(arrangedSubviews: [status, recoverBar, suggestBar, keys, micRow, quick, bottomRow])
+        let stack = UIStackView(arrangedSubviews: [status, recoverBar, suggestBar, keys, micHolder, quick, bottomRow])
         stack.axis = .vertical
         stack.spacing = 10
         stack.translatesAutoresizingMaskIntoConstraints = false
