@@ -230,3 +230,5 @@
 "delete.confirm_action" = "Delete account";
 "delete.cancel" = "Cancel";
 "delete.failed" = "We couldn't finish deleting your account. It still exists — please try again.";
+"kb.clear_all" = "Clear all";
+"kb.clear_undo" = "Undo";
