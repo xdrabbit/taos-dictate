@@ -167,9 +167,11 @@ final class KeyboardViewController: UIInputViewController {
         // The space bar takes what the others leave.
         abc.configuration?.titleLineBreakMode = .byClipping
         abc.configuration?.contentInsets = .zero
-        abc.widthAnchor.constraint(equalToConstant: 68).isActive = true
-        for b in [globe, delete, ret] { b.widthAnchor.constraint(equalToConstant: 56).isActive = true }
-        clear.widthAnchor.constraint(equalToConstant: 48).isActive = true
+        // Narrow enough that the space bar keeps ~80 pt on a 375 pt iPhone (SE), ~94 on a 16e.
+        abc.widthAnchor.constraint(equalToConstant: 56).isActive = true
+        globe.widthAnchor.constraint(equalToConstant: 46).isActive = true
+        for b in [delete, ret] { b.widthAnchor.constraint(equalToConstant: 50).isActive = true }
+        clear.widthAnchor.constraint(equalToConstant: 44).isActive = true
 
         for v in [status, micRow, quick, bottomRow] as [UIView] {
             v.setContentHuggingPriority(.required, for: .vertical)
