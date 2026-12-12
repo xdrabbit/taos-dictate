@@ -68,6 +68,9 @@
 "signin.rate_limited" = "Se pidieron demasiados códigos. Espera una hora y pide uno más."; // pendiente de revisión por Liz
 "signin.no_account" = "Ahora mismo no se pueden crear cuentas nuevas. Inténtalo más tarde."; // pendiente de revisión por Liz
 "signin.expired" = "Ese código caducó o ya se usó (tocar el enlace del correo lo gasta). Pide uno nuevo."; // pendiente de revisión por Liz
+"signin.password_prompt" = "Escribe la contraseña de esta cuenta."; // pendiente de revisión por Liz
+"signin.password" = "Contraseña"; // pendiente de revisión por Liz
+"signin.bad_password" = "Esa contraseña no funcionó."; // pendiente de revisión por Liz
 "kb.tap_to_talk" = "Toca el micrófono y habla"; // pendiente de revisión por Liz
 "kb.sign_in_first" = "Abre la app TAOS e inicia sesión; luego vuelve aquí."; // pendiente de revisión por Liz
 "kb.allow_mic" = "Abre la app TAOS una vez para permitir el micrófono; luego vuelve aquí."; // pendiente de revisión por Liz

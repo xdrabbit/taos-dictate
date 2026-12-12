@@ -13,7 +13,7 @@ struct SignInView: View {
         VStack(spacing: 24) {
             Spacer()
             Text("TAOS Dictate").font(.largeTitle.bold())
-            Text(L(codeSent ? "signin.code_sent" : "signin.subtitle"))
+            Text(L(codeSent ? (isReview ? "signin.password_prompt" : "signin.code_sent") : "signin.subtitle"))
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
 
@@ -27,6 +27,15 @@ struct SignInView: View {
                 Button(L("signin.send_code")) { Task { await send() } }
                     .buttonStyle(BigButton())
                     .disabled(busy || !email.contains("@"))
+            } else if isReview {
+                SecureField(L("signin.password"), text: $code)
+                    .textContentType(.password)
+                    .padding().background(.quaternary, in: RoundedRectangle(cornerRadius: 12))
+                Button(L("signin.verify")) { Task { await verify() } }
+                    .buttonStyle(BigButton())
+                    .disabled(busy || code.isEmpty)
+                Button(L("signin.change_email")) { codeSent = false; code = ""; error = nil }
+                    .font(.footnote)
             } else {
                 TextField(L("signin.code"), text: $code)
                     .textContentType(.oneTimeCode)
@@ -49,10 +58,12 @@ struct SignInView: View {
     }
 
     private var cleanEmail: String { email.trimmingCharacters(in: .whitespaces).lowercased() }
+    private var isReview: Bool { cleanEmail == AuthManager.reviewEmail }
 
     private func send() async {
         busy = true; error = nil
         defer { busy = false }
+        if isReview { codeSent = true; return }   // password, no email
         do {
             try await auth.sendCode(to: cleanEmail)
             codeSent = true
@@ -65,9 +76,13 @@ struct SignInView: View {
         busy = true; error = nil
         defer { busy = false }
         do {
-            try await auth.verify(email: cleanEmail, code: code.trimmingCharacters(in: .whitespaces))
+            if isReview {
+                try await auth.signInForReview(password: code)
+            } else {
+                try await auth.verify(email: cleanEmail, code: code.trimmingCharacters(in: .whitespaces))
+            }
         } catch {
-            self.error = Self.message(for: error, fallback: "signin.bad_code")
+            self.error = isReview ? L("signin.bad_password") : Self.message(for: error, fallback: "signin.bad_code")
         }
     }
 

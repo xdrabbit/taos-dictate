@@ -68,6 +68,9 @@
 "signin.rate_limited" = "Too many codes requested. Wait an hour, then send one more.";
 "signin.no_account" = "New accounts can't be created right now. Please try again later.";
 "signin.expired" = "That code has expired or was already used (tapping the link in the email uses it up). Request a new one.";
+"signin.password_prompt" = "Enter the password for this account.";
+"signin.password" = "Password";
+"signin.bad_password" = "That password didn't work.";
 "kb.tap_to_talk" = "Tap the mic and talk";
 "kb.sign_in_first" = "Open the TAOS app and sign in, then come back here.";
 "kb.allow_mic" = "Open the TAOS app once to allow the microphone, then come back here.";
