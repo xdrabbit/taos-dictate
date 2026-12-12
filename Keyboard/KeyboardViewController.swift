@@ -15,6 +15,13 @@ final class KeyboardViewController: UIInputViewController {
     private var globeButton: UIButton?
     private var letterGlobeButton: UIButton?
     private var deleteTimer: Timer?
+    /// When the delete key went down; held long enough, it deletes whole words.
+    private var deleteStart = Date.distantPast
+    private var deleteTicks = 0
+    /// What Clear all took out, for a few seconds of Undo (Liz, 2026-12-09).
+    private var cleared: String?
+    private var clearedTimer: Timer?
+    private let undoBar = UIStackView()
     private var poll: Timer?
     /// We asked the app to stop and are waiting for text.
     private var waiting = false
@@ -147,18 +154,24 @@ final class KeyboardViewController: UIInputViewController {
         delete.addTarget(self, action: #selector(deleteDown), for: .touchDown)
         delete.addTarget(self, action: #selector(deleteUp), for: [.touchUpInside, .touchUpOutside, .touchCancel])
         let ret = key(nil, symbol: "return", action: #selector(returnTapped))
+        // One tap empties the message, instead of holding delete through a long dictation.
+        let clear = key(nil, symbol: "trash", action: #selector(clearAll))
+        clear.accessibilityLabel = L("kb.clear_all")
 
         let quick = quickRow()
 
         // No hide key: after dismissKeyboard() the iPad brings back Apple's keyboard next time
         // (Tom's iPad mini, 2026-12-07). Swiping the page down keeps TAOS.
-        let bottomRow = UIStackView(arrangedSubviews: [globe, abc, space, delete, ret])
+        let bottomRow = UIStackView(arrangedSubviews: [globe, abc, space, clear, delete, ret])
         bottomRow.spacing = 6
         // The space bar takes what the others leave.
         abc.configuration?.titleLineBreakMode = .byClipping
         abc.configuration?.contentInsets = .zero
-        abc.widthAnchor.constraint(equalToConstant: 68).isActive = true
-        for b in [globe, delete, ret] { b.widthAnchor.constraint(equalToConstant: 56).isActive = true }
+        // Narrow enough that the space bar keeps ~80 pt on a 375 pt iPhone (SE), ~94 on a 16e.
+        abc.widthAnchor.constraint(equalToConstant: 56).isActive = true
+        globe.widthAnchor.constraint(equalToConstant: 46).isActive = true
+        for b in [delete, ret] { b.widthAnchor.constraint(equalToConstant: 50).isActive = true }
+        clear.widthAnchor.constraint(equalToConstant: 44).isActive = true
 
         for v in [status, micRow, quick, bottomRow] as [UIView] {
             v.setContentHuggingPriority(.required, for: .vertical)
@@ -210,9 +223,14 @@ final class KeyboardViewController: UIInputViewController {
         drop.widthAnchor.constraint(equalToConstant: 44).isActive = true
         recoverBar.addArrangedSubview(insertIt)
         recoverBar.addArrangedSubview(drop)
+        let undo = key(L("kb.clear_undo"), symbol: "arrow.uturn.backward", action: #selector(undoClear))
+        undo.configuration?.imagePadding = 6
+        undoBar.addArrangedSubview(undo)
+        undoBar.isHidden = true
+        undoBar.heightAnchor.constraint(equalToConstant: 32).isActive = true
         statusHeight = status.heightAnchor.constraint(equalToConstant: 32)
 
-        let stack = UIStackView(arrangedSubviews: [status, recoverBar, suggestBar, keys, micHolder, quick, bottomRow])
+        let stack = UIStackView(arrangedSubviews: [status, undoBar, recoverBar, suggestBar, keys, micHolder, quick, bottomRow])
         stack.axis = .vertical
         stack.spacing = 10
         stack.translatesAutoresizingMaskIntoConstraints = false
@@ -298,6 +316,7 @@ final class KeyboardViewController: UIInputViewController {
 
     private func setTyping(_ on: Bool) {
         typing = on
+        if on && cleared != nil { endUndo() }
         letters?.isHidden = !on
         micViews.forEach { $0.isHidden = on }
         // The suggestions take the status line's place, at the same height, so no key moves.
@@ -441,6 +460,7 @@ final class KeyboardViewController: UIInputViewController {
             recoverBar.isHidden = !offer
             if !typing { status.isHidden = offer }
         }
+        if !undoBar.isHidden { status.isHidden = true; recoverBar.isHidden = true }
         switch local {
         case .off:
             break
@@ -786,11 +806,84 @@ final class KeyboardViewController: UIInputViewController {
         lastTyped = nil
         textDocumentProxy.deleteBackward()
         deleteTimer?.invalidate()
+        deleteStart = Date()
+        deleteTicks = 0
         deleteTimer = Timer.scheduledTimer(withTimeInterval: 0.4, repeats: false) { [weak self] _ in
             self?.deleteTimer = Timer.scheduledTimer(withTimeInterval: 0.08, repeats: true) { _ in
-                self?.textDocumentProxy.deleteBackward()
+                guard let self else { return }
+                // Held past about a second and a half, a word at a time, like Apple's keyboard.
+                if Date().timeIntervalSince(self.deleteStart) < 1.5 {
+                    self.textDocumentProxy.deleteBackward()
+                } else {
+                    self.deleteTicks += 1
+                    if self.deleteTicks % 2 == 0 { self.deleteWord() }
+                }
             }
         }
+    }
+
+    /// Deletes the word before the cursor and the spaces after it.
+    private func deleteWord() {
+        let before = textDocumentProxy.documentContextBeforeInput ?? ""
+        let spaces = before.reversed().prefix { $0.isWhitespace }.count
+        let word = before.dropLast(spaces).reversed().prefix { !$0.isWhitespace }.count
+        for _ in 0..<max(spaces + word, 1) { textDocumentProxy.deleteBackward() }
+    }
+
+    /// Empties the field: the cursor goes to the end, then everything before it is deleted.
+    /// The proxy only shows some of the text at a time and may catch up a moment later,
+    /// so it goes in rounds until nothing is left or nothing changes.
+    @objc private func clearAll() {
+        lastTyped = nil
+        corrected = nil
+        let proxy = textDocumentProxy
+        Task { @MainActor [weak self] in
+            var after = "", before = ""
+            for _ in 0..<50 {
+                guard let a = proxy.documentContextAfterInput, !a.isEmpty else { break }
+                after += a
+                proxy.adjustTextPosition(byCharacterOffset: a.count)
+                try? await Task.sleep(nanoseconds: 30_000_000)
+            }
+            var stuck = 0
+            for _ in 0..<200 {
+                let b = proxy.documentContextBeforeInput ?? ""
+                if b.isEmpty { break }
+                before = b + before
+                for _ in 0..<b.count { proxy.deleteBackward() }
+                try? await Task.sleep(nanoseconds: 30_000_000)
+                if (proxy.documentContextBeforeInput ?? "") == b { stuck += 1; if stuck > 2 { break } } else { stuck = 0 }
+            }
+            let gone = before + after
+            guard let self, !gone.isEmpty else { return }
+            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            self.cleared = gone
+            self.undoBar.isHidden = false
+            self.refresh()
+            self.clearedTimer?.invalidate()
+            self.clearedTimer = Timer.scheduledTimer(withTimeInterval: 5, repeats: false) { [weak self] _ in
+                self?.endUndo()
+            }
+        }
+    }
+
+    /// Puts the text back, if the field is still empty.
+    @objc private func undoClear() {
+        if let text = cleared,
+           (textDocumentProxy.documentContextBeforeInput ?? "").isEmpty,
+           (textDocumentProxy.documentContextAfterInput ?? "").isEmpty {
+            textDocumentProxy.insertText(text)
+        }
+        endUndo()
+    }
+
+    private func endUndo() {
+        clearedTimer?.invalidate()
+        clearedTimer = nil
+        cleared = nil
+        undoBar.isHidden = true
+        status.isHidden = false
+        refresh()
     }
 
     @objc private func deleteUp() {
