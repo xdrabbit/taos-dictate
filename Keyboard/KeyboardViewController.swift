@@ -70,6 +70,13 @@ final class KeyboardViewController: UIInputViewController {
         DarwinNotify.observe(KeyboardBridge.Note.state) { [weak self] in self?.refresh() }
     }
 
+    #if DEBUG
+    /// Screenshots in the app's -kbPreview: show the keyboard as it looks with Full Access on.
+    override var hasFullAccess: Bool {
+        ProcessInfo.processInfo.arguments.contains("-kbFullAccess") || super.hasFullAccess
+    }
+    #endif
+
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         onScreen = true
