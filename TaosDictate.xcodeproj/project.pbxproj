@@ -59,6 +59,7 @@
 		A9B03AEAB621726DBE2D1A1F /* LetterKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 992F794E2DF74C68E08179C2 /* LetterKeys.swift */; };
 		AFE0D8470553269AE520E264 /* NotesNavigationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D137772B0F91E58EAD72C5D /* NotesNavigationTests.swift */; };
 		B2AA3840CEEF6B7F754EA728 /* ShowSaidTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBEE15412B344866D1D559E4 /* ShowSaidTests.swift */; };
+		B921F6B8E6683A3CE9CC3275 /* ReviewSignInTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CD32EFF047128B6A964FA6C /* ReviewSignInTests.swift */; };
 		BCC01F91DFEBAE1EA8506C76 /* MicStream.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2187CD808E2E12F87D8ADF84 /* MicStream.swift */; };
 		BF19DBD94440F8E364D655D5 /* TaosKeyboard.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 6DA0836B90EF6FF93805E813 /* TaosKeyboard.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		C98A1DB7D5631EC55E90C5A7 /* SignInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9E10EA0AB6D4FE3CCFAB976 /* SignInView.swift */; };
@@ -140,6 +141,7 @@
 		764AC13A5D54641D30C3385B /* TaosDictate.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = TaosDictate.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		770107302472BB952A9D7329 /* Rewrite.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Rewrite.swift; sourceTree = "<group>"; };
 		7716EFAEF7E49775F997B1D2 /* TaosDictateApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaosDictateApp.swift; sourceTree = "<group>"; };
+		7CD32EFF047128B6A964FA6C /* ReviewSignInTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewSignInTests.swift; sourceTree = "<group>"; };
 		7D630C8A6C33E27392FADD6E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		7D96805C7CCE2C1675BAEAD8 /* NotesTransfer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesTransfer.swift; sourceTree = "<group>"; };
 		7EDE170EBBE63404DC743719 /* RecordingTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingTest.swift; sourceTree = "<group>"; };
@@ -277,6 +279,7 @@
 			children = (
 				CA684BD8DB58526E8BDD7CEE /* DeleteAccountTests.swift */,
 				2D137772B0F91E58EAD72C5D /* NotesNavigationTests.swift */,
+				7CD32EFF047128B6A964FA6C /* ReviewSignInTests.swift */,
 				CBEE15412B344866D1D559E4 /* ShowSaidTests.swift */,
 			);
 			path = UITests;
@@ -535,6 +538,7 @@
 			files = (
 				0A3ADFEE36DD2ACD04DEFDB9 /* DeleteAccountTests.swift in Sources */,
 				AFE0D8470553269AE520E264 /* NotesNavigationTests.swift in Sources */,
+				B921F6B8E6683A3CE9CC3275 /* ReviewSignInTests.swift in Sources */,
 				B2AA3840CEEF6B7F754EA728 /* ShowSaidTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
