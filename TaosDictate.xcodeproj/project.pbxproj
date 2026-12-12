@@ -22,12 +22,14 @@
 		16211FA13AB911C02035716C /* Shared.swift in Sources */ = {isa = PBXBuildFile; fileRef = D67111C3D5AAE96BB8EECD55 /* Shared.swift */; };
 		1C1337620CAA926FFDD5FCBD /* MacViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9BF3715986986B24F58AEB1 /* MacViews.swift */; };
 		20AC971D91009E635F74F8E0 /* WebMic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C5CF3F5C30C3183A4D9339D /* WebMic.swift */; };
+		23D147370D6172FBF703EDDB /* Swipe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B411E5814B25D514313F341 /* Swipe.swift */; };
 		26F304DF71163BE2932DD0CE /* HoldToTalk.swift in Sources */ = {isa = PBXBuildFile; fileRef = E250B22A0B06C9C30E71FB53 /* HoldToTalk.swift */; };
 		288776D5768206554C21CBEF /* Rewrite.swift in Sources */ = {isa = PBXBuildFile; fileRef = 770107302472BB952A9D7329 /* Rewrite.swift */; };
 		312F844E7E5A0A03071E7FCF /* Speller.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0F69C1520A45F0F9CC609F0 /* Speller.swift */; };
 		320FBD7E7B5FE77288A21B90 /* TaosDictateApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7716EFAEF7E49775F997B1D2 /* TaosDictateApp.swift */; };
 		3345DD209A7934090FDDF4B1 /* NotebooksView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9ED1954A9F679368CF007B8 /* NotebooksView.swift */; };
 		36ACB91B29ECF366509C8722 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 3C6A5A9BA7E6804539E5733E /* PrivacyInfo.xcprivacy */; };
+		3BC5C6A4C28FFE652C9CDFEA /* Swipe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B411E5814B25D514313F341 /* Swipe.swift */; };
 		3C13AE7B698A6ACDB8493248 /* KeyboardPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53CA641C9292A978F0DEA019 /* KeyboardPreview.swift */; };
 		3FFBEF45DDCD3D8434520C84 /* LocalData.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9135496768CE8C2DC29C2D6 /* LocalData.swift */; };
 		44276A90B0AA77BB61BF2CA5 /* NotesBackup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26E2A79B44E734DE56B9E90C /* NotesBackup.swift */; };
@@ -127,6 +129,7 @@
 		30ADDA1B4BE956400728498B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		316F52865B3B85706CD00A7A /* TaosUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = TaosUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		348A6D9417C4D695464ED6AD /* LiveRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveRecorder.swift; sourceTree = "<group>"; };
+		3B411E5814B25D514313F341 /* Swipe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Swipe.swift; sourceTree = "<group>"; };
 		3C6A5A9BA7E6804539E5733E /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		3F686A3ED9B0CCDB21CCCBB0 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		426E47887057D0859F5EEBE8 /* DictationJob.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictationJob.swift; sourceTree = "<group>"; };
@@ -225,6 +228,7 @@
 				44DC2C47841140C754F48F04 /* PrivacyInfo.xcprivacy */,
 				97FF8586E2B5826BF52E8E73 /* RecentEmojis.swift */,
 				E0F69C1520A45F0F9CC609F0 /* Speller.swift */,
+				3B411E5814B25D514313F341 /* Swipe.swift */,
 				F6BA46442F5FF86259B3F073 /* TaosKeyboard.entitlements */,
 				2C5CF3F5C30C3183A4D9339D /* WebMic.swift */,
 			);
@@ -553,6 +557,7 @@
 				51A654E49354C5E994BDAAFD /* Rewrite.swift in Sources */,
 				9BCEB3F32DC6AEF8ACA93716 /* Shared.swift in Sources */,
 				312F844E7E5A0A03071E7FCF /* Speller.swift in Sources */,
+				3BC5C6A4C28FFE652C9CDFEA /* Swipe.swift in Sources */,
 				20AC971D91009E635F74F8E0 /* WebMic.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -596,6 +601,7 @@
 				4EF51CEA465A8D6CABC885E0 /* SpeakModel.swift in Sources */,
 				FF42F5A9507320352101772C /* SpeakView.swift in Sources */,
 				0950A099904435079FFBDC9A /* Speller.swift in Sources */,
+				23D147370D6172FBF703EDDB /* Swipe.swift in Sources */,
 				320FBD7E7B5FE77288A21B90 /* TaosDictateApp.swift in Sources */,
 				088B54AE7A14208B75242929 /* WebMic.swift in Sources */,
 			);

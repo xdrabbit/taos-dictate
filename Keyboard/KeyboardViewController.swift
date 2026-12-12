@@ -33,6 +33,9 @@ final class KeyboardViewController: UIInputViewController {
     private var micViews: [UIView] = []
     private var typing = false
     private let speller = Speller()
+    private let swipe = SwipeDecoder()
+    /// The last swiped word and the other guesses, offered in the suggestion bar until the next key.
+    private var swiped: (word: String, others: [String])?
     private let suggestBar = UIStackView()
     private var statusHeight: NSLayoutConstraint?
     /// The last autocorrection, undone by a delete straight after it.
@@ -207,6 +210,7 @@ final class KeyboardViewController: UIInputViewController {
         keys.onDeleteDown = { [weak self] in self?.letterDelete() }
         keys.onDeleteUp = { [weak self] in self?.deleteUp() }
         keys.onMic = { [weak self] in self?.setTyping(false) }
+        keys.onSwipe = { [weak self] path, layout, shift in self?.didSwipe(path, layout, locked: shift.locked) }
         letters = keys
         suggestBar.spacing = 6
         suggestBar.distribution = .fillEqually
@@ -327,6 +331,9 @@ final class KeyboardViewController: UIInputViewController {
                 let words = lexicon.entries.flatMap { [$0.userInput.lowercased(), $0.documentText.lowercased()] }
                 DispatchQueue.main.async { self?.speller.known.formUnion(words) }
             }
+            DispatchQueue.main.async { [weak self] in
+                self?.swipe.warmUp(languages: [SharedPrefs.myLanguage, SharedPrefs.otherLanguage])
+            }
         }
         updateShift()
         refresh()
@@ -364,6 +371,7 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     private func typed(_ text: String, replacing: Bool) {
+        swiped = nil
         corrected = nil
         lastTyped = nil
         if replacing { textDocumentProxy.deleteBackward() }
@@ -393,6 +401,15 @@ final class KeyboardViewController: UIInputViewController {
     private func letterDelete() {
         lastSpace = .distantPast
         lastTyped = nil
+        // Straight after a swipe, delete takes the whole word, as on Apple's keyboard.
+        if let s = swiped, (textDocumentProxy.documentContextBeforeInput ?? "").hasSuffix(s.word) {
+            swiped = nil
+            for _ in s.word { textDocumentProxy.deleteBackward() }
+            updateShift()
+            updateSuggestions()
+            return
+        }
+        swiped = nil
         if let c = corrected, (textDocumentProxy.documentContextBeforeInput ?? "").hasSuffix(c.to + c.after) {
             corrected = nil
             replaceWord(c.to + c.after, with: c.from + c.after)
@@ -415,8 +432,48 @@ final class KeyboardViewController: UIInputViewController {
             || before.range(of: "[.!?…]\\s+$", options: .regularExpression) != nil
     }
 
+    /// A swipe ended: the letter typed on touch-down goes, and the best word goes in, with a space
+    /// before it if it would run into the word before. The other guesses go in the suggestion bar.
+    private func didSwipe(_ path: [CGPoint], _ layout: SwipeDecoder.Layout, locked: Bool) {
+        let words = swipe.decode(path: path, layout: layout, languages: [SharedPrefs.myLanguage, SharedPrefs.otherLanguage])
+        guard !words.isEmpty else { return }  // Nothing fits: the first letter stays, as a tap.
+        let typedFirst = textDocumentProxy.documentContextBeforeInput?.last
+        corrected = nil
+        lastTyped = nil
+        lastSpace = .distantPast
+        textDocumentProxy.deleteBackward()
+        let once = typedFirst?.isUppercase == true
+        let cased = words.map { w in locked ? w.uppercased() : once ? w.prefix(1).uppercased() + w.dropFirst() : w }
+        if let c = textDocumentProxy.documentContextBeforeInput?.last, !c.isWhitespace, !"(¿¡\"“‘[{".contains(c) {
+            textDocumentProxy.insertText(" ")
+        }
+        textDocumentProxy.insertText(cased[0])
+        swiped = (cased[0], Array(cased.dropFirst()))
+        updateShift()
+        updateSuggestions()
+    }
+
     private func updateSuggestions() {
         let word = currentWord
+        if typing, let s = swiped, word == s.word {
+            suggestBar.arrangedSubviews.forEach { $0.removeFromSuperview() }
+            for alt in s.others {
+                let b = key(alt, symbol: nil, action: nil)
+                b.configuration?.titleLineBreakMode = .byTruncatingTail
+                b.addAction(UIAction { [weak self] _ in
+                    guard let self, let s = self.swiped else { return }
+                    self.replaceWord(s.word, with: alt)
+                    self.swipe.learn(alt)
+                    self.swiped = (alt, s.others.map { $0 == alt ? s.word : $0 })
+                    self.updateShift()
+                    self.updateSuggestions()
+                }, for: .touchUpInside)
+                suggestBar.addArrangedSubview(b)
+            }
+            suggestBar.isHidden = s.others.isEmpty
+            status.isHidden = !s.others.isEmpty || !recoverBar.isHidden
+            return
+        }
         let found = typing && !word.isEmpty ? check(word).suggestions : []
         suggestBar.arrangedSubviews.forEach { $0.removeFromSuperview() }
         for s in found {

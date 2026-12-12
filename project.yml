@@ -41,6 +41,7 @@ targets:
       - path: Keyboard/RecentEmojis.swift
       - path: Keyboard/LetterKeys.swift
       - path: Keyboard/Speller.swift
+      - path: Keyboard/Swipe.swift
       - path: Keyboard/WebMic.swift
     dependencies:
       - package: Supabase

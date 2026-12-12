@@ -8,6 +8,9 @@ final class LetterKeys: UIView {
     var onDeleteDown: (() -> Void)?
     var onDeleteUp: (() -> Void)?
     var onMic: (() -> Void)?
+    /// A swipe across the letters: the path (in this view's points), the key layout, and the
+    /// shift state, as "once" or "locked". The first letter was already typed on touch-down.
+    var onSwipe: ((_ path: [CGPoint], _ layout: SwipeDecoder.Layout, _ shift: (once: Bool, locked: Bool)) -> Void)?
 
     private enum Shift { case off, once, locked }
     private var shift: Shift = .off { didSet { relabel() } }
@@ -20,6 +23,8 @@ final class LetterKeys: UIView {
     private var popup: UIStackView?
     private var options: [String] = []
     private var picked = 0
+    private var swipePath: [CGPoint] = []
+    private let trail = CAShapeLayer()
 
     private static let accents: [String: [String]] = [
         "a": ["á", "à", "ä", "ã"], "e": ["é", "è", "ë"], "i": ["í", "ì", "ï"], "o": ["ó", "ò", "ö", "õ"],
@@ -39,6 +44,17 @@ final class LetterKeys: UIView {
             rows.topAnchor.constraint(equalTo: topAnchor), rows.bottomAnchor.constraint(equalTo: bottomAnchor),
         ])
         rebuild()
+        trail.strokeColor = Self.glowColor.withAlphaComponent(0.75).cgColor
+        trail.fillColor = nil
+        trail.lineWidth = 7
+        trail.lineCap = .round
+        trail.lineJoin = .round
+        layer.addSublayer(trail)
+        let pan = UIPanGestureRecognizer(target: self, action: #selector(swiped(_:)))
+        pan.cancelsTouchesInView = false
+        pan.delaysTouchesBegan = false
+        pan.delegate = self
+        addGestureRecognizer(pan)
     }
     required init?(coder: NSCoder) { fatalError("not used") }
 
@@ -241,4 +257,75 @@ final class LetterKeys: UIView {
     }
 
     private func hidePopup() { popup?.removeFromSuperview(); popup = nil }
+
+    // MARK: Swipe
+
+    /// Where each letter key sits, in this view's points.
+    func swipeLayout() -> SwipeDecoder.Layout {
+        var centers: [Character: CGPoint] = [:]
+        var width: CGFloat = 0
+        for (b, c) in letterKeys {
+            guard let ch = c.first, ch.isLetter else { continue }
+            let f = b.convert(b.bounds, to: self)
+            centers[ch] = CGPoint(x: f.midX, y: f.midY)
+            width = max(width, f.width)
+        }
+        return .init(centers: centers, keyWidth: width)
+    }
+
+    @objc private func swiped(_ g: UIPanGestureRecognizer) {
+        let p = g.location(in: self)
+        switch g.state {
+        case .began:
+            // Only from a letter, on the letter page, and not while picking an accent.
+            let start = CGPoint(x: p.x - g.translation(in: self).x, y: p.y - g.translation(in: self).y)
+            let onLetter = letterKeys.contains { $0.char.first?.isLetter == true && $0.button.convert($0.button.bounds, to: self).contains(start) }
+            swipePath = !numbers && popup == nil && onLetter ? [start, p] : []
+        case .changed:
+            guard !swipePath.isEmpty else { return }
+            if popup != nil { swipePath = []; drawTrail(); return }
+            swipePath.append(p)
+            drawTrail()
+        case .ended:
+            defer { swipePath = []; fadeTrail() }
+            let layout = swipeLayout()
+            guard popup == nil, swipePath.count >= 3,
+                  SwipeDecoder.length(swipePath) >= 0.9 * layout.keyWidth else { return }
+            onSwipe?(swipePath, layout, (shift == .once, shift == .locked))
+            if shift == .once { shift = .off }
+        default:
+            swipePath = []
+            fadeTrail()
+        }
+    }
+
+    private func drawTrail() {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        trail.opacity = 1
+        let path = UIBezierPath()
+        if let f = swipePath.first {
+            path.move(to: f)
+            swipePath.dropFirst().forEach { path.addLine(to: $0) }
+        }
+        trail.path = swipePath.isEmpty ? nil : path.cgPath
+        trail.zPosition = 10
+        CATransaction.commit()
+    }
+
+    private func fadeTrail() {
+        CATransaction.begin()
+        CATransaction.setAnimationDuration(0.25)
+        CATransaction.setCompletionBlock { [weak self] in
+            guard let self, self.swipePath.isEmpty else { return }
+            self.trail.path = nil
+        }
+        trail.opacity = 0
+        CATransaction.commit()
+    }
+}
+
+extension LetterKeys: UIGestureRecognizerDelegate {
+    /// The swipe watches alongside the keys and the accent holds; it doesn't take touches from them.
+    func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
 }

@@ -24,6 +24,10 @@ struct TaosDictateApp: App {
                     #if DEBUG
                     ConsentView {}
                     #endif
+                } else if ProcessInfo.processInfo.arguments.contains("-swipeTest") {
+                    #if DEBUG
+                    Text("swipe test").onAppear { SwipeSelfTest.run() }
+                    #endif
                 } else if ProcessInfo.processInfo.arguments.contains("-kbPreview") {
                     #if DEBUG
                     KeyboardPreview().ignoresSafeArea(edges: .bottom).background(Color(white: 0.82))
