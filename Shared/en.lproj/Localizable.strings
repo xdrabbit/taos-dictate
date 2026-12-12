@@ -14,14 +14,14 @@
 "lang.pt" = "Portuguese";
 "lang.it" = "Italian";
 "lang.de" = "German";
-"signin.subtitle" = "Sign in with your TAOS account. We'll email you a sign-in code.";
+"signin.subtitle" = "Enter your email to sign in or create an account. We'll email you a code.";
 "signin.code_sent" = "Check your email and enter the code.";
 "signin.email" = "Email";
 "signin.send_code" = "Send code";
 "signin.code" = "123456";
 "signin.verify" = "Sign in";
 "signin.change_email" = "Use a different email";
-"signin.send_failed" = "Couldn't send the code. Check the email is your TAOS account and try again.";
+"signin.send_failed" = "Couldn't send the code. Check the email address and try again.";
 "signin.bad_code" = "That code didn't work. Check it, or request a new one.";
 "speak.i_speak" = "I speak";
 "speak.output" = "Output";
@@ -66,7 +66,7 @@
 "keyboard.space" = "space";
 "keyboard.need_full_access" = "Turn on Allow Full Access for TAOS to insert your dictation.";
 "signin.rate_limited" = "Too many codes requested. Wait an hour, then send one more.";
-"signin.no_account" = "There's no TAOS account with that email. Use the email you sign in to taoslite.com with.";
+"signin.no_account" = "New accounts can't be created right now. Please try again later.";
 "signin.expired" = "That code has expired or was already used (tapping the link in the email uses it up). Request a new one.";
 "kb.tap_to_talk" = "Tap the mic and talk";
 "kb.sign_in_first" = "Open the TAOS app and sign in, then come back here.";

@@ -63,9 +63,10 @@ final class AuthManager: ObservableObject {
         }
     }
 
-    /// Sends the code. `shouldCreateUser: false` — the app signs in existing TAOS accounts only.
+    /// Sends the code. A new email gets a new account (Tom, 2026-12-11: open to everyone,
+    /// with a free daily allowance on the server).
     func sendCode(to email: String) async throws {
-        try await client.signInWithOTP(email: email, shouldCreateUser: false)
+        try await client.signInWithOTP(email: email, shouldCreateUser: true)
     }
 
     func verify(email: String, code: String) async throws {

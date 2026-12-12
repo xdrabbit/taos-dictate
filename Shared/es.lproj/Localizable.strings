@@ -14,14 +14,14 @@
 "lang.pt" = "Portugués"; // pendiente de revisión por Liz
 "lang.it" = "Italiano"; // pendiente de revisión por Liz
 "lang.de" = "Alemán"; // pendiente de revisión por Liz
-"signin.subtitle" = "Inicia sesión con tu cuenta de TAOS. Te enviaremos un código por correo."; // pendiente de revisión por Liz
+"signin.subtitle" = "Escribe tu correo para iniciar sesión o crear una cuenta. Te enviaremos un código."; // pendiente de revisión por Liz
 "signin.code_sent" = "Revisa tu correo y escribe el código."; // pendiente de revisión por Liz
 "signin.email" = "Correo electrónico"; // pendiente de revisión por Liz
 "signin.send_code" = "Enviar código"; // pendiente de revisión por Liz
 "signin.code" = "123456"; // pendiente de revisión por Liz
 "signin.verify" = "Entrar"; // pendiente de revisión por Liz
 "signin.change_email" = "Usar otro correo"; // pendiente de revisión por Liz
-"signin.send_failed" = "No se pudo enviar el código. Revisa que el correo sea el de tu cuenta de TAOS e inténtalo otra vez."; // pendiente de revisión por Liz
+"signin.send_failed" = "No se pudo enviar el código. Revisa el correo e inténtalo otra vez."; // pendiente de revisión por Liz
 "signin.bad_code" = "Ese código no funcionó. Revísalo o pide uno nuevo."; // pendiente de revisión por Liz
 "speak.i_speak" = "Hablo"; // pendiente de revisión por Liz
 "speak.output" = "Resultado"; // pendiente de revisión por Liz
@@ -66,7 +66,7 @@
 "keyboard.space" = "espacio"; // pendiente de revisión por Liz
 "keyboard.need_full_access" = "Activa Permitir acceso total para TAOS para insertar tu dictado."; // pendiente de revisión por Liz
 "signin.rate_limited" = "Se pidieron demasiados códigos. Espera una hora y pide uno más."; // pendiente de revisión por Liz
-"signin.no_account" = "No hay una cuenta de TAOS con ese correo. Usa el correo con el que entras a taoslite.com."; // pendiente de revisión por Liz
+"signin.no_account" = "Ahora mismo no se pueden crear cuentas nuevas. Inténtalo más tarde."; // pendiente de revisión por Liz
 "signin.expired" = "Ese código caducó o ya se usó (tocar el enlace del correo lo gasta). Pide uno nuevo."; // pendiente de revisión por Liz
 "kb.tap_to_talk" = "Toca el micrófono y habla"; // pendiente de revisión por Liz
 "kb.sign_in_first" = "Abre la app TAOS e inicia sesión; luego vuelve aquí."; // pendiente de revisión por Liz
