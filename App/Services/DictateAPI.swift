@@ -316,9 +316,18 @@ struct DictateAPI {
         case 404: return .notAvailable
         default:
             let msg = (try? JSONDecoder().decode([String: String].self, from: data))?["error"]
-            return .server(status, msg ?? String(format: L("error.http"), status))
+            return .server(status, msg.map(inOurLanguage) ?? String(format: L("error.http"), status))
         }
     }
+}
+
+/// The server writes some messages in both languages, "English · Español" (the daily
+/// limit, 2026-12-11). Show the half that matches the phone.
+func inOurLanguage(_ message: String) -> String {
+    let halves = message.components(separatedBy: " · ")
+    guard halves.count == 2 else { return message }
+    let spanish = Locale.preferredLanguages.first?.hasPrefix("es") ?? false
+    return halves[spanish ? 1 : 0]
 }
 
 /// Minimal multipart/form-data builder.
