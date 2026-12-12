@@ -73,6 +73,16 @@ final class AuthManager: ObservableObject {
         _ = try await client.verifyOTP(email: email, token: code, type: .email)
     }
 
+    /// App Review's demo account. Apple's reviewer can't read a code sent to our
+    /// inbox, so this one address signs in with a password (kept in App Store
+    /// Connect's review notes and Ada's Keychain, never in the repo). Everyone
+    /// else signs in with an emailed code.
+    static let reviewEmail = "appreview@taoslite.com"
+
+    func signInForReview(password: String) async throws {
+        _ = try await client.signIn(email: Self.reviewEmail, password: password)
+    }
+
     func signOut() async {
         try? await client.signOut(scope: .local)
         #if os(iOS)
