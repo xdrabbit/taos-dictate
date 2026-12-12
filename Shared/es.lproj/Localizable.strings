@@ -230,3 +230,5 @@
 "delete.confirm_action" = "Eliminar cuenta"; // pendiente de revisión por Liz
 "delete.cancel" = "Cancelar"; // pendiente de revisión por Liz
 "delete.failed" = "No pudimos terminar de eliminar tu cuenta. Todavía existe; inténtalo de nuevo."; // pendiente de revisión por Liz
+"kb.clear_all" = "Borrar todo"; // pendiente de revisión por Liz
+"kb.clear_undo" = "Deshacer"; // pendiente de revisión por Liz
