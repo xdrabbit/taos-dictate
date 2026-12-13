@@ -65,10 +65,12 @@ final class SpeakModel: ObservableObject {
         // App Store screenshots: -screenshotResult '<a real server reply>' -screenshotSource es
         // puts that reply on screen as if it had just come back.
         // (Base64, because a launch argument that starts with "{" is read as a dictionary.)
+        if let s = UserDefaults.standard.string(forKey: "screenshotSource") {
+            source = s; recordedSource = s; target = nil
+        }
         if let b64 = UserDefaults.standard.string(forKey: "screenshotResult"),
            let data = Data(base64Encoded: b64),
            let r = try? JSONDecoder().decode(DictateResult.self, from: data) {
-            if let s = UserDefaults.standard.string(forKey: "screenshotSource") { source = s }
             target = r.lang == source ? nil : r.lang
             style = DictateStyle(rawValue: r.style) ?? style
             recordedSource = source

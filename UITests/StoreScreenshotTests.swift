@@ -16,19 +16,33 @@ final class StoreScreenshotTests: XCTestCase {
         add(a)
     }
 
+    private static let tabNames = [["Speak", "Dictar"], ["Live", "En vivo"], ["Notebooks", "Cuadernos"],
+                                   ["Decoder", "Descifrar"], ["Settings", "Ajustes"]]
+
+    /// A tab button: bottom tab bar on iPhone, top bar on iPad. Found by label, and of the
+    /// matches the one nearest a screen edge ("Descifrar" is also the Decode button).
+    private func tab(_ app: XCUIApplication, _ i: Int) -> XCUIElement {
+        let names = Self.tabNames[i].map { "'\($0)'" }.joined(separator: ", ")
+        let all = app.buttons.matching(NSPredicate(format: "label IN {\(names)}")).allElementsBoundByIndex
+        let h = app.frame.height
+        return all.filter { $0.exists && $0.isHittable }
+            .min { min($0.frame.minY, h - $0.frame.maxY) < min($1.frame.minY, h - $1.frame.maxY) }
+            ?? app.buttons[Self.tabNames[i][0]]
+    }
+
     private func launch(_ lang: String, _ extra: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
         let locale = lang == "es" ? "es_MX" : "en_US"
         app.launchArguments = ["-AppleLanguages", "(\(lang))", "-AppleLocale", locale] + extra
         app.launch()
         signInIfNeeded(app)
-        app.tabBars.buttons.element(boundBy: 0).tap()   // the app reopens on the last tab used
+        tab(app, 0).tap()   // the app reopens on the last tab used
         return app
     }
 
     /// Demo account sign-in, then the consent screen, the first time only.
     private func signInIfNeeded(_ app: XCUIApplication) {
-        let tabs = app.tabBars.firstMatch
+        let tabs = app.buttons.matching(NSPredicate(format: "label IN {'Settings', 'Ajustes'}")).firstMatch
         let email = app.textFields.firstMatch
         let secure = app.secureTextFields.firstMatch
         _ = tabs.waitForExistence(timeout: 4)
@@ -78,12 +92,12 @@ final class StoreScreenshotTests: XCTestCase {
 
         // 5. Decoder: a messy message in the other language, decoded by the server.
         app = launch(lang)
-        app.tabBars.buttons[lang == "en" ? "Decoder" : "Descifrar"].tap()
+        tab(app, 3).tap()
         let box = app.textViews.firstMatch
         XCTAssertTrue(box.waitForExistence(timeout: 5))
         box.tap(); box.typeText(try reply("decode_input_\(other).txt"))
         app.buttons.matching(NSPredicate(format: "label IN {'Decode', 'Descifrar'}")).allElementsBoundByIndex
-            .first { $0.isHittable && $0.frame.minY < app.tabBars.firstMatch.frame.minY }?.tap()
+            .filter { $0.isHittable }.max { $0.frame.width < $1.frame.width }?.tap()   // the wide button, not the tab
         sleep(15)
         shot("5a-decoder-\(lang)")
         app.swipeUp(); sleep(1)
