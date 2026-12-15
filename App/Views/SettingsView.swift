@@ -60,12 +60,7 @@ struct SettingsView: View {
                     .font(.footnote)
                     if let transferMessage { Text(transferMessage).font(.footnote).foregroundStyle(.secondary) }
                 } header: { Text(L("transfer.title")) } footer: { Text(L("transfer.footer")) }
-                Section {
-                    Text(L("settings.keyboard_help")).font(.footnote)
-                    Button(L("settings.open_settings")) {
-                        if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
-                    }
-                } header: { Text(L("settings.keyboard")) }
+                KeyboardSetupSection()
                 Section {
                     if case let .signedIn(email) = auth.state { Text(email).foregroundStyle(.secondary) }
                     Link(L("settings.privacy"), destination: TaosConfig.privacyURL)

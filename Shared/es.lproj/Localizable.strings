@@ -235,3 +235,11 @@
 "delete.failed" = "No pudimos terminar de eliminar tu cuenta. Todavía existe; inténtalo de nuevo."; // pendiente de revisión por Liz
 "kb.clear_all" = "Borrar todo"; // pendiente de revisión por Liz
 "kb.clear_undo" = "Deshacer"; // pendiente de revisión por Liz
+
+"kbsetup.mic" = "Micrófono permitido"; // pendiente de revisión por Liz
+"kbsetup.added" = "Teclado TAOS agregado, con acceso total"; // pendiente de revisión por Liz
+"kbsetup.added_help" = "Toca Abrir Ajustes › Teclados › activa TAOS y Permitir acceso total. Luego cambia al teclado TAOS una vez en cualquier app (🌐) y esto se pone verde."; // pendiente de revisión por Liz
+"kbsetup.silent" = "En este iPhone el teclado solo oye silencio, así que no puede grabar. Dicta aquí en la app, toca Copiar y pega en tu chat."; // pendiente de revisión por Liz
+"kbsetup.done" = "Listo"; // pendiente de revisión por Liz
+"kbsetup.not_done" = "Todavía no"; // pendiente de revisión por Liz
+"kb.silent" = "El teclado no pudo oírte en este iPhone. Dicta en la app TAOS, toca Copiar y pega aquí."; // pendiente de revisión por Liz

@@ -47,6 +47,10 @@ final class WebMic: NSObject {
     private(set) var capturing = false
     private(set) var bytes = 0
     var seconds: Double { Double(bytes) / 32_000 }
+    /// Loudest sample so far (0…32767). A working mic never sits at zero: room noise alone
+    /// is well above this, so a recording that stays under it is a mic giving silence.
+    private(set) var peak = 0
+    var heardSound: Bool { peak > 64 }
 
     private var web: WKWebView?
     private var ready = false
@@ -58,7 +62,7 @@ final class WebMic: NSObject {
 
     /// The web view has to be in the keyboard's view for WebKit to capture.
     func start(in view: UIView) {
-        capturing = true; started = false; bytes = 0
+        capturing = true; started = false; bytes = 0; peak = 0
         giveUp = Timer.scheduledTimer(withTimeInterval: 5, repeats: false) { [weak self] _ in
             MainActor.assumeIsolated { self?.failed(.busy) }
         }
@@ -151,6 +155,11 @@ final class WebMic: NSObject {
             guard capturing, let s = d["data"] as? String, let b = Data(base64Encoded: s) else { return }
             do { try file?.write(contentsOf: b) } catch { cut(); return }
             bytes += b.count
+            if peak <= 64 {
+                b.withUnsafeBytes { raw in
+                    for v in raw.bindMemory(to: Int16.self) { peak = max(peak, abs(Int(v))) }
+                }
+            }
             lastAudio = Date()
         case "interrupted":
             if started { cut() } else { failed(.busy) }

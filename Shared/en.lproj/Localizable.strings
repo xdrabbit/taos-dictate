@@ -235,3 +235,11 @@
 "delete.failed" = "We couldn't finish deleting your account. It still exists — please try again.";
 "kb.clear_all" = "Clear all";
 "kb.clear_undo" = "Undo";
+
+"kbsetup.mic" = "Microphone allowed";
+"kbsetup.added" = "TAOS keyboard added, with Full Access";
+"kbsetup.added_help" = "Tap Open Settings › Keyboards › turn on TAOS and Allow Full Access. Then switch to the TAOS keyboard once in any app (🌐) and this turns green.";
+"kbsetup.silent" = "On this iPhone the keyboard hears only silence, so it can't record. Dictate here in the app, tap Copy, then paste in your chat.";
+"kbsetup.done" = "Done";
+"kbsetup.not_done" = "Not yet";
+"kb.silent" = "The keyboard couldn't hear you on this iPhone. Dictate in the TAOS app, tap Copy, then paste here.";
