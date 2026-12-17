@@ -73,6 +73,7 @@
 		E394A3FDF686F8DDA33C1406 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = A5318925819282909AEF1546 /* Localizable.strings */; };
 		E7B0BF870F71EDCE112BE2A6 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 109F6583ECDC526C5C9DAD42 /* SettingsView.swift */; };
 		EE0F58522981DA63E97F6642 /* KeyboardViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B011E9F30A0F3B80F8418793 /* KeyboardViewController.swift */; };
+		EEA0586C255E746039D6EC93 /* StoreScreenshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A47B8A0C99DA4A8B0FC30A1 /* StoreScreenshotTests.swift */; };
 		F912CC713BD13B3CFC825A56 /* DictateAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2381681BCBC3B390B797B58 /* DictateAPI.swift */; };
 		F957792EA2285893A2AD0A55 /* Prefs.swift in Sources */ = {isa = PBXBuildFile; fileRef = F70C9188FFF2C298CF3F4E95 /* Prefs.swift */; };
 		F9B85BFE54860D0BE67EF0B9 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 44DC2C47841140C754F48F04 /* PrivacyInfo.xcprivacy */; };
@@ -133,6 +134,7 @@
 		426E47887057D0859F5EEBE8 /* DictationJob.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictationJob.swift; sourceTree = "<group>"; };
 		44DC2C47841140C754F48F04 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		4665E6605AB286FAAEA3449A /* SessionViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionViews.swift; sourceTree = "<group>"; };
+		4A47B8A0C99DA4A8B0FC30A1 /* StoreScreenshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreScreenshotTests.swift; sourceTree = "<group>"; };
 		4D4E2D10A3FB11F7D1F45CB6 /* KeyboardBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardBridge.swift; sourceTree = "<group>"; };
 		53CA641C9292A978F0DEA019 /* KeyboardPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardPreview.swift; sourceTree = "<group>"; };
 		69C57D053F6A95367349D183 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
@@ -281,6 +283,7 @@
 				2D137772B0F91E58EAD72C5D /* NotesNavigationTests.swift */,
 				7CD32EFF047128B6A964FA6C /* ReviewSignInTests.swift */,
 				CBEE15412B344866D1D559E4 /* ShowSaidTests.swift */,
+				4A47B8A0C99DA4A8B0FC30A1 /* StoreScreenshotTests.swift */,
 			);
 			path = UITests;
 			sourceTree = "<group>";
@@ -540,6 +543,7 @@
 				AFE0D8470553269AE520E264 /* NotesNavigationTests.swift in Sources */,
 				B921F6B8E6683A3CE9CC3275 /* ReviewSignInTests.swift in Sources */,
 				B2AA3840CEEF6B7F754EA728 /* ShowSaidTests.swift in Sources */,
+				EEA0586C255E746039D6EC93 /* StoreScreenshotTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -689,7 +693,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = "$(TAOS_BUNDLE_ID).uitests";
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_TARGET_NAME = TaosDictate;
 			};
 			name = Debug;
@@ -742,7 +746,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = "$(TAOS_BUNDLE_ID).uitests";
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_TARGET_NAME = TaosDictate;
 			};
 			name = Release;
