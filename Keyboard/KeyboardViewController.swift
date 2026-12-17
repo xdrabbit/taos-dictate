@@ -84,7 +84,7 @@ final class KeyboardViewController: UIInputViewController {
         RecentEmojis.learn(from: textDocumentProxy.documentContextBeforeInput ?? "")
         fillQuickRow()
         // Without Full Access the mic can't work, so open on the typing keys.
-        if !hasFullAccess { setTyping(true) }
+        if !hasFullAccess { setTyping(true) } else { SharedPrefs.keyboardReady = Date() }
         refresh()
         // Belt and braces: Darwin notifications can be missed while we're off screen.
         poll = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in self?.refresh() }
@@ -686,6 +686,17 @@ final class KeyboardViewController: UIInputViewController {
         webMic.stop()
         keepForLater()
         guard let p = PendingDictation.current() else { note(L("error.too_short")); return }
+        // Long enough to have heard something, yet nothing but silence: the mic isn't reaching
+        // this keyboard. Don't send it (the server would say "Nothing was heard"); point to the app.
+        if webMic.seconds >= 1.5, !webMic.heardSound {
+            PendingDictation.clear()
+            SharedPrefs.keyboardSilent = true
+            useApp = true
+            local = .note(L("kb.silent"), until: Date().addingTimeInterval(8))
+            refresh()
+            return
+        }
+        if webMic.heardSound { SharedPrefs.keyboardSilent = false }
         send(p)
     }
 

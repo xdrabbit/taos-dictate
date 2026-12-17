@@ -228,6 +228,20 @@ enum SharedPrefs {
         set { d.set(newValue, forKey: "taos.ai.consent.v1") }
     }
 
+    /// Last time the keyboard came up with Full Access on. The keyboard can only write here
+    /// with Full Access, so this is also how the app knows the keyboard is set up.
+    static var keyboardReady: Date? {
+        get { d.object(forKey: "taos.kb.ready") as? Date }
+        set { d.set(newValue, forKey: "taos.kb.ready") }
+    }
+
+    /// The keyboard recorded, but only silence came through: this iPhone won't let a keyboard
+    /// record. Cleared when a keyboard recording has sound in it.
+    static var keyboardSilent: Bool {
+        get { d.bool(forKey: "taos.kb.silent") }
+        set { d.set(newValue, forKey: "taos.kb.silent") }
+    }
+
     /// Set by the app, where the permission is asked for: the keyboard can't ask.
     static var micGranted: Bool {
         get { d.bool(forKey: "taos.mic.granted") }
