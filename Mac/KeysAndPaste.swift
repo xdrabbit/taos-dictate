@@ -49,11 +49,13 @@ final class HotkeyMonitor {
 }
 
 /// Types text where the cursor is: put it on the clipboard, press ⌘V, then put
-/// the old clipboard back. Returns false (text left on the clipboard) without
-/// Accessibility permission.
+/// the old clipboard back. When no text box has the cursor it doesn't press ⌘V
+/// (the words would land nowhere) and leaves them on the clipboard instead.
 enum Inserter {
+    enum Outcome { case typed, noTextBox, needsPermission }
+
     @MainActor
-    static func insert(_ text: String) -> Bool {
+    static func insert(_ text: String) -> Outcome {
         let pb = NSPasteboard.general
         let saved: [NSPasteboardItem] = (pb.pasteboardItems ?? []).map { item in
             let copy = NSPasteboardItem()
@@ -62,7 +64,9 @@ enum Inserter {
         }
         pb.clearContents()
         pb.setString(text, forType: .string)
-        guard AXIsProcessTrusted() else { return false }
+        guard AXIsProcessTrusted() else { return .needsPermission }
+        let focus = focusedField()
+        if focus == .no { return .noTextBox }
         let ours = pb.changeCount
 
         let source = CGEventSource(stateID: .combinedSessionState)
@@ -74,15 +78,65 @@ enum Inserter {
         down?.post(tap: .cghidEventTap)
         up?.post(tap: .cghidEventTap)
 
-        // Give the app time to read the clipboard, then restore what was there
-        // (unless something else has written to it since).
+        // Put the old clipboard back only when we know a text box took the paste;
+        // when we can't tell, the words stay on the clipboard for ⌘V.
+        guard focus == .yes else { return .typed }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
             guard pb.changeCount == ours, !saved.isEmpty else { return }
             pb.clearContents()
             pb.writeObjects(saved)
         }
-        return true
+        return .typed
     }
+
+    enum Focus { case yes, no, unknown }
+
+    /// Whether the focused element takes typing, from Accessibility. Only
+    /// "no" for things that are clearly not text (a window, a button, a web page
+    /// with no field selected), so an odd editor is never refused.
+    static func focusedField() -> Focus {
+        var ref: CFTypeRef?
+        let err = AXUIElementCopyAttributeValue(AXUIElementCreateSystemWide(),
+                                                kAXFocusedUIElementAttribute as CFString, &ref)
+        guard err == .success, let ref, CFGetTypeID(ref) == AXUIElementGetTypeID() else { return .unknown }
+        let el = ref as! AXUIElement
+        var roleRef: CFTypeRef?
+        AXUIElementCopyAttributeValue(el, kAXRoleAttribute as CFString, &roleRef)
+        let role = roleRef as? String ?? ""
+        if textRoles.contains(role) { return .yes }
+        var settable: DarwinBoolean = false
+        if AXUIElementIsAttributeSettable(el, kAXValueAttribute as CFString, &settable) == .success,
+           settable.boolValue { return .yes }
+        return notTextRoles.contains(role) ? .no : .unknown
+    }
+
+    private static let textRoles: Set<String> = ["AXTextField", "AXTextArea", "AXComboBox", "AXSearchField"]
+    private static let notTextRoles: Set<String> = [
+        "AXWindow", "AXApplication", "AXWebArea", "AXButton", "AXList", "AXOutline", "AXTable", "AXRow",
+        "AXCell", "AXScrollArea", "AXImage", "AXStaticText", "AXLink", "AXCheckBox", "AXRadioButton",
+        "AXPopUpButton", "AXMenuButton", "AXToolbar", "AXTabGroup", "AXSplitGroup", "AXBrowser",
+    ]
+}
+
+/// The last few dictations, kept on this Mac only, so a take that didn't land
+/// anywhere can still be copied from the menu.
+enum MacRecent {
+    struct Item: Codable, Hashable { let text: String; let date: Date }
+    private static let key = "taos.mac.recent"
+    private static let limit = 10
+
+    static func load() -> [Item] {
+        guard let d = UserDefaults.standard.data(forKey: key) else { return [] }
+        return (try? JSONDecoder().decode([Item].self, from: d)) ?? []
+    }
+
+    static func add(_ text: String) -> [Item] {
+        let items = Array(([Item(text: text, date: Date())] + load()).prefix(limit))
+        UserDefaults.standard.set(try? JSONEncoder().encode(items), forKey: key)
+        return items
+    }
+
+    static func clear() { UserDefaults.standard.removeObject(forKey: key) }
 }
 
 /// A small pill at the bottom of the screen while listening / writing.
@@ -92,12 +146,15 @@ final class HUD {
         /// `output`: where the words will land ("Same" or a language). `tapped`: started by a tap.
         case listening(output: String, tapped: Bool)
         case working
+        /// The words didn't go anywhere; they're on the clipboard. Hides itself.
+        case notTyped
     }
     static let shared = HUD()
     private var panel: NSPanel?
     private let size = NSSize(width: 300, height: 54)
 
     func show(_ look: Look) {
+        hideTimer?.invalidate()
         let view = NSHostingView(rootView: HUDPill(look: look, size: size))
         let panel = self.panel ?? {
             let p = NSPanel(contentRect: NSRect(origin: .zero, size: size),
@@ -118,7 +175,16 @@ final class HUD {
         self.panel = panel
     }
 
-    func hide() { panel?.orderOut(nil) }
+    func hide() { hideTimer?.invalidate(); panel?.orderOut(nil) }
+
+    /// Shows a look for a few seconds, then hides.
+    func flash(_ look: Look, seconds: TimeInterval = 5) {
+        show(look)
+        hideTimer = Timer.scheduledTimer(withTimeInterval: seconds, repeats: false) { _ in
+            Task { @MainActor in HUD.shared.hide() }
+        }
+    }
+    private var hideTimer: Timer?
 }
 
 private struct HUDPill: View {
@@ -135,11 +201,17 @@ private struct HUDPill: View {
                 case .working:
                     ProgressView().controlSize(.small)
                     Text(L("speak.working")).font(.system(size: 13, weight: .semibold))
+                case .notTyped:
+                    Image(systemName: "doc.on.clipboard").foregroundStyle(.orange)
+                    Text(L("mac.no_textbox")).font(.system(size: 13, weight: .semibold))
                 }
             }
             if case let .listening(_, tapped) = look {
                 Text(L(tapped ? "mac.hud_hint_tapped" : "mac.hud_hint_held"))
                     .font(.system(size: 10.5)).foregroundStyle(.secondary)
+            }
+            if look == .notTyped {
+                Text(L("mac.no_textbox_hint")).font(.system(size: 10.5)).foregroundStyle(.secondary)
             }
         }
         .padding(.horizontal, 16)

@@ -25,6 +25,8 @@ final class HoldToTalk: ObservableObject {
     private var app: (id: String, name: String)?
     private var activeTarget: String?
     @Published private(set) var trusted = AXIsProcessTrusted()
+    /// The last few dictations (the menu's Recent), so none is ever lost.
+    @Published private(set) var recent = MacRecent.load()
 
     /// One request is one chunk on the server: stop and send at 4:30.
     private static let maxSeconds: TimeInterval = 270
@@ -66,6 +68,15 @@ final class HoldToTalk: ObservableObject {
         case .working: return L("speak.working")
         }
     }
+
+    /// Puts one of the recent dictations back on the clipboard.
+    func copyRecent(_ item: MacRecent.Item) {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(item.text, forType: .string)
+        message = L("mac.recent_copied")
+    }
+
+    func clearRecent() { MacRecent.clear(); recent = [] }
 
     // MARK: Permissions
 
@@ -219,10 +230,11 @@ final class HoldToTalk: ObservableObject {
         HUD.shared.show(.working)
         let api = DictateAPI(tokens: auth.tokenProvider)
         Task {
+            var notTyped = false
             defer {
                 try? FileManager.default.removeItem(at: take.url)
                 phase = .idle
-                HUD.shared.hide()
+                if notTyped { HUD.shared.flash(.notTyped) } else { HUD.shared.hide() }
             }
             do {
                 let result = try await api.speak(
@@ -231,7 +243,12 @@ final class HoldToTalk: ObservableObject {
                     style: DictateStyle(rawValue: SharedPrefs.style) ?? .professional,
                     target: activeTarget
                 )
-                if !Inserter.insert(result.styled) { message = L("mac.copied_instead") }
+                recent = MacRecent.add(result.styled)
+                switch Inserter.insert(result.styled) {
+                case .typed: break
+                case .noTextBox: notTyped = true; message = L("mac.recent_copied")
+                case .needsPermission: message = L("mac.copied_instead")
+                }
             } catch DictateError.signedOut {
                 message = L("error.signed_out")
                 auth.sessionRejected()

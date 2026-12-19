@@ -159,6 +159,12 @@
 "mac.hud_hint_held" = "Suelta para escribir · ⇧ idioma de esta app"; // pendiente de revisión por Liz
 "mac.hud_hint_tapped" = "Toca ⌥ derecha para escribir · ⇧ idioma · esc cancela"; // pendiente de revisión por Liz
 "mac.forget_apps" = "Mismo idioma en todas las apps (olvidar %d)"; // pendiente de revisión por Liz
+"mac.no_textbox" = "Sin cuadro de texto — copiado"; // pendiente de revisión por Liz
+"mac.no_textbox_hint" = "Pulsa ⌘V donde lo quieras, o menú TAOS › Recientes"; // pendiente de revisión por Liz
+"mac.recent" = "Recientes"; // pendiente de revisión por Liz
+"mac.recent_empty" = "Nada todavía"; // pendiente de revisión por Liz
+"mac.recent_clear" = "Borrar recientes"; // pendiente de revisión por Liz
+"mac.recent_copied" = "Copiado — pulsa ⌘V donde lo quieras"; // pendiente de revisión por Liz
 
 /* Formatos — pendiente de revisión por Liz */
 "format.title" = "Formato";
