@@ -1,11 +1,11 @@
-# App Store listing: TAOS Dictate (draft, 2026-12-12)
+# App Store listing: TAOS Dictate (ready to enter, 2026-12-18)
 
 What goes into App Store Connect, field by field, English then Spanish.
 Spanish pendiente de revisión por Liz. Character counts are checked against Apple's limits
 (name and subtitle 30, promotional text 170, keywords 100 bytes, description 4,000).
 
-Written from what the app does today (taos-dictate main, plus open sign-up #33 and the
-20-minute daily meter, taos-lite #171). If a feature changes, this changes with it.
+Written from what build 11 does (taos-dictate main efef705; open sign-up #33; the 20-minute
+daily meter, taos-lite #171). Re-checked 2026-12-18. If a feature changes, this changes with it.
 
 ---
 
@@ -15,6 +15,7 @@ Written from what the app does today (taos-dictate main, plus open sign-up #33 a
 
 **Subtitle** (30/30): Speak it. We write & translate
 - Alternative (27): Voice to text, any language
+- Tom picks one; the first is the default.
 
 **Promotional text** (153/170, can change any time without a new version):
 Talk instead of typing. TAOS writes it up in the tone you choose, in your language or another, right in your chats or any app. 20 free minutes every day.
@@ -42,7 +43,7 @@ DECODER
 Paste a message you can't quite follow. TAOS cleans it up, translates it faithfully, gives you the short version, and points out anything that isn't clear in the original.
 
 NOTEBOOKS
-Keep what you dictate in notebooks on your iPhone, backed up to your own iCloud Drive.
+Keep what you dictate in notebooks on your iPhone or iPad, backed up to your own iCloud Drive.
 
 FREE TO START
 Every account gets 20 free minutes of dictation a day, and it starts again every day.
@@ -62,6 +63,7 @@ TAOS uses AI to transcribe, rewrite and translate. It can make mistakes, so read
 
 **Subtítulo** (27/30): Tu voz, escrita y traducida
 - Alternativa (26): Habla y lo escribimos bien
+- La que elija Tom; la primera por defecto.
 
 **Texto promocional** (161/170):
 Habla en vez de escribir. TAOS lo deja escrito con el tono que elijas, en tu idioma o en otro, directo en tus chats o en cualquier app. 20 minutos gratis al día.
@@ -89,7 +91,7 @@ DESCIFRAR
 Pega un mensaje que no terminas de entender. TAOS lo limpia, lo traduce fielmente, te da la versión corta y señala lo que no queda claro en el original.
 
 CUADERNOS
-Guarda lo que dictas en cuadernos en tu iPhone, con copia en tu propio iCloud Drive.
+Guarda lo que dictas en cuadernos en tu iPhone o iPad, con copia en tu propio iCloud Drive.
 
 GRATIS PARA EMPEZAR
 Cada cuenta tiene 20 minutos de dictado gratis al día, y se renuevan cada día.
@@ -147,10 +149,43 @@ crash reporting are added, this table changes.
 
 ---
 
+## App Review Information
+
+| Field | Value |
+|---|---|
+| Sign-in required | Yes |
+| User name | appreview@taoslite.com |
+| Password | From Ada's Keychain: `security find-generic-password -s taos-appreview -w` (never in this file) |
+| Contact | Tom Ashby, privacy@taoslite.com (and a phone number Tom enters) |
+
+**Notes** (paste as is):
+
+> TAOS turns speech into clean text, in the same language or translated.
+>
+> Sign in: on the first screen, enter appreview@taoslite.com and tap "Send code". For this
+> review account the app asks for the password above instead of an emailed code. Then accept
+> the AI consent screen.
+>
+> To try it:
+> 1. Speak tab: tap the orange mic, say a sentence, tap again. The cleaned-up text appears.
+>    Change the style (e.g. Casual) or Output (e.g. Spanish) to rewrite it without recording again.
+> 2. Decoder tab: paste any message and tap Decode for a cleaned-up original and a translation.
+> 3. TAOS keyboard (optional): Settings › General › Keyboard › Keyboards › Add New Keyboard ›
+>    TAOS. It types without Full Access. With Full Access on, its mic records right in the
+>    keyboard (through a hidden web view using getUserMedia). The keyboard never opens the app.
+>
+> All transcription and translation run on our server (taoslite.com); the app sends the audio
+> and shows the result. Settings › Delete account deletes the account and its data.
+> Please don't delete this review account, so it stays available for later reviews.
+
+---
+
 ## Before submitting
 
-- [ ] Liz reviews the Spanish.
-- [ ] Screenshots: iPhone 6.9" and, because the app also runs on iPad, iPad 13". Not made yet.
-- [ ] Reviewer sign-in: a demo account and notes (sign-in is by emailed code, so Apple needs a way in). Not made yet.
-- [ ] Version 1.0 (still 0.1.0).
-- [ ] While `TAOS_DICTATE_OPEN` is off, the demo account must be on the tester list; turn it on when the app goes live.
+- [x] Version 1.0, build 11 uploaded (iPhone and iPad; iPad checked on a real iPad 2026-12-18).
+- [x] Screenshots: iPhone 6.9" and iPad 13", English, in the "TAOS App Store screenshots" artifact (Share › Export). Spanish frames wait for Liz.
+- [x] Reviewer sign-in: demo account works (ReviewSignInTests).
+- [ ] Tom picks the subtitle.
+- [ ] Liz reviews the Spanish (listing, screenshot captions). English can ship first; Spanish is added to the listing later without a new build.
+- [ ] Age rating questionnaire in App Store Connect.
+- [ ] When the app is approved and released: set `TAOS_DICTATE_OPEN=1` in Vercel (Production) and redeploy, or everyone but testers and the review account gets "not available for this account".
