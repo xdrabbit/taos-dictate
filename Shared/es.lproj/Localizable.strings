@@ -165,6 +165,9 @@
 "mac.recent_empty" = "Nada todavía"; // pendiente de revisión por Liz
 "mac.recent_clear" = "Borrar recientes"; // pendiente de revisión por Liz
 "mac.recent_copied" = "Copiado — pulsa ⌘V donde lo quieras"; // pendiente de revisión por Liz
+"mac.stop_type" = "Parar y escribir"; // pendiente de revisión por Liz
+"mac.cancel_listening" = "Cancelar (no escribir)"; // pendiente de revisión por Liz
+"mac.redo_in" = "Rehacer el último en %@"; // pendiente de revisión por Liz
 
 /* Formatos — pendiente de revisión por Liz */
 "format.title" = "Formato";

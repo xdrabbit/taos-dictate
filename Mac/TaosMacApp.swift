@@ -49,6 +49,14 @@ struct MenuContent: View {
             Button(L("mac.allow_typing")) { talk.askForTrust() }
         }
 
+        if talk.isListening {
+            Button(L("mac.stop_type")) { talk.stopFromMenu() }
+            Button(L("mac.cancel_listening")) { talk.cancelFromMenu() }
+        }
+        if let last = talk.last, !talk.isListening {
+            Button(String(format: L("mac.redo_in"), last.flippedLabel)) { talk.redoLast() }
+        }
+
         Menu(L("mac.recent")) {
             if talk.recent.isEmpty { Text(L("mac.recent_empty")) }
             ForEach(talk.recent, id: \.self) { item in

@@ -27,6 +27,16 @@ final class HoldToTalk: ObservableObject {
     @Published private(set) var trusted = AXIsProcessTrusted()
     /// The last few dictations (the menu's Recent), so none is ever lost.
     @Published private(set) var recent = MacRecent.load()
+    /// The last dictation, for "Redo last in …" (wrong language: take it back, type it in the other).
+    @Published private(set) var last: Last?
+    struct Last {
+        let raw: String, source: String, target: String?, style: DictateStyle
+        let app: (id: String, name: String)?
+        let typedAt: Date?
+        /// The output language "Redo" would switch to.
+        var flipped: String? { target == nil ? SharedPrefs.otherLanguage : nil }
+        var flippedLabel: String { Language.named(flipped ?? source).label }
+    }
 
     /// One request is one chunk on the server: stop and send at 4:30.
     private static let maxSeconds: TimeInterval = 270
@@ -68,6 +78,55 @@ final class HoldToTalk: ObservableObject {
         case .working: return L("speak.working")
         }
     }
+
+    /// The menu's "Stop and type" while listening (when the key tap didn't take).
+    func stopFromMenu() { guard phase == .listening else { return }; finish() }
+
+    /// The menu's "Cancel" while listening: stop without typing.
+    func cancelFromMenu() { escape() }
+
+    /// "Redo last in …": the same words in the other output language. If the
+    /// last one was typed into the app still in front a few minutes ago, ⌘Z takes
+    /// it back first and the new one is typed in its place; otherwise it's copied.
+    /// That app keeps the new choice, so the next one comes out right.
+    func redoLast() {
+        guard let l = last, phase == .idle else { return }
+        let target = l.flipped
+        if let a = l.app { AppLanguages.set(target, for: a.id); perAppCount = AppLanguages.count }
+        let front = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
+        let replace = l.typedAt.map { Date().timeIntervalSince($0) < 300 } == true && front == l.app?.id
+        phase = .working
+        HUD.shared.show(.working)
+        Task {
+            var notTyped = false
+            defer { phase = .idle; if notTyped { HUD.shared.flash(.notTyped) } else { HUD.shared.hide() } }
+            do {
+                let r = try await DictateAPI(tokens: auth.tokenProvider)
+                    .restyle(raw: l.raw, style: l.style, source: l.source, target: target)
+                recent = MacRecent.add(r.styled)
+                var typed = false
+                if replace {
+                    Inserter.undo()
+                    try? await Task.sleep(for: .milliseconds(250))
+                    typed = Inserter.insert(r.styled) == .typed
+                } else {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(r.styled, forType: .string)
+                    notTyped = true
+                    message = L("mac.recent_copied")
+                }
+                last = Last(raw: l.raw, source: l.source, target: target, style: l.style, app: l.app,
+                            typedAt: typed ? Date() : nil)
+            } catch DictateError.signedOut {
+                message = L("error.signed_out")
+                auth.sessionRejected()
+            } catch {
+                message = error.localizedDescription
+            }
+        }
+    }
+
+    var isListening: Bool { phase == .listening }
 
     /// Puts one of the recent dictations back on the clipboard.
     func copyRecent(_ item: MacRecent.Item) {
@@ -237,18 +296,18 @@ final class HoldToTalk: ObservableObject {
                 if notTyped { HUD.shared.flash(.notTyped) } else { HUD.shared.hide() }
             }
             do {
-                let result = try await api.speak(
-                    audio: take.url,
-                    source: SharedPrefs.myLanguage,
-                    style: DictateStyle(rawValue: SharedPrefs.style) ?? .professional,
-                    target: activeTarget
-                )
+                let source = SharedPrefs.myLanguage
+                let style = DictateStyle(rawValue: SharedPrefs.style) ?? .professional
+                let result = try await api.speak(audio: take.url, source: source, style: style, target: activeTarget)
                 recent = MacRecent.add(result.styled)
-                switch Inserter.insert(result.styled) {
+                let outcome = Inserter.insert(result.styled)
+                switch outcome {
                 case .typed: break
                 case .noTextBox: notTyped = true; message = L("mac.recent_copied")
                 case .needsPermission: message = L("mac.copied_instead")
                 }
+                last = Last(raw: result.raw, source: source, target: activeTarget, style: style, app: app,
+                            typedAt: outcome == .typed ? Date() : nil)
             } catch DictateError.signedOut {
                 message = L("error.signed_out")
                 auth.sessionRejected()

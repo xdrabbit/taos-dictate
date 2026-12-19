@@ -28,9 +28,17 @@ final class HotkeyMonitor {
             }
             guard e.keyCode == Self.keyCode else { return }
             let down = e.modifierFlags.rawValue & Self.rightOptionMask != 0
-            guard down != self.isDown else { return }
-            self.isDown = down
             let t = e.timestamp
+            if down == self.isDown {
+                // A press while we think the key is already down: its let-go never
+                // reached us (a password field's Secure Input hides keys from
+                // other apps). Count the let-go now, or the tap that should stop
+                // listening is ignored and TAOS listens on and on.
+                guard down else { return }
+                DispatchQueue.main.async { onUp(t); onDown(t) }
+                return
+            }
+            self.isDown = down
             DispatchQueue.main.async { down ? onDown(t) : onUp(t) }
         }
         let key: (NSEvent) -> Void = { [weak self] e in
@@ -87,6 +95,18 @@ enum Inserter {
             pb.writeObjects(saved)
         }
         return .typed
+    }
+
+    /// ⌘Z in the app in front: takes back the paste just made.
+    static func undo() {
+        let source = CGEventSource(stateID: .combinedSessionState)
+        let z: CGKeyCode = 6 // "Z"
+        let down = CGEvent(keyboardEventSource: source, virtualKey: z, keyDown: true)
+        let up = CGEvent(keyboardEventSource: source, virtualKey: z, keyDown: false)
+        down?.flags = .maskCommand
+        up?.flags = .maskCommand
+        down?.post(tap: .cghidEventTap)
+        up?.post(tap: .cghidEventTap)
     }
 
     enum Focus { case yes, no, unknown }

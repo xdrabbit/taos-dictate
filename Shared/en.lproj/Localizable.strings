@@ -165,6 +165,9 @@
 "mac.recent_empty" = "Nothing yet";
 "mac.recent_clear" = "Clear recent";
 "mac.recent_copied" = "Copied — press ⌘V where you want it";
+"mac.stop_type" = "Stop and type";
+"mac.cancel_listening" = "Cancel (don't type)";
+"mac.redo_in" = "Redo last one in %@";
 
 /* Formats */
 "format.title" = "Format";
