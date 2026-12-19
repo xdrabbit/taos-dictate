@@ -299,10 +299,12 @@ final class HoldToTalk: ObservableObject {
                 let source = SharedPrefs.myLanguage
                 let style = DictateStyle(rawValue: SharedPrefs.style) ?? .professional
                 let result = try await api.speak(audio: take.url, source: source, style: style, target: activeTarget)
-                recent = MacRecent.add(result.styled)
                 let outcome = Inserter.insert(result.styled)
+                // Said into a password box: typed, and kept nowhere (not in Recent, not for Redo).
+                guard outcome != .typedSecret else { last = nil; return }
+                recent = MacRecent.add(result.styled)
                 switch outcome {
-                case .typed: break
+                case .typed, .typedSecret: break
                 case .noTextBox: notTyped = true; message = L("mac.recent_copied")
                 case .needsPermission: message = L("mac.copied_instead")
                 }

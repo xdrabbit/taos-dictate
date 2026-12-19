@@ -60,7 +60,7 @@ final class HotkeyMonitor {
 /// the old clipboard back. When no text box has the cursor it doesn't press ⌘V
 /// (the words would land nowhere) and leaves them on the clipboard instead.
 enum Inserter {
-    enum Outcome { case typed, noTextBox, needsPermission }
+    enum Outcome { case typed, typedSecret, noTextBox, needsPermission }
 
     @MainActor
     static func insert(_ text: String) -> Outcome {
@@ -75,6 +75,7 @@ enum Inserter {
         guard AXIsProcessTrusted() else { return .needsPermission }
         let focus = focusedField()
         if focus == .no { return .noTextBox }
+        let secret = focus == .secret
         let ours = pb.changeCount
 
         let source = CGEventSource(stateID: .combinedSessionState)
@@ -88,13 +89,14 @@ enum Inserter {
 
         // Put the old clipboard back only when we know a text box took the paste;
         // when we can't tell, the words stay on the clipboard for ⌘V.
-        guard focus == .yes else { return .typed }
+        // A password box always gets the old clipboard back: the secret never stays on it.
+        guard focus == .yes || secret else { return .typed }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
-            guard pb.changeCount == ours, !saved.isEmpty else { return }
+            guard pb.changeCount == ours, !saved.isEmpty || secret else { return }
             pb.clearContents()
-            pb.writeObjects(saved)
+            if !saved.isEmpty { pb.writeObjects(saved) }
         }
-        return .typed
+        return secret ? .typedSecret : .typed
     }
 
     /// ⌘Z in the app in front: takes back the paste just made.
@@ -109,7 +111,7 @@ enum Inserter {
         up?.post(tap: .cghidEventTap)
     }
 
-    enum Focus { case yes, no, unknown }
+    enum Focus { case yes, secret, no, unknown }
 
     /// Whether the focused element takes typing, from Accessibility. Only
     /// "no" for things that are clearly not text (a window, a button, a web page
@@ -123,6 +125,9 @@ enum Inserter {
         var roleRef: CFTypeRef?
         AXUIElementCopyAttributeValue(el, kAXRoleAttribute as CFString, &roleRef)
         let role = roleRef as? String ?? ""
+        var subroleRef: CFTypeRef?
+        AXUIElementCopyAttributeValue(el, kAXSubroleAttribute as CFString, &subroleRef)
+        if (subroleRef as? String) == (kAXSecureTextFieldSubrole as String) { return .secret }
         if textRoles.contains(role) { return .yes }
         var settable: DarwinBoolean = false
         if AXUIElementIsAttributeSettable(el, kAXValueAttribute as CFString, &settable) == .success,
