@@ -123,6 +123,28 @@ final class StoreScreenshotTests: XCTestCase {
         }
     }
 
+    /// iPad check, not for the store: every tab in landscape, plus a result and the keyboard.
+    func testLandscapeTour() throws {
+        let app = launch("en", ["-resultPreview"])
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(2)
+        for i in 0..<Self.tabNames.count {
+            tab(app, i).tap(); sleep(2)
+            shot("land-\(i)-\(Self.tabNames[i][0].lowercased())")
+        }
+        tab(app, 0).tap(); sleep(1)
+        app.buttons[ "Start recording"].firstMatch.tap(); sleep(3)
+        shot("land-0b-recording")
+        app.terminate()
+
+        let kb = XCUIApplication()
+        kb.launchArguments = ["-AppleLanguages", "(en)", "-kbPreview", "-kbFullAccess"]
+        kb.launch(); sleep(2)
+        shot("land-5-keyboard")
+        kb.terminate()
+        XCUIDevice.shared.orientation = .portrait
+    }
+
     func testEnglish() throws { try run("en") }
     func testSpanish() throws { try run("es") }
 }
