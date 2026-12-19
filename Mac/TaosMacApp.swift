@@ -49,6 +49,25 @@ struct MenuContent: View {
             Button(L("mac.allow_typing")) { talk.askForTrust() }
         }
 
+        if talk.isListening {
+            Button(L("mac.stop_type")) { talk.stopFromMenu() }
+            Button(L("mac.cancel_listening")) { talk.cancelFromMenu() }
+        }
+        if let last = talk.last, !talk.isListening {
+            Button(String(format: L("mac.redo_in"), last.flippedLabel)) { talk.redoLast() }
+        }
+
+        Menu(L("mac.recent")) {
+            if talk.recent.isEmpty { Text(L("mac.recent_empty")) }
+            ForEach(talk.recent, id: \.self) { item in
+                Button(Self.preview(item.text)) { talk.copyRecent(item) }
+            }
+            if !talk.recent.isEmpty {
+                Divider()
+                Button(L("mac.recent_clear")) { talk.clearRecent() }
+            }
+        }
+
         Divider()
 
         Picker(L("mac.style"), selection: $style) {
@@ -89,5 +108,11 @@ struct MenuContent: View {
         Divider()
         Button(L("mac.quit")) { NSApp.terminate(nil) }
             .keyboardShortcut("q")
+    }
+
+    /// One line of a dictation for the Recent menu.
+    static func preview(_ text: String) -> String {
+        let line = text.replacingOccurrences(of: "\n", with: " ")
+        return line.count > 60 ? String(line.prefix(60)) + "…" : line
     }
 }
