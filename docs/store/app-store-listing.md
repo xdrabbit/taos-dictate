@@ -15,7 +15,7 @@ daily meter, taos-lite #171). Re-checked 2026-12-18. If a feature changes, this 
 
 **Subtitle** (30/30): Speak it. We write & translate
 - Alternative (27): Voice to text, any language
-- Tom picks one; the first is the default.
+- Chosen by Tom 2026-12-18: the first.
 
 **Promotional text** (153/170, can change any time without a new version):
 Talk instead of typing. TAOS writes it up in the tone you choose, in your language or another, right in your chats or any app. 20 free minutes every day.
@@ -185,7 +185,7 @@ crash reporting are added, this table changes.
 - [x] Version 1.0, build 11 uploaded (iPhone and iPad; iPad checked on a real iPad 2026-12-18).
 - [x] Screenshots: iPhone 6.9" and iPad 13", English, in the "TAOS App Store screenshots" artifact (Share › Export). Spanish frames wait for Liz.
 - [x] Reviewer sign-in: demo account works (ReviewSignInTests).
-- [ ] Tom picks the subtitle.
+- [x] Subtitle: "Speak it. We write & translate" (Tom, 2026-12-18).
 - [ ] Liz reviews the Spanish (listing, screenshot captions). English can ship first; Spanish is added to the listing later without a new build.
 - [ ] Age rating questionnaire in App Store Connect.
 - [ ] When the app is approved and released: set `TAOS_DICTATE_OPEN=1` in Vercel (Production) and redeploy, or everyone but testers and the review account gets "not available for this account".
