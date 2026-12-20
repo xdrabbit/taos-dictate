@@ -73,8 +73,10 @@ enum Inserter {
         pb.clearContents()
         pb.setString(text, forType: .string)
         guard AXIsProcessTrusted() else { return .needsPermission }
+        // Paste even when no text box seems focused: web views and Electron apps
+        // (Claude, Codex, Slack, Chrome) often hide their text boxes from Accessibility.
+        // A ⌘V into nothing does no harm, and the words stay on the clipboard.
         let focus = focusedField()
-        if focus == .no { return .noTextBox }
         let secret = focus == .secret
         let ours = pb.changeCount
 
@@ -90,7 +92,7 @@ enum Inserter {
         // Put the old clipboard back only when we know a text box took the paste;
         // when we can't tell, the words stay on the clipboard for ⌘V.
         // A password box always gets the old clipboard back: the secret never stays on it.
-        guard focus == .yes || secret else { return .typed }
+        guard focus == .yes || secret else { return focus == .no ? .noTextBox : .typed }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
             guard pb.changeCount == ours, !saved.isEmpty || secret else { return }
             pb.clearContents()
