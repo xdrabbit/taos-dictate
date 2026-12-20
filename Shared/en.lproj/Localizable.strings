@@ -159,7 +159,7 @@
 "mac.hud_hint_held" = "Let go to type · ⇧ language for this app";
 "mac.hud_hint_tapped" = "Tap Right ⌥ to type · ⇧ language · esc cancels";
 "mac.forget_apps" = "Same output in every app (forget %d app choices)";
-"mac.no_textbox" = "No text box — copied";
+"mac.no_textbox" = "Didn't land? It's copied";
 "mac.no_textbox_hint" = "Press ⌘V where you want it, or TAOS menu › Recent";
 "mac.recent" = "Recent";
 "mac.recent_empty" = "Nothing yet";

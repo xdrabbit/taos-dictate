@@ -24,6 +24,8 @@ final class HoldToTalk: ObservableObject {
     /// This dictation's app and output.
     private var app: (id: String, name: String)?
     private var activeTarget: String?
+    /// Shift pressed during this take: the language was chosen by hand.
+    private var swappedThisTake = false
     @Published private(set) var trusted = AXIsProcessTrusted()
     /// The last few dictations (the menu's Recent), so none is ever lost.
     @Published private(set) var recent = MacRecent.load()
@@ -187,6 +189,7 @@ final class HoldToTalk: ObservableObject {
         let front = NSWorkspace.shared.frontmostApplication
         app = front?.bundleIdentifier.map { ($0, front?.localizedName ?? $0) }
         activeTarget = app.flatMap { AppLanguages.choice(for: $0.id) } ?? target
+        swappedThisTake = false
         Task {
             guard await MacRecorder.permission() else {
                 message = L("error.mic_denied")
@@ -252,7 +255,9 @@ final class HoldToTalk: ObservableObject {
     /// for this app.
     private func swapOutput() {
         guard phase == .listening else { return }
+        followFrontApp()
         activeTarget = activeTarget == nil ? SharedPrefs.otherLanguage : nil
+        swappedThisTake = true
         if let app { AppLanguages.set(activeTarget, for: app.id); perAppCount = AppLanguages.count }
         NSSound(named: "Morse")?.play()
         refreshHUD()
@@ -285,6 +290,7 @@ final class HoldToTalk: ObservableObject {
             HUD.shared.hide()
             return
         }
+        if !swappedThisTake { followFrontApp() }
         phase = .working
         HUD.shared.show(.working)
         let api = DictateAPI(tokens: auth.tokenProvider)
@@ -317,6 +323,17 @@ final class HoldToTalk: ObservableObject {
                 message = error.localizedDescription
             }
         }
+    }
+
+    /// The words land in the app in front when listening stops, so that app's
+    /// language counts, not the one in front when the key went down
+    /// (start in Messages, click into Claude, stop: English, not Messages' Spanish).
+    private func followFrontApp() {
+        let front = NSWorkspace.shared.frontmostApplication
+        guard let id = front?.bundleIdentifier, id != app?.id,
+              id != Bundle.main.bundleIdentifier else { return }
+        app = (id, front?.localizedName ?? id)
+        activeTarget = AppLanguages.choice(for: id) ?? target
     }
 }
 
