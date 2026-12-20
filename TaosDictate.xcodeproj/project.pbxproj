@@ -73,6 +73,7 @@
 		E0DD1BB7F4B8DDBAEE44BDEA /* KeysAndPaste.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BD6C962BCA31F9358061AED /* KeysAndPaste.swift */; };
 		E394A3FDF686F8DDA33C1406 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = A5318925819282909AEF1546 /* Localizable.strings */; };
 		E7B0BF870F71EDCE112BE2A6 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 109F6583ECDC526C5C9DAD42 /* SettingsView.swift */; };
+		E7DFF9D1A046CBD461617016 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = CFB8509B46B7D01AA2667A6B /* Assets.xcassets */; };
 		EE0F58522981DA63E97F6642 /* KeyboardViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B011E9F30A0F3B80F8418793 /* KeyboardViewController.swift */; };
 		EEA0586C255E746039D6EC93 /* StoreScreenshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A47B8A0C99DA4A8B0FC30A1 /* StoreScreenshotTests.swift */; };
 		F912CC713BD13B3CFC825A56 /* DictateAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2381681BCBC3B390B797B58 /* DictateAPI.swift */; };
@@ -164,6 +165,7 @@
 		BEEAE3915DE501C35FE06B28 /* KeyboardSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardSession.swift; sourceTree = "<group>"; };
 		CA684BD8DB58526E8BDD7CEE /* DeleteAccountTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeleteAccountTests.swift; sourceTree = "<group>"; };
 		CBEE15412B344866D1D559E4 /* ShowSaidTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShowSaidTests.swift; sourceTree = "<group>"; };
+		CFB8509B46B7D01AA2667A6B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		D2381681BCBC3B390B797B58 /* DictateAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictateAPI.swift; sourceTree = "<group>"; };
 		D67111C3D5AAE96BB8EECD55 /* Shared.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shared.swift; sourceTree = "<group>"; };
 		D9BF3715986986B24F58AEB1 /* MacViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacViews.swift; sourceTree = "<group>"; };
@@ -317,6 +319,7 @@
 		C71F2375A6D9D76AB3E63503 /* Mac */ = {
 			isa = PBXGroup;
 			children = (
+				CFB8509B46B7D01AA2667A6B /* Assets.xcassets */,
 				E250B22A0B06C9C30E71FB53 /* HoldToTalk.swift */,
 				9C598F3B56C5158B955638E6 /* Info.plist */,
 				8BD6C962BCA31F9358061AED /* KeysAndPaste.swift */,
@@ -494,6 +497,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E7DFF9D1A046CBD461617016 /* Assets.xcassets in Resources */,
 				4B28C62AB283D44634847543 /* Localizable.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

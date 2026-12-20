@@ -164,6 +164,15 @@ final class HoldToTalk: ObservableObject {
     }
 
     private func installHotkey() {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-sandboxSelfTest") {
+            hotkey = HotkeyMonitor(onDown: { _ in HoldToTalk.sbx(" talk key down") },
+                                   onUp: { _ in HoldToTalk.sbx(" talk key up") },
+                                   onCancel: {}, onShift: {}, onEscape: {})
+            Self.sandboxSelfTest()
+            return
+        }
+        #endif
         hotkey = HotkeyMonitor(
             onDown: { [weak self] t in self?.keyDown(at: t) },
             onUp: { [weak self] t in self?.keyUp(at: t) },
@@ -324,6 +333,20 @@ final class HoldToTalk: ObservableObject {
             }
         }
     }
+
+    #if DEBUG
+    /// Can the sandboxed app still do its three jobs? Logs with [taos-sbx].
+    /// The talk key is checked by pressing Right Option (or a synthetic flagsChanged).
+    nonisolated static func sbx(_ m: String) { print("[taos-sbx] " + m); fflush(stdout) }
+
+    static func sandboxSelfTest() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 4) {
+            let front = NSWorkspace.shared.frontmostApplication?.bundleIdentifier ?? "-"
+            Self.sbx(" trusted=\(AXIsProcessTrusted()) post=\(CGPreflightPostEventAccess()) listen=\(CGPreflightListenEventAccess()) front=\(front) focus=\(Inserter.focusedField())")
+            Self.sbx(" insert=\(Inserter.insert("TAOS sandbox paste test"))")
+        }
+    }
+    #endif
 
     /// The words land in the app in front when listening stops, so that app's
     /// language counts, not the one in front when the key went down

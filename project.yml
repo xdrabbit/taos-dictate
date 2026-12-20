@@ -147,8 +147,11 @@ targets:
     entitlements:
       path: Mac/TaosMac.entitlements
       properties:
-        # Hardened runtime needs this to use the microphone. Not sandboxed:
-        # pasting into other apps needs Accessibility, which the sandbox blocks.
+        # The Mac App Store needs the sandbox. Being tested (feat/mac-sandbox):
+        # does Right Option, the focus check and the ⌘V paste still work inside it?
+        com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true
+        # Hardened runtime (and the sandbox) need this to use the microphone.
         com.apple.security.device.audio-input: true
     info:
       path: Mac/Info.plist
