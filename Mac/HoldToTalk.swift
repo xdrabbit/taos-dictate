@@ -337,13 +337,22 @@ final class HoldToTalk: ObservableObject {
     #if DEBUG
     /// Can the sandboxed app still do its three jobs? Logs with [taos-sbx].
     /// The talk key is checked by pressing Right Option (or a synthetic flagsChanged).
-    nonisolated static func sbx(_ m: String) { print("[taos-sbx] " + m); fflush(stdout) }
+    nonisolated static func sbx(_ m: String) {
+        print("[taos-sbx] " + m); fflush(stdout)
+        let url = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("taos-sbx.log")
+        let line = Data("\(Date()) \(m)\n".utf8)
+        if let h = try? FileHandle(forWritingTo: url) { h.seekToEndOfFile(); h.write(line); try? h.close() }
+        else { try? line.write(to: url) }
+    }
 
     static func sandboxSelfTest() {
         DispatchQueue.main.asyncAfter(deadline: .now() + 4) {
             let front = NSWorkspace.shared.frontmostApplication?.bundleIdentifier ?? "-"
             Self.sbx(" trusted=\(AXIsProcessTrusted()) post=\(CGPreflightPostEventAccess()) listen=\(CGPreflightListenEventAccess()) front=\(front) focus=\(Inserter.focusedField())")
-            Self.sbx(" insert=\(Inserter.insert("TAOS sandbox paste test"))")
+            Self.sbx(" insert=\(Inserter.insert("[paste test] "))")
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                Self.sbx(" axInsert=\(Inserter.axInsertForTest("[AX test] "))")
+            }
         }
     }
     #endif
