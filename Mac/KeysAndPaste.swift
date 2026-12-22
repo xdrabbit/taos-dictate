@@ -63,7 +63,7 @@ enum Inserter {
     enum Outcome { case typed, typedSecret, noTextBox, needsPermission }
 
     @MainActor
-    static func insert(_ text: String) -> Outcome {
+    static func insert(_ text: String) async -> Outcome {
         let pb = NSPasteboard.general
         let saved: [NSPasteboardItem] = (pb.pasteboardItems ?? []).map { item in
             let copy = NSPasteboardItem()
@@ -76,8 +76,10 @@ enum Inserter {
         // Paste even when no text box seems focused: web views and Electron apps
         // (Claude, Codex, Slack, Chrome) often hide their text boxes from Accessibility.
         // A ⌘V into nothing does no harm, and the words stay on the clipboard.
-        let focus = focusedField()
+        let field = focusedElement()
+        let focus = classify(field)
         let secret = focus == .secret
+        let before = secret ? nil : field.flatMap(value(of:))
         let ours = pb.changeCount
 
         let source = CGEventSource(stateID: .combinedSessionState)
@@ -89,16 +91,31 @@ enum Inserter {
         down?.post(tap: .cghidEventTap)
         up?.post(tap: .cghidEventTap)
 
+        // Some apps ignore a pressed-for-you ⌘V (the ChatGPT app, 2026-12-22): when the
+        // box's text can be read and it didn't change, the paste didn't land, so the
+        // words stay on the clipboard for a real ⌘V.
+        if let field, let before {
+            try? await Task.sleep(for: .milliseconds(600))
+            if value(of: field) == before { return .noTextBox }
+        } else if focus == .yes || secret {
+            try? await Task.sleep(for: .milliseconds(800))
+        }
+
         // Put the old clipboard back only when we know a text box took the paste;
         // when we can't tell, the words stay on the clipboard for ⌘V.
         // A password box always gets the old clipboard back: the secret never stays on it.
         guard focus == .yes || secret else { return focus == .no ? .noTextBox : .typed }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
-            guard pb.changeCount == ours, !saved.isEmpty || secret else { return }
+        if pb.changeCount == ours, !saved.isEmpty || secret {
             pb.clearContents()
             if !saved.isEmpty { pb.writeObjects(saved) }
         }
         return secret ? .typedSecret : .typed
+    }
+
+    private static func value(of el: AXUIElement) -> String? {
+        var v: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(el, kAXValueAttribute as CFString, &v) == .success else { return nil }
+        return v as? String
     }
 
     /// ⌘Z in the app in front: takes back the paste just made.
@@ -118,12 +135,24 @@ enum Inserter {
     /// Whether the focused element takes typing, from Accessibility. Only
     /// "no" for things that are clearly not text (a window, a button, a web page
     /// with no field selected), so an odd editor is never refused.
-    static func focusedField() -> Focus {
-        var ref: CFTypeRef?
-        let err = AXUIElementCopyAttributeValue(AXUIElementCreateSystemWide(),
-                                                kAXFocusedUIElementAttribute as CFString, &ref)
-        guard err == .success, let ref, CFGetTypeID(ref) == AXUIElementGetTypeID() else { return .unknown }
-        let el = ref as! AXUIElement
+    static func focusedField() -> Focus { classify(focusedElement()) }
+
+    /// The element with the keyboard focus. The system-wide question fails in some
+    /// apps (ChatGPT, Codex: AXError -25204), so ask the app in front as well.
+    static func focusedElement() -> AXUIElement? {
+        func focused(in root: AXUIElement) -> AXUIElement? {
+            var ref: CFTypeRef?
+            guard AXUIElementCopyAttributeValue(root, kAXFocusedUIElementAttribute as CFString, &ref) == .success,
+                  let ref, CFGetTypeID(ref) == AXUIElementGetTypeID() else { return nil }
+            return (ref as! AXUIElement)
+        }
+        if let el = focused(in: AXUIElementCreateSystemWide()) { return el }
+        guard let pid = NSWorkspace.shared.frontmostApplication?.processIdentifier else { return nil }
+        return focused(in: AXUIElementCreateApplication(pid))
+    }
+
+    static func classify(_ el: AXUIElement?) -> Focus {
+        guard let el else { return .unknown }
         var roleRef: CFTypeRef?
         AXUIElementCopyAttributeValue(el, kAXRoleAttribute as CFString, &roleRef)
         let role = roleRef as? String ?? ""
