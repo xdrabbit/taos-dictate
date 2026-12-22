@@ -110,7 +110,8 @@ final class HoldToTalk: ObservableObject {
                 if replace {
                     Inserter.undo()
                     try? await Task.sleep(for: .milliseconds(250))
-                    typed = Inserter.insert(r.styled) == .typed
+                    typed = await Inserter.insert(r.styled) == .typed
+                    if !typed { notTyped = true; message = L("mac.recent_copied") }
                 } else {
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString(r.styled, forType: .string)
@@ -305,7 +306,7 @@ final class HoldToTalk: ObservableObject {
                 let source = SharedPrefs.myLanguage
                 let style = DictateStyle(rawValue: SharedPrefs.style) ?? .professional
                 let result = try await api.speak(audio: take.url, source: source, style: style, target: activeTarget)
-                let outcome = Inserter.insert(result.styled)
+                let outcome = await Inserter.insert(result.styled)
                 // Said into a password box: typed, and kept nowhere (not in Recent, not for Redo).
                 guard outcome != .typedSecret else { last = nil; return }
                 recent = MacRecent.add(result.styled)
