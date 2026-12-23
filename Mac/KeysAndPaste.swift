@@ -166,6 +166,18 @@ enum Inserter {
         return notTextRoles.contains(role) ? .no : .unknown
     }
 
+    #if DEBUG
+    /// Sandbox test: type by setting the focused field's selected text (no ⌘V).
+    static func axInsertForTest(_ text: String) -> String {
+        var ref: CFTypeRef?
+        let err = AXUIElementCopyAttributeValue(AXUIElementCreateSystemWide(),
+                                                kAXFocusedUIElementAttribute as CFString, &ref)
+        guard err == .success, let ref else { return "noFocus(\(err.rawValue))" }
+        let r = AXUIElementSetAttributeValue(ref as! AXUIElement, kAXSelectedTextAttribute as CFString, text as CFString)
+        return "set(\(r.rawValue))"
+    }
+    #endif
+
     private static let textRoles: Set<String> = ["AXTextField", "AXTextArea", "AXComboBox", "AXSearchField"]
     private static let notTextRoles: Set<String> = [
         "AXWindow", "AXApplication", "AXWebArea", "AXButton", "AXList", "AXOutline", "AXTable", "AXRow",
