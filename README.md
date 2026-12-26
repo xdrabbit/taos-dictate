@@ -42,7 +42,7 @@ When it has to, the mic opens the app by walking the responder chain to `UIAppli
 A menu bar app. Hold **Right Option**, talk, let go, and the text is typed where the cursor is. It uses the same TAOS account, styles, Our words and dialects as the phone.
 
 - **Build:** `xcodebuild -scheme TaosMac -destination 'platform=macOS,arch=arm64' -derivedDataPath build build`
-- **Install:** copy `build/Build/Products/Debug/TaosMac.app` to `/Applications/TAOS.app`. A fixed location keeps the permissions.
+- **Install:** copy `build/Build/Products/Debug/TAOS Dictate.app` to `/Applications`. A fixed location keeps the permissions.
 - **Permissions, asked once:**
   - Microphone, on the first hold.
   - Accessibility, from the menu item "Allow TAOS to type for you…". Accessibility lets TAOS see the key from any app and press ⌘V.

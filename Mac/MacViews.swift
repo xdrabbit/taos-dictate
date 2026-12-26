@@ -13,7 +13,7 @@ struct MacSignInView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("TAOS").font(.largeTitle.bold())
+            Text("TAOS Dictate").font(.largeTitle.bold())
             Text(L(sent ? "signin.code_sent" : "signin.subtitle")).foregroundStyle(.secondary)
             if !sent {
                 TextField(L("signin.email"), text: $email)
