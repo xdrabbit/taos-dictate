@@ -39,6 +39,7 @@ struct MenuContent: View {
     @ObservedObject var talk: HoldToTalk
     @ObservedObject var auth: AuthManager
     @Environment(\.openWindow) private var openWindow
+    @Environment(\.openSettings) private var openSettings
     @State private var style = SharedPrefs.style
 
     var body: some View {
@@ -87,8 +88,12 @@ struct MenuContent: View {
             Button(String(format: L("mac.forget_apps"), talk.perAppCount)) { talk.forgetPerAppLanguages() }
         }
 
-        SettingsLink { Text(L("mac.settings")) }
-            .keyboardShortcut(",")
+        // Not SettingsLink: a menu bar app isn't the active app, so its window opened behind the others.
+        Button(L("mac.settings")) {
+            NSApp.activate(ignoringOtherApps: true)
+            openSettings()
+        }
+        .keyboardShortcut(",")
 
         Divider()
 
