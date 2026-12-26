@@ -18,6 +18,11 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 Section {
+                    NavigationLink { HelpView() } label: { Label(L("help.title"), systemImage: "questionmark.circle") }
+                        .accessibilityIdentifier("help")
+                    PrivacyPolicyButton(title: L("settings.privacy"))
+                }
+                Section {
                     Picker(L("settings.my_language"), selection: $mine) {
                         ForEach(Language.all) { Text($0.label).tag($0.code) }
                     }
@@ -63,9 +68,7 @@ struct SettingsView: View {
                 KeyboardSetupSection()
                 Section {
                     if case let .signedIn(email) = auth.state { Text(email).foregroundStyle(.secondary) }
-                    Link(L("settings.privacy"), destination: TaosConfig.privacyURL)
-                    Button(L("settings.sign_out"), role: .destructive) { Task { await auth.signOut() } }
-                        .disabled(deleting)
+                    SignOutButton().disabled(deleting)
                 }
                 Section {
                     Button(role: .destructive) { confirmingDelete = true } label: {

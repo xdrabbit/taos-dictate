@@ -52,6 +52,8 @@
 "settings.keyboard_help" = "Agrégalo en Ajustes › General › Teclado › Teclados › Agregar teclado › TAOS y activa Permitir acceso total. En cualquier chat, cambia a TAOS con 🌐, toca el micrófono, habla y tócalo otra vez: el texto aparece en el mensaje. Abre esta app una vez antes para que el teclado pueda usar el micrófono. Si el teclado aun así no puede grabar, te dice qué hacer. El acceso total deja que el teclado grabe mientras dictas, envíe esa grabación a TAOS y comparta los ajustes con esta app. No envía lo que escribes con las teclas."; // pendiente de revisión por Liz
 "settings.open_settings" = "Abrir Ajustes"; // pendiente de revisión por Liz
 "settings.sign_out" = "Cerrar sesión"; // pendiente de revisión por Liz
+"signout.confirm_title" = "¿Cerrar sesión en TAOS?"; // pendiente de revisión por Liz
+"signout.confirm_message" = "Para volver a entrar necesitarás un código que llega a tu correo. Tus notas se quedan en este dispositivo."; // pendiente de revisión por Liz
 "error.nothing_heard" = "No se escuchó nada — intenta de nuevo."; // pendiente de revisión por Liz
 "error.not_available" = "Dictar todavía no está disponible para esta cuenta."; // pendiente de revisión por Liz
 "error.signed_out" = "Tu sesión terminó. Vuelve a iniciar sesión."; // pendiente de revisión por Liz
@@ -252,3 +254,37 @@
 "kbsetup.done" = "Listo"; // pendiente de revisión por Liz
 "kbsetup.not_done" = "Todavía no"; // pendiente de revisión por Liz
 "kb.silent" = "El teclado no pudo oírte en este iPhone. Dicta en la app TAOS, toca Copiar y pega aquí."; // pendiente de revisión por Liz
+
+/* Ayuda: Cómo usar TAOS — pendiente de revisión por Liz */
+"help.title" = "Cómo usar TAOS"; // pendiente de revisión por Liz
+"help.intro" = "Toca uno para ver cómo se hace."; // pendiente de revisión por Liz
+"help.watch" = "Ver video"; // pendiente de revisión por Liz
+"help.button" = "Ayuda"; // pendiente de revisión por Liz
+"help.speak.title" = "Habla en vez de escribir"; // pendiente de revisión por Liz
+"help.speak.1" = "En Dictar, toca el micrófono y habla, hasta 10 minutos. Toca otra vez cuando termines."; // pendiente de revisión por Liz
+"help.speak.2" = "TAOS quita las muletillas y lo escribe con el tono que elegiste, de Formal a Romántico. Palabra por palabra deja lo que dijiste."; // pendiente de revisión por Liz
+"help.speak.3" = "Toca Copiar o Compartir para enviarlo. El botón del altavoz lo lee en voz alta."; // pendiente de revisión por Liz
+"help.change.title" = "Tradúcelo o cambia el tono"; // pendiente de revisión por Liz
+"help.change.1" = "Elige un idioma en Resultado, antes o después de hablar. Igual significa sin traducir."; // pendiente de revisión por Liz
+"help.change.2" = "Toca otro tono u otro idioma y TAOS lo vuelve a escribir. No tienes que repetirlo."; // pendiente de revisión por Liz
+"help.change.3" = "Formato lo convierte en una lista, un correo o notas con viñetas."; // pendiente de revisión por Liz
+"help.keyboard.title" = "Dicta en cualquier app"; // pendiente de revisión por Liz
+"help.keyboard.1" = "Agrega el teclado TAOS una sola vez: Ajustes › Teclado TAOS te muestra lo que falta."; // pendiente de revisión por Liz
+"help.keyboard.2" = "En un chat, toca 🌐 para cambiar a TAOS. Toca el micrófono, habla hasta 2 minutos y toca otra vez: el texto aparece en tu mensaje."; // pendiente de revisión por Liz
+"help.keyboard.3" = "Los botones junto al micrófono cambian el tono y activan o desactivan la traducción. ABC te da letras para corregir algo rápido."; // pendiente de revisión por Liz
+"help.live.title" = "Sigue una conversación"; // pendiente de revisión por Liz
+"help.live.1" = "En En vivo, elige tu idioma y el de ellos, y toca para empezar a escuchar."; // pendiente de revisión por Liz
+"help.live.2" = "Después de cada pausa ves lo que se dijo, con su traducción."; // pendiente de revisión por Liz
+"help.live.3" = "Toca detener y se guarda como una nota con resumen."; // pendiente de revisión por Liz
+"help.notebooks.title" = "Toma notas con la voz"; // pendiente de revisión por Liz
+"help.notebooks.1" = "Abre un cuaderno, o crea uno nuevo, y toca el micrófono para dictar una nota."; // pendiente de revisión por Liz
+"help.notebooks.2" = "Con el formato Lista, lo que dices se convierte en una lista que puedes ir marcando."; // pendiente de revisión por Liz
+"help.notebooks.3" = "Abre una nota y toca el micrófono para agregarle algo. La búsqueda revisa todas tus notas, también las de En vivo."; // pendiente de revisión por Liz
+"help.decoder.title" = "Entiende un mensaje confuso"; // pendiente de revisión por Liz
+"help.decoder.1" = "Copia el mensaje, abre Descifrar, y toca Pegar y Descifrar."; // pendiente de revisión por Liz
+"help.decoder.2" = "Recibes el resumen, lo que necesita respuesta y la traducción completa."; // pendiente de revisión por Liz
+"help.decoder.3" = "TAOS señala lo que no queda claro en el original en vez de adivinar."; // pendiente de revisión por Liz
+"help.yours.title" = "Enséñale tus palabras a TAOS"; // pendiente de revisión por Liz
+"help.yours.1" = "En Ajustes › Nuestras palabras, agrega nombres y palabras tal como los escribes tú."; // pendiente de revisión por Liz
+"help.yours.2" = "En Idiomas, elige una variante, para que las palabras signifiquen lo que significan allí."; // pendiente de revisión por Liz
+"help.yours.3" = "Tus notas se copian en tu propio iCloud Drive. También puedes exportarlas en Ajustes."; // pendiente de revisión por Liz

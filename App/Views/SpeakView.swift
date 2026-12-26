@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SpeakView: View {
     @ObservedObject var model: SpeakModel
+    @State private var showHelp = false
 
     var body: some View {
         NavigationStack {
@@ -40,6 +41,14 @@ struct SpeakView: View {
             }
             .navigationTitle(L("tab.speak"))
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { showHelp = true } label: { Image(systemName: "questionmark.circle") }
+                        .accessibilityLabel(L("help.button"))
+                        .accessibilityIdentifier("helpButton")
+                }
+            }
+            .sheet(isPresented: $showHelp) { HelpSheet() }
         }
     }
 

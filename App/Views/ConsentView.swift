@@ -3,7 +3,6 @@ import SwiftUI
 /// Shown once after sign-in, before anything is recorded: where a dictation goes, and an explicit yes.
 /// App Review 5.1.2(i): say plainly which outside AI receives personal data, and ask first.
 struct ConsentView: View {
-    @EnvironmentObject private var auth: AuthManager
     let onAgree: () -> Void
 
     var body: some View {
@@ -17,7 +16,7 @@ struct ConsentView: View {
                         Text(L(key))
                     }
                 }
-                Link(L("consent.policy"), destination: TaosConfig.privacyURL)
+                PrivacyPolicyButton(title: L("consent.policy"))
                     .font(.body.weight(.semibold))
                     .foregroundStyle(Color.taosAccent)
                 Button(action: onAgree) {
@@ -26,7 +25,7 @@ struct ConsentView: View {
                 .buttonStyle(.borderedProminent)
                 .tint(Color.taosAccent)
                 .padding(.top, 8)
-                Button(L("settings.sign_out"), role: .destructive) { Task { await auth.signOut() } }
+                SignOutButton()
                     .frame(maxWidth: .infinity)
             }
             .padding(24)
