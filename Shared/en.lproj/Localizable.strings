@@ -52,6 +52,8 @@
 "settings.keyboard_help" = "Add it in Settings › General › Keyboard › Keyboards › Add New Keyboard › TAOS, then turn on Allow Full Access. In any chat, switch to TAOS with 🌐, tap the mic, talk, and tap again: the text lands in the message. Open this app once first so the keyboard can use the microphone. If the keyboard still can't record, it says what to do. Full Access lets the keyboard record while you dictate, send that recording to TAOS, and share settings with this app. It doesn't send what you type.";
 "settings.open_settings" = "Open Settings";
 "settings.sign_out" = "Sign out";
+"signout.confirm_title" = "Sign out of TAOS?";
+"signout.confirm_message" = "You'll need a code from your email to sign back in. Your notes stay on this device.";
 "error.nothing_heard" = "Nothing was heard — try again.";
 "error.not_available" = "Dictate isn't available for this account yet.";
 "error.signed_out" = "Your session ended. Please sign in again.";

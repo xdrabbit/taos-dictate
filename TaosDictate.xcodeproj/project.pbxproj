@@ -53,6 +53,7 @@
 		8050451DEFAE1EA9B00C6E93 /* DecoderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCDADBFDEF5289191958FBF6 /* DecoderView.swift */; };
 		85409AD4AF80D6DB4585DF9E /* HelpView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3988EE2353C51C1B470D3BEA /* HelpView.swift */; };
 		86FA229D0551D3145F03F699 /* PendingDictation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2378D6B9B7B6AEEDEC6D977F /* PendingDictation.swift */; };
+		8AC6A0D371186FBBA572A948 /* AccountButtonsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 852AC7FF0CB6AAC1069FA412 /* AccountButtonsTests.swift */; };
 		8C6664EF5BDD2BC6DA6CE002 /* TaosMacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F740E3E31F4425119E596983 /* TaosMacApp.swift */; };
 		933689BB64A20CE4D20FFF2F /* Notebooks.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFC95937C74381D90EDE2538 /* Notebooks.swift */; };
 		995EFE8FF5F09EC49F58AAFD /* Shared.swift in Sources */ = {isa = PBXBuildFile; fileRef = D67111C3D5AAE96BB8EECD55 /* Shared.swift */; };
@@ -74,6 +75,7 @@
 		DE8FF3095E4F6CD59B7C3923 /* LetterKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 992F794E2DF74C68E08179C2 /* LetterKeys.swift */; };
 		E0DD1BB7F4B8DDBAEE44BDEA /* KeysAndPaste.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BD6C962BCA31F9358061AED /* KeysAndPaste.swift */; };
 		E394A3FDF686F8DDA33C1406 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = A5318925819282909AEF1546 /* Localizable.strings */; };
+		E3B7B3B3F60B39528418F145 /* AccountButtons.swift in Sources */ = {isa = PBXBuildFile; fileRef = 661F81A953E6C3A5A893526F /* AccountButtons.swift */; };
 		E7B0BF870F71EDCE112BE2A6 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 109F6583ECDC526C5C9DAD42 /* SettingsView.swift */; };
 		E7DFF9D1A046CBD461617016 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = CFB8509B46B7D01AA2667A6B /* Assets.xcassets */; };
 		EE0F58522981DA63E97F6642 /* KeyboardViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B011E9F30A0F3B80F8418793 /* KeyboardViewController.swift */; };
@@ -143,6 +145,7 @@
 		4A47B8A0C99DA4A8B0FC30A1 /* StoreScreenshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreScreenshotTests.swift; sourceTree = "<group>"; };
 		4D4E2D10A3FB11F7D1F45CB6 /* KeyboardBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardBridge.swift; sourceTree = "<group>"; };
 		53CA641C9292A978F0DEA019 /* KeyboardPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardPreview.swift; sourceTree = "<group>"; };
+		661F81A953E6C3A5A893526F /* AccountButtons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountButtons.swift; sourceTree = "<group>"; };
 		69C57D053F6A95367349D183 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		6CF522C946215FC4182ACD4E /* ReadableWidth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadableWidth.swift; sourceTree = "<group>"; };
 		6DA0836B90EF6FF93805E813 /* TaosKeyboard.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = TaosKeyboard.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -153,6 +156,7 @@
 		7D630C8A6C33E27392FADD6E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		7D96805C7CCE2C1675BAEAD8 /* NotesTransfer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesTransfer.swift; sourceTree = "<group>"; };
 		7EDE170EBBE63404DC743719 /* RecordingTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingTest.swift; sourceTree = "<group>"; };
+		852AC7FF0CB6AAC1069FA412 /* AccountButtonsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountButtonsTests.swift; sourceTree = "<group>"; };
 		881589DD26AEC300A50D656B /* KeyboardSetup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardSetup.swift; sourceTree = "<group>"; };
 		8B7496C5B20C50859913B69C /* ChunkedRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChunkedRecorder.swift; sourceTree = "<group>"; };
 		8BD6C962BCA31F9358061AED /* KeysAndPaste.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeysAndPaste.swift; sourceTree = "<group>"; };
@@ -269,6 +273,7 @@
 		52CF2F871DF202E7110A19CF /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				661F81A953E6C3A5A893526F /* AccountButtons.swift */,
 				25AA0EF9696F55828DEBB8BC /* ConsentView.swift */,
 				BCDADBFDEF5289191958FBF6 /* DecoderView.swift */,
 				3988EE2353C51C1B470D3BEA /* HelpView.swift */,
@@ -289,6 +294,7 @@
 		7BE0A787EBA78EF72BA69CBC /* UITests */ = {
 			isa = PBXGroup;
 			children = (
+				852AC7FF0CB6AAC1069FA412 /* AccountButtonsTests.swift */,
 				CA684BD8DB58526E8BDD7CEE /* DeleteAccountTests.swift */,
 				3B4509A4441DBDB86A06D289 /* HelpTests.swift */,
 				2D137772B0F91E58EAD72C5D /* NotesNavigationTests.swift */,
@@ -552,6 +558,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				8AC6A0D371186FBBA572A948 /* AccountButtonsTests.swift in Sources */,
 				0A3ADFEE36DD2ACD04DEFDB9 /* DeleteAccountTests.swift in Sources */,
 				C00C45B0BC6471A2DB2AB374 /* HelpTests.swift in Sources */,
 				AFE0D8470553269AE520E264 /* NotesNavigationTests.swift in Sources */,
@@ -583,6 +590,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E3B7B3B3F60B39528418F145 /* AccountButtons.swift in Sources */,
 				CAE73F6DC234B84D5815A43A /* AuthManager.swift in Sources */,
 				7DC3803B3CA2BE482D8A34EB /* ChunkedRecorder.swift in Sources */,
 				58891F8E96E80EA292798416 /* ConsentView.swift in Sources */,

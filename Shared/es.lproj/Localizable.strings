@@ -52,6 +52,8 @@
 "settings.keyboard_help" = "Agrégalo en Ajustes › General › Teclado › Teclados › Agregar teclado › TAOS y activa Permitir acceso total. En cualquier chat, cambia a TAOS con 🌐, toca el micrófono, habla y tócalo otra vez: el texto aparece en el mensaje. Abre esta app una vez antes para que el teclado pueda usar el micrófono. Si el teclado aun así no puede grabar, te dice qué hacer. El acceso total deja que el teclado grabe mientras dictas, envíe esa grabación a TAOS y comparta los ajustes con esta app. No envía lo que escribes con las teclas."; // pendiente de revisión por Liz
 "settings.open_settings" = "Abrir Ajustes"; // pendiente de revisión por Liz
 "settings.sign_out" = "Cerrar sesión"; // pendiente de revisión por Liz
+"signout.confirm_title" = "¿Cerrar sesión en TAOS?"; // pendiente de revisión por Liz
+"signout.confirm_message" = "Para volver a entrar necesitarás un código que llega a tu correo. Tus notas se quedan en este dispositivo."; // pendiente de revisión por Liz
 "error.nothing_heard" = "No se escuchó nada — intenta de nuevo."; // pendiente de revisión por Liz
 "error.not_available" = "Dictar todavía no está disponible para esta cuenta."; // pendiente de revisión por Liz
 "error.signed_out" = "Tu sesión terminó. Vuelve a iniciar sesión."; // pendiente de revisión por Liz
