@@ -25,14 +25,15 @@ final class SetupGuideTests: XCTestCase {
         app.resetAuthorizationStatus(for: .microphone)
         app.launch()
         see(app.staticTexts["Let TAOS hear you"], "mic first"); shot("1-mic")
+        if app.frame.width > 700 { XCTAssertTrue(app.staticTexts["Your iPad will ask about the microphone. Tap Allow."].exists, "names the right device") }
         app.buttons["setup.next"].tap()
-        let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons["Allow"].firstMatch
+        let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons.matching(NSPredicate(format: "label IN {'Allow', 'Permitir'}")).firstMatch
         see(allow, "iPhone asks"); shot("1b-allow"); allow.tap()
         see(app.staticTexts["Want TAOS in your messages too?"], "then the choice"); shot("2-choice"); noRawKeys(app)
         app.buttons["setup.no"].tap()
         see(app.staticTexts["You're all set"], "done"); shot("5-done")
         app.buttons["setup.next"].tap()
-        see(app.tabBars.firstMatch, "into the app")
+        see(app.tab(4), "into the app")
     }
 
     /// The real Settings page has what the pictures promise, and TAOS comes back where it was.
@@ -54,10 +55,13 @@ final class SetupGuideTests: XCTestCase {
             row(name).tap(); sleep(2)
         }
         // iOS opens TAOS's page, or, when Settings wasn't running, sometimes its main list.
-        if !row("Keyboards").exists { tapRow("Apps"); shot("3b2-apps"); tapRow("TAOS"); shot("3b3-taos") }
-        tapRow("Keyboards"); shot("3c-iphone-keyboards")
-        see(settings.switches.matching(NSPredicate(format: "label CONTAINS 'TAOS'")).firstMatch, "a TAOS switch")
-        see(settings.switches.matching(NSPredicate(format: "label CONTAINS 'Full Access'")).firstMatch, "a Full Access switch")
+        if !row("Keyboards").exists && !row("Teclados").exists { tapRow("Apps"); shot("3b2-apps"); tapRow("TAOS"); shot("3b3-taos") }
+        tapRow(row("Teclados").exists ? "Teclados" : "Keyboards"); shot("3c-iphone-keyboards")
+        let taos = settings.switches.matching(NSPredicate(format: "label CONTAINS 'TAOS'")).firstMatch
+        see(taos, "a TAOS switch")
+        // Full Access appears once TAOS is on, the order the guide gives.
+        if taos.value as? String == "0" { taos.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap() }
+        see(settings.switches.matching(NSPredicate(format: "label CONTAINS 'Full Access' OR label CONTAINS[c] 'acceso total' OR label CONTAINS[c] 'acceso completo'")).firstMatch, "a Full Access switch"); shot("3c2-on")
         app.activate(); see(app.staticTexts["Try it here"], "straight on to the practice step"); shot("3d-back")
     }
 
@@ -90,7 +94,7 @@ final class SetupGuideTests: XCTestCase {
     /// Settings › TAOS keyboard opens the same guide, and Skip closes it.
     func testFromSettings() {
         let app = app("en", ["-uiPreview"]); app.launch()
-        app.tabBars.buttons.element(boundBy: app.tabBars.buttons.count - 1).tap()
+        app.tab(4).tap()
         let b = app.buttons["setup.guide"]
         for _ in 0..<8 where !(b.exists && b.isHittable) { app.swipeUp() }
         b.tap()

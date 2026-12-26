@@ -12,7 +12,7 @@ final class ShowSaidTests: XCTestCase {
         app.launchArguments = ["-uiPreview", "-resultPreview", "-AppleLanguages", "(en)"]
         if let showSaid { app.launchArguments += ["-taos.dictate.show_said", showSaid] }
         app.launch()
-        app.tabBars.buttons.element(boundBy: 0).tap()
+        app.tab(0).tap()
         XCTAssertTrue(app.staticTexts["Llego a las siete, guárdame un asiento."].waitForExistence(timeout: 5))
         return app
     }
@@ -36,7 +36,7 @@ final class ShowSaidTests: XCTestCase {
 
     func testSettingIsThere() {
         let app = launch(showSaid: nil)
-        app.tabBars.buttons.element(boundBy: app.tabBars.buttons.count - 1).tap()
+        app.tab(4).tap()
         let toggle = app.switches["showSaid"]
         XCTAssertTrue(toggle.waitForExistence(timeout: 3))
         XCTAssertEqual(toggle.value as? String, "1")

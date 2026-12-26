@@ -59,6 +59,7 @@
 		995EFE8FF5F09EC49F58AAFD /* Shared.swift in Sources */ = {isa = PBXBuildFile; fileRef = D67111C3D5AAE96BB8EECD55 /* Shared.swift */; };
 		9BCEB3F32DC6AEF8ACA93716 /* Shared.swift in Sources */ = {isa = PBXBuildFile; fileRef = D67111C3D5AAE96BB8EECD55 /* Shared.swift */; };
 		A47DBB0A28800DB9591F306B /* Auth in Frameworks */ = {isa = PBXBuildFile; productRef = 9775AA8D23D88C257F6DEFE2 /* Auth */; };
+		A971129DB1DBA3100AFDAC90 /* Tabs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 743E666191184D7652DCEADD /* Tabs.swift */; };
 		A9B03AEAB621726DBE2D1A1F /* LetterKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 992F794E2DF74C68E08179C2 /* LetterKeys.swift */; };
 		AFE0D8470553269AE520E264 /* NotesNavigationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D137772B0F91E58EAD72C5D /* NotesNavigationTests.swift */; };
 		B2AA3840CEEF6B7F754EA728 /* ShowSaidTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBEE15412B344866D1D559E4 /* ShowSaidTests.swift */; };
@@ -153,6 +154,7 @@
 		6C2E1A334A6B11AE07511A71 /* SetupGuideTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetupGuideTests.swift; sourceTree = "<group>"; };
 		6CF522C946215FC4182ACD4E /* ReadableWidth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadableWidth.swift; sourceTree = "<group>"; };
 		6DA0836B90EF6FF93805E813 /* TaosKeyboard.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = TaosKeyboard.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		743E666191184D7652DCEADD /* Tabs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tabs.swift; sourceTree = "<group>"; };
 		764AC13A5D54641D30C3385B /* TaosDictate.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = TaosDictate.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		770107302472BB952A9D7329 /* Rewrite.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Rewrite.swift; sourceTree = "<group>"; };
 		7716EFAEF7E49775F997B1D2 /* TaosDictateApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaosDictateApp.swift; sourceTree = "<group>"; };
@@ -307,6 +309,7 @@
 				6C2E1A334A6B11AE07511A71 /* SetupGuideTests.swift */,
 				CBEE15412B344866D1D559E4 /* ShowSaidTests.swift */,
 				4A47B8A0C99DA4A8B0FC30A1 /* StoreScreenshotTests.swift */,
+				743E666191184D7652DCEADD /* Tabs.swift */,
 			);
 			path = UITests;
 			sourceTree = "<group>";
@@ -572,6 +575,7 @@
 				F3D24C44AA67F349E49E9D64 /* SetupGuideTests.swift in Sources */,
 				B2AA3840CEEF6B7F754EA728 /* ShowSaidTests.swift in Sources */,
 				EEA0586C255E746039D6EC93 /* StoreScreenshotTests.swift in Sources */,
+				A971129DB1DBA3100AFDAC90 /* Tabs.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -837,7 +841,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 12;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -852,7 +856,7 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = NO;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 1.0.1;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -899,7 +903,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 12;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -920,7 +924,7 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = NO;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 1.0.1;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
