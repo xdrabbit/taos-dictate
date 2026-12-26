@@ -55,6 +55,14 @@ TAOS uses AI to transcribe, rewrite and translate. It can make mistakes, so read
 
 **What's New** (first version): First release.
 
+**What's New** (1.0.1):
+
+> Setting up is easier. TAOS now walks you through it one step at a time: the microphone, then the keyboard if you want it, with a place to try it.
+>
+> Also new:
+> • How to use TAOS: a help page inside the app
+> • Sign out asks first, and the privacy policy opens inside the app
+
 ---
 
 ## Español (México) — y España si se quiere la misma

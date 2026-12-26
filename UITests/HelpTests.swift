@@ -8,7 +8,7 @@ final class HelpTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-uiPreview", "-AppleLanguages", "(\(lang))"]
         app.launch()
-        app.tabBars.buttons.element(boundBy: 0).tap()
+        app.tab(0).tap()
         return app
     }
 
@@ -41,7 +41,7 @@ final class HelpTests: XCTestCase {
 
     func testFromSettings() {
         let app = launch("en")
-        app.tabBars.buttons.element(boundBy: app.tabBars.buttons.count - 1).tap()
+        app.tab(4).tap()
         app.buttons["help"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Speak instead of typing"].waitForExistence(timeout: 5))
         shot(app, "help-settings-en")

@@ -8,7 +8,7 @@ final class AccountButtonsTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-uiPreview", "-AppleLanguages", "(\(lang))"]
         app.launch()
-        app.tabBars.buttons.element(boundBy: app.tabBars.buttons.count - 1).tap()
+        app.tab(4).tap()
         return app
     }
 
@@ -40,7 +40,7 @@ final class AccountButtonsTests: XCTestCase {
         shot("signout-\(lang)")
         ask.buttons[cancel].tap()
         XCTAssertTrue(ask.waitForNonExistence(timeout: 5))
-        XCTAssertTrue(app.tabBars.firstMatch.exists, "still signed in")
+        XCTAssertTrue(app.tab(4).exists, "still signed in")
     }
 
     func testSignOutAsksEnglish() { checkSignOut("en", title: "Sign out of TAOS?", cancel: "Cancel") }

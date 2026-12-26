@@ -25,7 +25,7 @@ final class NotesNavigationTests: XCTestCase {
 
     func testNotebooksLiveRowOpensListOnly() {
         let app = launch()
-        app.tabBars.buttons.element(boundBy: 2).tap()   // Notebooks
+        app.tab(2).tap()   // Notebooks
         sleep(1)
         report(app, "1-notebooks")
         app.staticTexts["Live"].firstMatch.tap()
@@ -40,7 +40,7 @@ final class NotesNavigationTests: XCTestCase {
 
     func testLiveTabNotesButton() {
         let app = launch()
-        app.tabBars.buttons.element(boundBy: 1).tap()   // Live
+        app.tab(1).tap()   // Live
         sleep(1)
         app.navigationBars.buttons["Notes"].firstMatch.tap()
         sleep(2)
@@ -50,7 +50,7 @@ final class NotesNavigationTests: XCTestCase {
 
     func testOpenNoteFromListThenBack() {
         let app = launch()
-        app.tabBars.buttons.element(boundBy: 2).tap()
+        app.tab(2).tap()
         sleep(1)
         app.staticTexts["Live"].firstMatch.tap()
         sleep(2)
@@ -66,7 +66,7 @@ final class NotesNavigationTests: XCTestCase {
 
     func testLiveTabLastNoteLink() {
         let app = launch()
-        app.tabBars.buttons.element(boundBy: 1).tap()
+        app.tab(1).tap()
         sleep(1)
         app.buttons.matching(NSPredicate(format: "label CONTAINS 'lines'")).firstMatch.tap()
         sleep(2)
@@ -81,7 +81,7 @@ final class NotesNavigationTests: XCTestCase {
     /// Tom's exact path on his phone. Skipped unless his real note is in the simulator.
     func testRealNoteFromNotebooks() throws {
         let app = launch()
-        app.tabBars.buttons.element(boundBy: 2).tap()
+        app.tab(2).tap()
         sleep(1)
         app.staticTexts["Live"].firstMatch.tap()
         sleep(2)
