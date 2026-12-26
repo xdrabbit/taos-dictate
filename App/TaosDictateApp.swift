@@ -9,6 +9,18 @@ struct TaosDictateApp: App {
     /// Mirrors SharedPrefs.aiConsent (App Group), so the screen updates when it's given.
 
     @State private var consented = SharedPrefs.aiConsent
+    @State private var settingUp = SetupGuideView.needed
+
+    #if DEBUG
+    init() {
+        // -setupPreview: the guided setup from its first screen, whatever this Simulator has done before.
+        if ProcessInfo.processInfo.arguments.contains("-setupPreview") {
+            UserDefaults.standard.removeObject(forKey: SetupGuideView.stepKey)
+            UserDefaults.standard.removeObject(forKey: "taos.setup.away")
+            _settingUp = State(initialValue: true)
+        }
+    }
+    #endif
 
 
     var body: some Scene {
@@ -24,6 +36,10 @@ struct TaosDictateApp: App {
                     #if DEBUG
                     ConsentView {}
                     #endif
+                } else if ProcessInfo.processInfo.arguments.contains("-setupPreview") {
+                    #if DEBUG
+                    if settingUp { SetupGuideView { settingUp = false } } else { RootView(auth: auth) }
+                    #endif
                 } else if ProcessInfo.processInfo.arguments.contains("-kbPreview") {
                     #if DEBUG
                     KeyboardPreview().ignoresSafeArea(edges: .bottom).background(Color(white: 0.82))
@@ -35,7 +51,8 @@ struct TaosDictateApp: App {
                 case .signedOut:
                     SignInView()
                 case .signedIn:
-                    if consented { RootView(auth: auth) } else {
+                    if consented, settingUp { SetupGuideView { settingUp = false } }
+                    else if consented { RootView(auth: auth) } else {
                         ConsentView { SharedPrefs.aiConsent = true; consented = true }
                     }
                 }
