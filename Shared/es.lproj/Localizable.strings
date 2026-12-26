@@ -145,7 +145,6 @@
 "live.delete" = "Borrar nota";
 "live.delete_confirm" = "¿Borrar esta nota de este iPhone?";
 "mac.signin_title" = "Inicia sesión en TAOS"; // pendiente de revisión por Liz
-"mac.allow_typing" = "Permitir que TAOS escriba por ti…"; // pendiente de revisión por Liz
 "mac.style" = "Estilo"; // pendiente de revisión por Liz
 "mac.settings" = "Ajustes…"; // pendiente de revisión por Liz
 "mac.sign_in" = "Iniciar sesión…"; // pendiente de revisión por Liz
@@ -168,6 +167,26 @@
 "mac.stop_type" = "Parar y escribir"; // pendiente de revisión por Liz
 "mac.cancel_listening" = "Cancelar (no escribir)"; // pendiente de revisión por Liz
 "mac.redo_in" = "Rehacer el último en %@"; // pendiente de revisión por Liz
+"mac.setup.menu" = "Terminar de configurar TAOS…"; // pendiente de revisión por Liz
+"mac.setup.window" = "Configurar TAOS"; // pendiente de revisión por Liz
+"mac.setup.show" = "Muéstrame paso a paso"; // pendiente de revisión por Liz
+"mac.setup.count" = "Paso %d de %d"; // pendiente de revisión por Liz
+"mac.setup.continue" = "Continuar"; // pendiente de revisión por Liz
+"mac.setup.open_settings" = "Abrir Ajustes del Sistema"; // pendiente de revisión por Liz
+"mac.setup.mic" = "Deja que TAOS te escuche"; // pendiente de revisión por Liz
+"mac.setup.mic_body" = "Tu Mac te preguntará por el micrófono. Haz clic en Permitir."; // pendiente de revisión por Liz
+"mac.setup.mic_denied" = "El micrófono está apagado para TAOS. Abre Ajustes del Sistema y activa TAOS en Micrófono."; // pendiente de revisión por Liz
+"mac.setup.typing" = "Deja que TAOS escriba por ti"; // pendiente de revisión por Liz
+"mac.setup.typing_body" = "Así tus palabras aparecen donde está el cursor. Tu Mac lo llama Accesibilidad. Abrimos la página correcta y tú arrastras TAOS."; // pendiente de revisión por Liz
+"mac.setup.drag" = "Arrastra TAOS a la lista"; // pendiente de revisión por Liz
+"mac.setup.drag_body" = "Arrastra este icono a la lista de apps en Ajustes del Sistema. Tu Mac puede pedirte la contraseña o Touch ID."; // pendiente de revisión por Liz
+"mac.setup.drag_listed" = "¿TAOS ya está en la lista? Solo activa su interruptor."; // pendiente de revisión por Liz
+"mac.setup.open_again" = "Abrir Ajustes del Sistema otra vez"; // pendiente de revisión por Liz
+"mac.setup.try" = "Pruébalo"; // pendiente de revisión por Liz
+"mac.setup.try_body" = "Mantén la tecla Opción derecha (⌥), di algo y suelta."; // pendiente de revisión por Liz
+"mac.setup.done" = "Todo listo"; // pendiente de revisión por Liz
+"mac.setup.done_body" = "Haz clic en cualquier cuadro de texto, mantén Opción derecha y habla. TAOS vive en la barra de menús, junto al reloj."; // pendiente de revisión por Liz
+"mac.setup.finish" = "Empezar a usar TAOS"; // pendiente de revisión por Liz
 
 /* Formatos — pendiente de revisión por Liz */
 "format.title" = "Formato";

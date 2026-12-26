@@ -25,6 +25,7 @@
 		20AC971D91009E635F74F8E0 /* WebMic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C5CF3F5C30C3183A4D9339D /* WebMic.swift */; };
 		26F304DF71163BE2932DD0CE /* HoldToTalk.swift in Sources */ = {isa = PBXBuildFile; fileRef = E250B22A0B06C9C30E71FB53 /* HoldToTalk.swift */; };
 		288776D5768206554C21CBEF /* Rewrite.swift in Sources */ = {isa = PBXBuildFile; fileRef = 770107302472BB952A9D7329 /* Rewrite.swift */; };
+		2D8ACA9EE552EACF31772165 /* MacSetup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F17F8BAEE9DA00B6E65ECD9 /* MacSetup.swift */; };
 		312F844E7E5A0A03071E7FCF /* Speller.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0F69C1520A45F0F9CC609F0 /* Speller.swift */; };
 		320FBD7E7B5FE77288A21B90 /* TaosDictateApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7716EFAEF7E49775F997B1D2 /* TaosDictateApp.swift */; };
 		3345DD209A7934090FDDF4B1 /* NotebooksView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9ED1954A9F679368CF007B8 /* NotebooksView.swift */; };
@@ -132,6 +133,7 @@
 		316F52865B3B85706CD00A7A /* TaosUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = TaosUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		348A6D9417C4D695464ED6AD /* LiveRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveRecorder.swift; sourceTree = "<group>"; };
 		3C6A5A9BA7E6804539E5733E /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		3F17F8BAEE9DA00B6E65ECD9 /* MacSetup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacSetup.swift; sourceTree = "<group>"; };
 		3F686A3ED9B0CCDB21CCCBB0 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		426E47887057D0859F5EEBE8 /* DictationJob.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictationJob.swift; sourceTree = "<group>"; };
 		44DC2C47841140C754F48F04 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
@@ -323,6 +325,7 @@
 				E250B22A0B06C9C30E71FB53 /* HoldToTalk.swift */,
 				9C598F3B56C5158B955638E6 /* Info.plist */,
 				8BD6C962BCA31F9358061AED /* KeysAndPaste.swift */,
+				3F17F8BAEE9DA00B6E65ECD9 /* MacSetup.swift */,
 				D9BF3715986986B24F58AEB1 /* MacViews.swift */,
 				3077E04EF21F5FB0B60D501A /* TaosMac.entitlements */,
 				F740E3E31F4425119E596983 /* TaosMacApp.swift */,
@@ -534,6 +537,7 @@
 				26F304DF71163BE2932DD0CE /* HoldToTalk.swift in Sources */,
 				02FC9C060D2486BB504BC7AE /* KeyboardBridge.swift in Sources */,
 				E0DD1BB7F4B8DDBAEE44BDEA /* KeysAndPaste.swift in Sources */,
+				2D8ACA9EE552EACF31772165 /* MacSetup.swift in Sources */,
 				1C1337620CAA926FFDD5FCBD /* MacViews.swift in Sources */,
 				4C134B2AE0199DD9958B574F /* PendingDictation.swift in Sources */,
 				50E6919667AB20AEDE93C041 /* Rewrite.swift in Sources */,

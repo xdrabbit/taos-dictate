@@ -145,7 +145,6 @@
 "live.delete" = "Delete note";
 "live.delete_confirm" = "Delete this note from this iPhone?";
 "mac.signin_title" = "Sign in to TAOS";
-"mac.allow_typing" = "Allow TAOS to type for you…";
 "mac.style" = "Style";
 "mac.settings" = "Settings…";
 "mac.sign_in" = "Sign in…";
@@ -168,6 +167,26 @@
 "mac.stop_type" = "Stop and type";
 "mac.cancel_listening" = "Cancel (don't type)";
 "mac.redo_in" = "Redo last one in %@";
+"mac.setup.menu" = "Finish setting up TAOS…";
+"mac.setup.window" = "Set up TAOS";
+"mac.setup.show" = "Show me step by step";
+"mac.setup.count" = "Step %d of %d";
+"mac.setup.continue" = "Continue";
+"mac.setup.open_settings" = "Open System Settings";
+"mac.setup.mic" = "Let TAOS hear you";
+"mac.setup.mic_body" = "Your Mac will ask about the microphone. Click Allow.";
+"mac.setup.mic_denied" = "The microphone is off for TAOS. Open System Settings and turn on TAOS under Microphone.";
+"mac.setup.typing" = "Let TAOS type for you";
+"mac.setup.typing_body" = "This is how your words land where your cursor is. Your Mac calls it Accessibility. We'll open the right page, then you drag TAOS in.";
+"mac.setup.drag" = "Drag TAOS into the list";
+"mac.setup.drag_body" = "Drag this icon onto the list of apps in System Settings. Your Mac may ask for your password or Touch ID.";
+"mac.setup.drag_listed" = "TAOS already in the list? Just turn on its switch.";
+"mac.setup.open_again" = "Open System Settings again";
+"mac.setup.try" = "Try it";
+"mac.setup.try_body" = "Hold the Right Option key (⌥), say something, and let go.";
+"mac.setup.done" = "You're all set";
+"mac.setup.done_body" = "Click in any text box, hold Right Option and talk. TAOS lives in the menu bar, up by the clock.";
+"mac.setup.finish" = "Start using TAOS";
 
 /* Formats */
 "format.title" = "Format";

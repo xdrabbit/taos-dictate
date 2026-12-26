@@ -13,7 +13,9 @@ struct TaosMacApp: App {
     init() {
         let auth = AuthManager()
         _auth = StateObject(wrappedValue: auth)
-        _talk = StateObject(wrappedValue: HoldToTalk(auth: auth))
+        let talk = HoldToTalk(auth: auth)
+        _talk = StateObject(wrappedValue: talk)
+        MacSetup.shared.start(auth: auth, talk: talk)
     }
 
     var body: some Scene {
@@ -47,7 +49,7 @@ struct MenuContent: View {
         if let message = talk.message { Text(message) }
 
         if !talk.trusted {
-            Button(L("mac.allow_typing")) { talk.askForTrust() }
+            Button(L("mac.setup.menu")) { MacSetup.shared.show() }
         }
 
         if talk.isListening {
