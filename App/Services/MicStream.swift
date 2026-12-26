@@ -20,6 +20,9 @@ final class MicStream {
     var isRunning: Bool { engine != nil }
 
     func start() throws {
+        #if DEBUG && targetEnvironment(simulator)
+        if DemoMic.feed({ [weak self] b in self?.onBuffer?(b) }) { return }
+        #endif
         let session = AVAudioSession.sharedInstance()
         try session.setCategory(.record, mode: .default)
         try session.setActive(true)
@@ -50,6 +53,9 @@ final class MicStream {
     }
 
     func stop() {
+        #if DEBUG && targetEnvironment(simulator)
+        DemoMic.stop()
+        #endif
         observers.forEach(NotificationCenter.default.removeObserver)
         observers = []
         guard let engine else { return }
