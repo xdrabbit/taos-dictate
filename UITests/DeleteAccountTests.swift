@@ -16,7 +16,7 @@ final class DeleteAccountTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-uiPreview", "-AppleLanguages", "(\(language))"]
         app.launch()
-        app.tabBars.buttons.element(boundBy: app.tabBars.buttons.count - 1).tap()
+        app.tab(4).tap()
 
         let delete = app.buttons["deleteAccount"]
         var tries = 0

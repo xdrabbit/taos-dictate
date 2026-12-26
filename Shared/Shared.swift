@@ -1,4 +1,7 @@
 import Foundation
+#if os(iOS)
+import UIKit
+#endif
 
 /// Values shared by the app and the keyboard extension.
 enum TaosConfig {
@@ -40,5 +43,9 @@ enum SharedResult {
 
 /// Short helper so call sites read `L("speak.title")`.
 func L(_ key: String) -> String {
-    NSLocalizedString(key, comment: "")
+    let text = NSLocalizedString(key, comment: "")
+    #if os(iOS)
+    if UIDevice.current.userInterfaceIdiom == .pad { return text.replacingOccurrences(of: "iPhone", with: "iPad") }
+    #endif
+    return text
 }

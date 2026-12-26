@@ -37,7 +37,7 @@ final class ReviewSignInTests: XCTestCase {
         field.typeText(password)
         app.buttons["Sign in"].tap()
 
-        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 20)
+        XCTAssertTrue(app.tab(4).waitForExistence(timeout: 20)
                       || app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'agree' OR label CONTAINS[c] 'continue'")).firstMatch.waitForExistence(timeout: 1),
                       "signed in")
         shot(app, "review-signed-in")
