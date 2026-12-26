@@ -18,6 +18,10 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 Section {
+                    NavigationLink { HelpView() } label: { Label(L("help.title"), systemImage: "questionmark.circle") }
+                        .accessibilityIdentifier("help")
+                }
+                Section {
                     Picker(L("settings.my_language"), selection: $mine) {
                         ForEach(Language.all) { Text($0.label).tag($0.code) }
                     }

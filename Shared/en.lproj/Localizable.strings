@@ -252,3 +252,37 @@
 "kbsetup.done" = "Done";
 "kbsetup.not_done" = "Not yet";
 "kb.silent" = "The keyboard couldn't hear you on this iPhone. Dictate in the TAOS app, tap Copy, then paste here.";
+
+/* Help: How to use TAOS */
+"help.title" = "How to use TAOS";
+"help.intro" = "Tap one to see how.";
+"help.watch" = "Watch";
+"help.button" = "Help";
+"help.speak.title" = "Speak instead of typing";
+"help.speak.1" = "On Speak, tap the mic and talk, for up to 10 minutes. Tap again when you're done.";
+"help.speak.2" = "TAOS takes out the ums and writes it up in the tone you picked, from Formal to Romantic. Word for word keeps what you said.";
+"help.speak.3" = "Tap Copy or Share to send it. The speaker button reads it aloud.";
+"help.change.title" = "Translate it, or change the tone";
+"help.change.1" = "Pick a language under Output, before or after you talk. Same means no translation.";
+"help.change.2" = "Tap another tone or language and TAOS rewrites it. You don't have to say it again.";
+"help.change.3" = "Format turns it into a list, an email or bullet notes.";
+"help.keyboard.title" = "Dictate in any app";
+"help.keyboard.1" = "Add the TAOS keyboard once: Settings › TAOS keyboard shows what's left to do.";
+"help.keyboard.2" = "In a chat, tap 🌐 to switch to TAOS. Tap the mic, talk for up to 2 minutes, tap again: the text lands in your message.";
+"help.keyboard.3" = "The buttons beside the mic change the tone and turn translation on or off. ABC gives you letters for a quick fix.";
+"help.live.title" = "Follow a conversation";
+"help.live.1" = "On Live, pick your language and theirs, then tap to start listening.";
+"help.live.2" = "After each pause you see what was said, with its translation.";
+"help.live.3" = "Tap stop and it's kept as a note with a summary.";
+"help.notebooks.title" = "Keep notes by voice";
+"help.notebooks.1" = "Open a notebook, or make a new one, and tap the mic to talk a note.";
+"help.notebooks.2" = "In the List format, your words become a checklist you can tick off.";
+"help.notebooks.3" = "Open a note and tap the mic to add to it. Search looks through all your notes, Live ones too.";
+"help.decoder.title" = "Understand a confusing message";
+"help.decoder.1" = "Copy the message, open Decoder, then tap Paste and Decode.";
+"help.decoder.2" = "You get the short version, what needs an answer, and a full translation.";
+"help.decoder.3" = "TAOS points out what isn't clear in the original instead of guessing.";
+"help.yours.title" = "Teach TAOS your words";
+"help.yours.1" = "In Settings › Our words, add names and words the way you spell them.";
+"help.yours.2" = "Under Languages, pick a dialect, so words mean what they mean there.";
+"help.yours.3" = "Your notes are backed up to your own iCloud Drive. You can export them in Settings too.";
