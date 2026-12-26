@@ -81,6 +81,9 @@ struct MacSettingsView: View {
     var body: some View {
         Form {
             Section {
+                LabeledContent(L("mac.setup.window")) { Button(L("mac.setup.show")) { MacSetup.shared.show() } }
+            }
+            Section {
                 Picker(L("speak.i_speak"), selection: $mine) {
                     ForEach(Language.all) { Text($0.label).tag($0.code) }
                 }

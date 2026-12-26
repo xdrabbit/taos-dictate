@@ -162,6 +162,8 @@ targets:
         LSUIElement: true
         # No App Group on the Mac; this is just the name of its own settings file.
         TaosAppGroup: $(TAOS_BUNDLE_ID).mac
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         TaosDictateURL: $(TAOS_DICTATE_URL)
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [en, es]

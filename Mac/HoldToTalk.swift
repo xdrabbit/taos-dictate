@@ -142,16 +142,7 @@ final class HoldToTalk: ObservableObject {
 
     // MARK: Permissions
 
-    /// Accessibility lets TAOS see the key from any app and paste for you.
-    func askForTrust() {
-        let key = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
-        _ = AXIsProcessTrustedWithOptions([key: true] as CFDictionary)
-        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
-            NSWorkspace.shared.open(url)
-        }
-        watchTrust()
-    }
-
+    /// Accessibility lets TAOS see the key from any app and paste for you. MacSetup asks for it.
     private func watchTrust() {
         trustTimer?.invalidate()
         trustTimer = Timer.scheduledTimer(withTimeInterval: 1.5, repeats: true) { [weak self] _ in

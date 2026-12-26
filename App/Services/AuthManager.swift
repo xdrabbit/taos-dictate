@@ -47,6 +47,10 @@ final class AuthManager: ObservableObject {
         #endif
         return shared
         #else
+        #if DEBUG
+        // A test copy of the setup must not reach for the real app's sign-in.
+        if ProcessInfo.processInfo.arguments.contains("-setupPreview") { return KeychainLocalStorage(service: "taos.setup.preview") }
+        #endif
         return KeychainLocalStorage()
         #endif
     }
