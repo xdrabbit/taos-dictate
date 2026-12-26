@@ -18,8 +18,8 @@ configFiles:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "1.0.1"
-    CURRENT_PROJECT_VERSION: "12"
+    MARKETING_VERSION: "1.0.2"
+    CURRENT_PROJECT_VERSION: "13"
     CODE_SIGN_STYLE: Automatic
     TARGETED_DEVICE_FAMILY: "1"
     LOCALIZATION_PREFERS_STRING_CATALOGS: NO
@@ -157,7 +157,7 @@ targets:
     info:
       path: Mac/Info.plist
       properties:
-        CFBundleDisplayName: TAOS
+        CFBundleDisplayName: TAOS Dictate
         # Menu bar only: no Dock icon.
         LSUIElement: true
         # No App Group on the Mac; this is just the name of its own settings file.
@@ -167,10 +167,14 @@ targets:
         TaosDictateURL: $(TAOS_DICTATE_URL)
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [en, es]
-        NSMicrophoneUsageDescription: "TAOS records your voice while you hold the talk key, so it can type what you say."
+        NSMicrophoneUsageDescription: "TAOS Dictate records your voice while you hold the talk key, so it can type what you say."
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(TAOS_BUNDLE_ID).mac
+        # The name people see everywhere, including System Settings' Accessibility list,
+        # which shows this one and not the display name.
+        PRODUCT_NAME: TAOS Dictate
+        PRODUCT_MODULE_NAME: TaosMac
         ENABLE_HARDENED_RUNTIME: YES
 
   # Simulator-only checks of navigation (launches the app with -uiPreview, no sign-in).

@@ -175,7 +175,7 @@ private struct MacSetupView: View {
                 if setup.dragging {
                     words("mac.setup.drag", "mac.setup.drag_body")
                     AppIconDrag().frame(width: 96, height: 96)
-                        .accessibilityLabel("TAOS")
+                        .accessibilityLabel("TAOS Dictate")
                     Image(systemName: "hand.draw.fill").font(.title2).foregroundStyle(MacSetup.accent)
                     note("mac.setup.drag_listed")
                     Button(L("mac.setup.open_again")) { setup.openAccessibility() }.buttonStyle(.link)

@@ -18,20 +18,19 @@ xcodebuild -project TaosDictate.xcodeproj -scheme TaosMac -configuration Release
   CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO \
   clean build | grep -E "error:|BUILD" || true
 
-APP="$DD/Build/Products/Release/TaosMac.app"
+APP="$DD/Build/Products/Release/TAOS Dictate.app"
 codesign --verify --strict --deep "$APP"
 VERSION=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" "$APP/Contents/Info.plist")
 BUILD=$(/usr/libexec/PlistBuddy -c "Print CFBundleVersion" "$APP/Contents/Info.plist")
 
-# Ship it as TAOS.app.
-rm -rf "$OUT/TAOS.app"; ditto "$APP" "$OUT/TAOS.app"
-ZIP="$OUT/TAOS-$VERSION-$BUILD.zip"
-rm -f "$ZIP"; ditto -c -k --keepParent "$OUT/TAOS.app" "$ZIP"
+rm -rf "$OUT/TAOS Dictate.app"; ditto "$APP" "$OUT/TAOS Dictate.app"
+ZIP="$OUT/TAOS-Dictate-$VERSION-$BUILD.zip"
+rm -f "$ZIP"; ditto -c -k --keepParent "$OUT/TAOS Dictate.app" "$ZIP"
 
 xcrun notarytool submit "$ZIP" --keychain-profile taos-notary --wait
-xcrun stapler staple "$OUT/TAOS.app"
+xcrun stapler staple "$OUT/TAOS Dictate.app"
 # Re-zip with the ticket stapled, so it opens offline too.
-rm -f "$ZIP"; ditto -c -k --keepParent "$OUT/TAOS.app" "$ZIP"
+rm -f "$ZIP"; ditto -c -k --keepParent "$OUT/TAOS Dictate.app" "$ZIP"
 
-spctl --assess --type execute --verbose "$OUT/TAOS.app"
+spctl --assess --type execute --verbose "$OUT/TAOS Dictate.app"
 echo "Ready: $ZIP"
