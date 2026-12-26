@@ -25,7 +25,7 @@ final class AccountButtonsTests: XCTestCase {
         let text = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] 'privacy'")).firstMatch
         XCTAssertTrue(text.waitForExistence(timeout: 30), "the policy itself loads")
         sleep(1); shot("privacy-en")
-        let done = app.buttons.matching(NSPredicate(format: "label IN {'Done', 'Close'}")).firstMatch
+        let done = app.buttons.matching(NSPredicate(format: "label IN {'Done', 'Close', 'OK', 'Listo', 'Cerrar'}")).firstMatch
         XCTAssertTrue(done.waitForExistence(timeout: 5)); done.tap()
         XCTAssertTrue(app.buttons["privacy"].waitForExistence(timeout: 5))
     }

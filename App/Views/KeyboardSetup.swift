@@ -8,9 +8,13 @@ struct KeyboardSetupSection: View {
     @State private var ready = SharedPrefs.keyboardReady != nil
     @State private var mic = SharedPrefs.micGranted
     @State private var silent = SharedPrefs.keyboardSilent
+    @State private var guiding = false
 
     var body: some View {
         Section {
+            Button { guiding = true } label: { Label(L("setup.guide"), systemImage: "hand.point.right") }
+                .accessibilityIdentifier("setup.guide")
+                .fullScreenCover(isPresented: $guiding, onDismiss: reload) { SetupGuideView { guiding = false } }
             step(L("kbsetup.mic"), done: mic)
             step(L("kbsetup.added"), done: ready, help: ready ? nil : L("kbsetup.added_help"))
             if silent {
