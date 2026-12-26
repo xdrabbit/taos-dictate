@@ -63,6 +63,12 @@ final class WebMic: NSObject {
     /// The web view has to be in the keyboard's view for WebKit to capture.
     func start(in view: UIView) {
         capturing = true; started = false; bytes = 0; peak = 0
+        #if DEBUG && targetEnvironment(simulator)
+        if DemoMic.feedPCM({ [weak self] d in self?.handle(["type": "audio", "data": d.base64EncodedString()]) }) {
+            handle(["type": "started"])
+            return
+        }
+        #endif
         giveUp = Timer.scheduledTimer(withTimeInterval: 5, repeats: false) { [weak self] _ in
             MainActor.assumeIsolated { self?.failed(.busy) }
         }
@@ -86,6 +92,9 @@ final class WebMic: NSObject {
     }
 
     func stop() {
+        #if DEBUG && targetEnvironment(simulator)
+        DemoMic.stop()
+        #endif
         beat?.invalidate(); beat = nil
         giveUp?.invalidate(); giveUp = nil
         capturing = false
