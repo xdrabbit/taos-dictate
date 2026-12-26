@@ -13,9 +13,15 @@ struct TaosMacApp: App {
     init() {
         let auth = AuthManager()
         _auth = StateObject(wrappedValue: auth)
+        // Made only when SwiftUI first asks for it, once the app is up. Its key monitors must not
+        // be installed from this init, before the app exists: the menu then ignored clicks.
+        _talk = StateObject(wrappedValue: Self.makeTalk(auth))
+    }
+
+    private static func makeTalk(_ auth: AuthManager) -> HoldToTalk {
         let talk = HoldToTalk(auth: auth)
-        _talk = StateObject(wrappedValue: talk)
         MacSetup.shared.start(auth: auth, talk: talk)
+        return talk
     }
 
     var body: some Scene {
