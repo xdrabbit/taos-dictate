@@ -114,8 +114,8 @@ final class LiveModel: ObservableObject {
 
     @Published var mine: String = Prefs.myLanguage { didSet { Prefs.myLanguage = mine } }
     @Published var theirs: String = Prefs.otherLanguage { didSet { if theirs != mine { Prefs.otherLanguage = theirs } } }
-    /// Also keep the lines at taoslite.com/live/saved.
-    @Published var saveOnline: Bool = UserDefaults.standard.object(forKey: "taos.live.saveOnline") as? Bool ?? true {
+    /// Also keep the lines at taoslite.com/live/saved. Off unless they turn it on (Tom, 2026-12-26).
+    @Published var saveOnline: Bool = UserDefaults.standard.object(forKey: "taos.live.saveOnline") as? Bool ?? false {
         didSet { UserDefaults.standard.set(saveOnline, forKey: "taos.live.saveOnline") }
     }
 
