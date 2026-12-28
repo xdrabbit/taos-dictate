@@ -182,7 +182,7 @@
 "mac.setup.typing_body" = "This is how your words land where your cursor is. Your Mac calls it Accessibility. We'll open the right page, then you drag TAOS Dictate in.";
 "mac.setup.drag" = "Drag TAOS Dictate into the list";
 "mac.setup.drag_body" = "Drag this icon onto the list of apps in System Settings. Your Mac may ask for your password or Touch ID.";
-"mac.setup.drag_listed" = "TAOS Dictate already in the list? Just turn on its switch.";
+"mac.setup.drag_listed" = "TAOS Dictate already in the list? Turn on its switch. Already on and this window doesn't move on? That switch belongs to an older copy: select TAOS Dictate, click –, then drag it in again.";
 "mac.setup.open_again" = "Open System Settings again";
 "mac.setup.try" = "Try it";
 "mac.setup.try_body" = "Hold the Right Option key (⌥), say something, and let go.";
