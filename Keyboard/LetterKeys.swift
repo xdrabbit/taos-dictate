@@ -9,6 +9,9 @@ final class LetterKeys: UIView {
     var onDeleteDown: (() -> Void)?
     var onDeleteUp: (() -> Void)?
     var onMic: (() -> Void)?
+    /// Slide on the space bar: move the cursor this many characters (negative is left).
+    var onMoveCaret: ((Int) -> Void)?
+    private var spaceSlide: CaretSlide?
 
     private enum Shift { case off, once, locked }
     private var shift: Shift = .off { didSet { relabel() } }
@@ -85,6 +88,7 @@ final class LetterKeys: UIView {
         let space = special(title: "TAOS") { [weak self] in self?.type(" ") }
         space.accessibilityLabel = L("keyboard.space")
         space.configuration?.baseBackgroundColor = .systemBackground
+        spaceSlide = CaretSlide(on: space) { [weak self] n in self?.onMoveCaret?(n) }
         let ret = special(symbol: "return") { [weak self] in self?.type("\n") }
         let bottom = UIStackView(arrangedSubviews: [page, globe, mic, space, ret])
         bottom.spacing = 6
@@ -320,4 +324,38 @@ final class LetterKeys: UIView {
     }
 
     private func hideCallout() { callout?.removeFromSuperview(); callout = nil }
+}
+
+/// Slide a finger along the space bar to move the cursor through the text, like Apple's
+/// (Tom, 2026-12-30). A tap still types a space; once the finger slides, no space goes in.
+final class CaretSlide: NSObject {
+    private let move: (Int) -> Void
+    private var used: CGFloat = 0
+    /// Points of slide per character.
+    private static let step: CGFloat = 8
+
+    init(on key: UIButton, move: @escaping (Int) -> Void) {
+        self.move = move
+        super.init()
+        let pan = UIPanGestureRecognizer(target: self, action: #selector(panned(_:)))
+        pan.cancelsTouchesInView = true   // the space's touch-up never comes, so no space
+        key.addGestureRecognizer(pan)
+    }
+
+    @objc private func panned(_ g: UIPanGestureRecognizer) {
+        let x = g.translation(in: g.view).x
+        switch g.state {
+        case .began:
+            used = 0
+            UISelectionFeedbackGenerator().selectionChanged()
+        case .changed:
+            let n = Int((x - used) / Self.step)
+            guard n != 0 else { return }
+            used += CGFloat(n) * Self.step
+            move(n)
+            UISelectionFeedbackGenerator().selectionChanged()
+        default:
+            break
+        }
+    }
 }

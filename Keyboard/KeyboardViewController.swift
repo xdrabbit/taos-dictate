@@ -54,6 +54,7 @@ final class KeyboardViewController: UIInputViewController {
     /// The last dictation we typed, so a pill tap straight after can rewrite it in place.
     private struct Typed { let raw: String; let source: String; let text: String; let field: UUID?; let translated: Bool }
     private var lastTyped: Typed?
+    private var spaceSlide: CaretSlide?
     private var rewriting: Task<Void, Never>?
     private static let maxSeconds = 120
 
@@ -157,6 +158,7 @@ final class KeyboardViewController: UIInputViewController {
         // The brand on the space bar, like Gboard; VoiceOver still says "space".
         let space = key("TAOS", symbol: nil, action: #selector(spaceTapped))
         space.accessibilityLabel = L("keyboard.space")
+        spaceSlide = CaretSlide(on: space) { [weak self] n in self?.moveCaret(n) }
         let delete = key(nil, symbol: "delete.left", action: nil)
         delete.addTarget(self, action: #selector(deleteDown), for: .touchDown)
         delete.addTarget(self, action: #selector(deleteUp), for: [.touchUpInside, .touchUpOutside, .touchCancel])
@@ -214,6 +216,7 @@ final class KeyboardViewController: UIInputViewController {
         keys.onDeleteDown = { [weak self] in self?.letterDelete() }
         keys.onDeleteUp = { [weak self] in self?.deleteUp() }
         keys.onMic = { [weak self] in self?.setTyping(false) }
+        keys.onMoveCaret = { [weak self] n in self?.moveCaret(n) }
         letters = keys
         suggestBar.spacing = 6
         suggestBar.distribution = .fillEqually
@@ -815,6 +818,24 @@ final class KeyboardViewController: UIInputViewController {
         RecentEmojis.learn(from: text)
         UINotificationFeedbackGenerator().notificationOccurred(.success)
         return t
+    }
+
+    /// Moves the cursor n characters (from the space-bar slide), stopping at the ends.
+    /// Counted in whole characters, so an emoji is one step, not two.
+    private func moveCaret(_ n: Int) {
+        lastTyped = nil
+        let proxy = textDocumentProxy
+        if n < 0 {
+            let before = Array(proxy.documentContextBeforeInput ?? "")
+            let chars = before.suffix(min(-n, before.count))
+            let units = chars.reduce(0) { $0 + String($1).utf16.count }
+            if units > 0 { proxy.adjustTextPosition(byCharacterOffset: -units) }
+        } else {
+            let after = Array(proxy.documentContextAfterInput ?? "")
+            let chars = after.prefix(min(n, after.count))
+            let units = chars.reduce(0) { $0 + String($1).utf16.count }
+            if units > 0 { proxy.adjustTextPosition(byCharacterOffset: units) }
+        }
     }
 
     @objc private func spaceTapped() { lastTyped = nil; textDocumentProxy.insertText(" ") }
