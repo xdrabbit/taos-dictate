@@ -727,15 +727,16 @@ final class KeyboardViewController: UIInputViewController {
                 defer { try? FileManager.default.removeItem(at: audio) }
                 let r = try await api.speak(audio: audio, source: p.source,
                                             style: DictateStyle(rawValue: p.style) ?? .professional, target: p.target)
-                SharedResult.save(r.styled)
+                let msg = SharedPrefs.message(r.styled, said: r.raw, translated: p.target != nil)
+                SharedResult.save(msg)
                 // Never type into a different chat than the one it was spoken for.
                 if onScreen, field == fieldNow {
-                    let typed = insert(r.styled)
+                    let typed = insert(msg)
                     lastTyped = Typed(raw: r.raw, source: p.source, text: typed, field: field, translated: p.target != nil)
                     PendingDictation.clear()
                 } else {
                     var done = p
-                    done.text = r.styled
+                    done.text = msg
                     done.save()
                 }
                 local = .off
@@ -788,9 +789,10 @@ final class KeyboardViewController: UIInputViewController {
                     return
                 }
                 for _ in t.text { textDocumentProxy.deleteBackward() }
-                let typed = insert(r.styled)
+                let msg = SharedPrefs.message(r.styled, said: t.raw, translated: target != nil)
+                let typed = insert(msg)
                 lastTyped = Typed(raw: t.raw, source: t.source, text: typed, field: t.field, translated: target != nil)
-                SharedResult.save(r.styled)
+                SharedResult.save(msg)
                 local = .off
                 refresh()
             } catch {

@@ -203,6 +203,22 @@ enum SharedPrefs {
         set { d.set(newValue, forKey: showSaidKey) }
     }
 
+    /// With a translation, the message carries both: the translation, a blank line, then
+    /// what was said. Off unless turned on (Tom, 2026-12-30). Plain text, so no sizes.
+    static let bothInMessageKey = "taos.dictate.both_in_message"
+    static var bothInMessage: Bool {
+        get { d.bool(forKey: bothInMessageKey) }
+        set { d.set(newValue, forKey: bothInMessageKey) }
+    }
+
+    /// What goes into the message or onto the clipboard.
+    static func message(_ styled: String, said: String, translated: Bool) -> String {
+        guard translated, bothInMessage else { return styled }
+        let s = said.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !s.isEmpty, s != styled.trimmingCharacters(in: .whitespacesAndNewlines) else { return styled }
+        return styled + "\n\n" + s
+    }
+
     static var style: String {
         get { d.string(forKey: "taos.dictate.style") ?? "professional" }
         set { d.set(newValue, forKey: "taos.dictate.style") }
