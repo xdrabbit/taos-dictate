@@ -175,8 +175,9 @@ final class KeyboardSession: ObservableObject {
                 case .tooShort:
                     fail(L("error.too_short"))
                 case let .result(r):
-                    SharedResult.save(r.styled)
-                    KeyboardBridge.publishResult(id: id, text: r.styled)
+                    let msg = SharedPrefs.message(r.styled, said: r.raw, translated: target != nil)
+                    SharedResult.save(msg)
+                    KeyboardBridge.publishResult(id: id, text: msg)
                     setPhase(.idle)
                 }
             } catch {

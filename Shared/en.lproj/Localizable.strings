@@ -117,6 +117,8 @@
 "settings.dialect_none" = "Not set";
 "settings.dialect_help" = "Pick where each language is from. TAOS reads messages with the meaning words have there — in Venezuela “arrecho” means angry — and writes in words a reader from there uses. Sayings are translated by what they mean.";
 "settings.show_said" = "Show what I said";
+"settings.both_in_message" = "Send both languages";
+"settings.both_in_message_help" = "When you translate, the message gets the translation and, under it, what you said. On the TAOS keyboard, Copy and Share.";
 "settings.show_said_help" = "Under a translation, your own words in smaller type, so you can check what was understood. On Speak, Live and the TAOS keyboard.";
 
 /* Live notes */

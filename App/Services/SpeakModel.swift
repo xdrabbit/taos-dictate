@@ -164,7 +164,7 @@ final class SpeakModel: ObservableObject {
         RecordingTest.log("RAW: \(r.raw)")
         result = r
         error = nil
-        SharedResult.save(r.styled)
+        SharedResult.save(SharedPrefs.message(r.styled, said: r.raw, translated: target != nil))
     }
 
     private func handle(_ e: Error) {

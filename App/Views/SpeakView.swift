@@ -25,7 +25,8 @@ struct SpeakView: View {
                             secondary: model.showOriginal ? r.raw : nil,
                             prominent: model.showOriginal && model.target != nil,
                             secondaryTitle: L("speak.original"),
-                            readLang: .some(model.target ?? Prefs.myLanguage)
+                            readLang: .some(model.target ?? Prefs.myLanguage),
+                            message: SharedPrefs.message(r.styled, said: r.raw, translated: model.target != nil)
                         )
                         HStack {
                             Button(L(model.showOriginal ? "speak.hide_original" : "speak.show_original")) {
@@ -173,6 +174,8 @@ struct ResultCard: View {
     var secondaryTitle = ""
     /// Language to read it aloud in; nil hides 🔊.
     var readLang: String?? = nil
+    /// What Copy and Share send, when it isn't just `text` (both languages, from Settings).
+    var message: String? = nil
     @State private var copied = false
 
     var body: some View {
@@ -192,7 +195,7 @@ struct ResultCard: View {
             }
             HStack(spacing: 12) {
                 Button {
-                    UIPasteboard.general.string = text
+                    UIPasteboard.general.string = message ?? text
                     UINotificationFeedbackGenerator().notificationOccurred(.success)
                     copied = true
                     Task { try? await Task.sleep(for: .seconds(1.5)); copied = false }
@@ -200,7 +203,7 @@ struct ResultCard: View {
                     Label(L(copied ? "result.copied" : "result.copy"), systemImage: copied ? "checkmark" : "doc.on.doc")
                 }
                 .buttonStyle(BigButton())
-                ShareLink(item: text) {
+                ShareLink(item: message ?? text) {
                     Label(L("result.share"), systemImage: "square.and.arrow.up")
                 }
                 .buttonStyle(BigButton(color: .secondary))

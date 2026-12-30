@@ -13,6 +13,7 @@ struct SettingsView: View {
     @State private var deleting = false
     @State private var deleteError: String?
     @AppStorage(Prefs.showSaidKey, store: SharedPrefs.store) private var showSaid = true
+    @AppStorage(SharedPrefs.bothInMessageKey, store: SharedPrefs.store) private var bothInMessage = false
 
     var body: some View {
         NavigationStack {
@@ -36,6 +37,10 @@ struct SettingsView: View {
                     Toggle(L("settings.show_said"), isOn: $showSaid)
                         .accessibilityIdentifier("showSaid")
                 } footer: { Text(L("settings.show_said_help")) }
+                Section {
+                    Toggle(L("settings.both_in_message"), isOn: $bothInMessage)
+                        .accessibilityIdentifier("bothInMessage")
+                } footer: { Text(L("settings.both_in_message_help")) }
                 Section {
                     NavigationLink {
                         OurWordsView()
