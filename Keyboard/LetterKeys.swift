@@ -18,6 +18,8 @@ final class LetterKeys: UIView {
     private var shiftKey: UIButton?
     private var lastShiftTap = Date.distantPast
     private var popup: UIStackView?
+    /// The letter under the finger, shown above the key while it's held down (like Apple's).
+    private var callout: UIView?
     private var options: [String] = []
     private var picked = 0
 
@@ -96,7 +98,10 @@ final class LetterKeys: UIView {
         let keys = chars.map { c -> UIButton in
             let char = String(c)
             let b = button(title: char, background: .systemBackground)
+            // The callout first, so it shows the capital before a one-time shift turns off.
+            b.addAction(UIAction { [weak self, weak b] _ in if let b { self?.showCallout(over: b) } }, for: .touchDown)
             b.addAction(UIAction { [weak self] _ in self?.tapped(char) }, for: .touchDown)
+            b.addAction(UIAction { [weak self] _ in self?.hideCallout() }, for: [.touchUpInside, .touchUpOutside, .touchCancel])
             if Self.accents[char] != nil {
                 let hold = UILongPressGestureRecognizer(target: self, action: #selector(held(_:)))
                 hold.minimumPressDuration = 0.35
@@ -191,6 +196,7 @@ final class LetterKeys: UIView {
         guard let key = g.view as? UIButton, let char = g.name, let forms = Self.accents[char] else { return }
         switch g.state {
         case .began:
+            hideCallout()
             // The plain letter is already in, in the case it was typed; match it.
             let upper = shift == .locked || key.configuration?.title != char
             options = forms.map { upper ? $0.uppercased() : $0 }
@@ -241,4 +247,35 @@ final class LetterKeys: UIView {
     }
 
     private func hidePopup() { popup?.removeFromSuperview(); popup = nil }
+
+    // MARK: The letter above the finger
+
+    private func showCallout(over key: UIButton) {
+        hideCallout()
+        guard let text = key.configuration?.title else { return }
+        let frame = key.convert(key.bounds, to: self)
+        let w = max(frame.width + 18, 44)
+        let h: CGFloat = 56
+        let bubble = UIView(frame: CGRect(x: min(max(frame.midX - w / 2, 0), bounds.width - w),
+                                          y: frame.minY - h + 6, width: w, height: h))
+        bubble.isUserInteractionEnabled = false
+        bubble.backgroundColor = .systemBackground
+        bubble.layer.cornerRadius = 10
+        bubble.layer.shadowColor = UIColor.black.cgColor
+        bubble.layer.shadowOpacity = 0.3
+        bubble.layer.shadowRadius = 4
+        bubble.layer.shadowOffset = CGSize(width: 0, height: 1)
+        bubble.layer.borderWidth = 1.5
+        bubble.layer.borderColor = Self.glowColor.cgColor
+        let l = UILabel(frame: bubble.bounds)
+        l.text = text
+        l.font = .systemFont(ofSize: 32)
+        l.textAlignment = .center
+        l.textColor = .label
+        bubble.addSubview(l)
+        addSubview(bubble)
+        callout = bubble
+    }
+
+    private func hideCallout() { callout?.removeFromSuperview(); callout = nil }
 }
