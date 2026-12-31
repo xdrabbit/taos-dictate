@@ -302,8 +302,11 @@ final class LetterKeys: UIView {
         let frame = key.convert(key.bounds, to: self)
         let w = max(frame.width + 18, 44)
         let h: CGFloat = 56
+        // Half a finger above the key so the finger doesn't hide it (Tom, 2026-12-31), but never
+        // above the top of the keyboard, where iOS would cut it off (the top row rises less).
+        let keyboardTop = -convert(CGPoint.zero, to: nil).y + 2
         let bubble = UIView(frame: CGRect(x: min(max(frame.midX - w / 2, 0), bounds.width - w),
-                                          y: frame.minY - h + 6, width: w, height: h))
+                                          y: max(frame.minY - h - 16, keyboardTop), width: w, height: h))
         bubble.isUserInteractionEnabled = false
         bubble.backgroundColor = .systemBackground
         bubble.layer.cornerRadius = 10
