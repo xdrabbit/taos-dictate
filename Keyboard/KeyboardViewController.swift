@@ -54,6 +54,7 @@ final class KeyboardViewController: UIInputViewController {
     /// The last dictation we typed, so a pill tap straight after can rewrite it in place.
     private struct Typed { let raw: String; let source: String; let text: String; let field: UUID?; let translated: Bool }
     private var lastTyped: Typed?
+    private var spaceSlide: CaretSlide?
     private var rewriting: Task<Void, Never>?
     private static let maxSeconds = 120
 
@@ -157,6 +158,7 @@ final class KeyboardViewController: UIInputViewController {
         // The brand on the space bar, like Gboard; VoiceOver still says "space".
         let space = key("TAOS", symbol: nil, action: #selector(spaceTapped))
         space.accessibilityLabel = L("keyboard.space")
+        spaceSlide = CaretSlide(on: space) { [weak self] n in self?.moveCaret(n) }
         let delete = key(nil, symbol: "delete.left", action: nil)
         delete.addTarget(self, action: #selector(deleteDown), for: .touchDown)
         delete.addTarget(self, action: #selector(deleteUp), for: [.touchUpInside, .touchUpOutside, .touchCancel])
@@ -214,6 +216,7 @@ final class KeyboardViewController: UIInputViewController {
         keys.onDeleteDown = { [weak self] in self?.letterDelete() }
         keys.onDeleteUp = { [weak self] in self?.deleteUp() }
         keys.onMic = { [weak self] in self?.setTyping(false) }
+        keys.onMoveCaret = { [weak self] n in self?.moveCaret(n) }
         letters = keys
         suggestBar.spacing = 6
         suggestBar.distribution = .fillEqually
@@ -817,6 +820,24 @@ final class KeyboardViewController: UIInputViewController {
         return t
     }
 
+    /// Moves the cursor n characters (from the space-bar slide), stopping at the ends.
+    /// Counted in whole characters, so an emoji is one step, not two.
+    private func moveCaret(_ n: Int) {
+        lastTyped = nil
+        let proxy = textDocumentProxy
+        if n < 0 {
+            let before = Array(proxy.documentContextBeforeInput ?? "")
+            let chars = before.suffix(min(-n, before.count))
+            let units = chars.reduce(0) { $0 + String($1).utf16.count }
+            if units > 0 { proxy.adjustTextPosition(byCharacterOffset: -units) }
+        } else {
+            let after = Array(proxy.documentContextAfterInput ?? "")
+            let chars = after.prefix(min(n, after.count))
+            let units = chars.reduce(0) { $0 + String($1).utf16.count }
+            if units > 0 { proxy.adjustTextPosition(byCharacterOffset: units) }
+        }
+    }
+
     @objc private func spaceTapped() { lastTyped = nil; textDocumentProxy.insertText(" ") }
     @objc private func returnTapped() { lastTyped = nil; textDocumentProxy.insertText("\n") }
 
@@ -849,28 +870,64 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     /// Empties the field: the cursor goes to the end, then everything before it is deleted.
-    /// The proxy only shows some of the text at a time and may catch up a moment later,
-    /// so it goes in rounds until nothing is left or nothing changes.
+    /// The proxy only shows some of the text at a time (in some apps one paragraph, stopping at
+    /// a line break) and may catch up a moment later, so it goes in rounds, stepping over line
+    /// breaks, until there's nothing on either side of the cursor (Tom, 2026-12-31: it left some).
     @objc private func clearAll() {
         lastTyped = nil
         corrected = nil
         let proxy = textDocumentProxy
         Task { @MainActor [weak self] in
+            let pause: UInt64 = 30_000_000
             var after = "", before = ""
-            for _ in 0..<50 {
-                guard let a = proxy.documentContextAfterInput, !a.isEmpty else { break }
-                after += a
-                proxy.adjustTextPosition(byCharacterOffset: a.count)
-                try? await Task.sleep(nanoseconds: 30_000_000)
-            }
-            var stuck = 0
-            for _ in 0..<200 {
-                let b = proxy.documentContextBeforeInput ?? ""
-                if b.isEmpty { break }
-                before = b + before
-                for _ in 0..<b.count { proxy.deleteBackward() }
-                try? await Task.sleep(nanoseconds: 30_000_000)
-                if (proxy.documentContextBeforeInput ?? "") == b { stuck += 1; if stuck > 2 { break } } else { stuck = 0 }
+            for _ in 0..<5 {
+                // To the very end: past each piece the proxy shows, and over line breaks it hides
+                // (a blank line, like the one "Send both languages" puts in, is two of them).
+                var hidden = 0
+                for _ in 0..<400 {
+                    if let a = proxy.documentContextAfterInput, !a.isEmpty {
+                        after += String(repeating: "\n", count: hidden) + a
+                        hidden = 0
+                        proxy.adjustTextPosition(byCharacterOffset: a.utf16.count)
+                        try? await Task.sleep(nanoseconds: pause)
+                        continue
+                    }
+                    if hidden >= 3 { break }
+                    let was = proxy.documentContextBeforeInput ?? ""
+                    proxy.adjustTextPosition(byCharacterOffset: 1)
+                    try? await Task.sleep(nanoseconds: pause)
+                    let now = proxy.documentContextBeforeInput ?? ""
+                    if now != was && !now.isEmpty {
+                        after += String(repeating: "\n", count: hidden) + String(now.suffix(1))
+                        hidden = 0
+                    } else {
+                        hidden += 1
+                    }
+                }
+                // Then delete backwards until nothing is left, giving a slow app time to catch up.
+                hidden = 0
+                for _ in 0..<400 {
+                    let b = proxy.documentContextBeforeInput ?? ""
+                    if b.isEmpty {
+                        // Line breaks the proxy doesn't show: a few more deletes take them.
+                        if hidden >= 3 { break }
+                        proxy.deleteBackward()
+                        hidden += 1
+                        try? await Task.sleep(nanoseconds: pause)
+                        continue
+                    }
+                    before = b + String(repeating: "\n", count: hidden) + before
+                    hidden = 0
+                    for _ in 0..<b.count { proxy.deleteBackward() }
+                    var waited = 0
+                    repeat {
+                        try? await Task.sleep(nanoseconds: pause)
+                        waited += 1
+                    } while (proxy.documentContextBeforeInput ?? "") == b && waited < 10
+                    if (proxy.documentContextBeforeInput ?? "") == b { break } // the field won't delete
+                }
+                let left = (proxy.documentContextBeforeInput ?? "") + (proxy.documentContextAfterInput ?? "")
+                if left.isEmpty { break }
             }
             let gone = before + after
             guard let self, !gone.isEmpty else { return }

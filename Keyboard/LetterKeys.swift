@@ -1,13 +1,17 @@
 import UIKit
 
-/// The typing keys: letters (with ñ), numbers and punctuation. A letter goes in on touch-down;
-/// holding a vowel, n, ? or ! offers its accented forms, and sliding picks one.
+/// The typing keys: letters (with ñ), numbers and punctuation. Like Apple's keyboard, a letter
+/// goes in when the finger lifts, and sliding before the lift moves to the key under the finger
+/// (Tom, 2026-12-30). Holding a vowel, n, ? or ! offers its accented forms, and sliding picks one.
 final class LetterKeys: UIView {
     /// Types text. `replacing` takes back the plain letter typed at the start of a hold.
     var onType: ((_ text: String, _ replacing: Bool) -> Void)?
     var onDeleteDown: (() -> Void)?
     var onDeleteUp: (() -> Void)?
     var onMic: (() -> Void)?
+    /// Slide on the space bar: move the cursor this many characters (negative is left).
+    var onMoveCaret: ((Int) -> Void)?
+    private var spaceSlide: CaretSlide?
 
     private enum Shift { case off, once, locked }
     private var shift: Shift = .off { didSet { relabel() } }
@@ -18,6 +22,10 @@ final class LetterKeys: UIView {
     private var shiftKey: UIButton?
     private var lastShiftTap = Date.distantPast
     private var popup: UIStackView?
+    /// The letter under the finger, shown above the key while it's held down (like Apple's).
+    private var callout: UIView?
+    /// The key down now: where the touch started, and the key under the finger, typed on lift.
+    private var pending: (origin: UIButton, key: UIButton, char: String)?
     private var options: [String] = []
     private var picked = 0
 
@@ -80,6 +88,7 @@ final class LetterKeys: UIView {
         let space = special(title: "TAOS") { [weak self] in self?.type(" ") }
         space.accessibilityLabel = L("keyboard.space")
         space.configuration?.baseBackgroundColor = .systemBackground
+        spaceSlide = CaretSlide(on: space) { [weak self] n in self?.onMoveCaret?(n) }
         let ret = special(symbol: "return") { [weak self] in self?.type("\n") }
         let bottom = UIStackView(arrangedSubviews: [page, globe, mic, space, ret])
         bottom.spacing = 6
@@ -96,7 +105,10 @@ final class LetterKeys: UIView {
         let keys = chars.map { c -> UIButton in
             let char = String(c)
             let b = button(title: char, background: .systemBackground)
-            b.addAction(UIAction { [weak self] _ in self?.tapped(char) }, for: .touchDown)
+            b.addTarget(self, action: #selector(keyDown(_:_:)), for: .touchDown)
+            b.addTarget(self, action: #selector(keyMoved(_:_:)), for: [.touchDragInside, .touchDragOutside])
+            b.addTarget(self, action: #selector(keyUp(_:_:)), for: [.touchUpInside, .touchUpOutside])
+            b.addTarget(self, action: #selector(keyCancelled(_:_:)), for: .touchCancel)
             if Self.accents[char] != nil {
                 let hold = UILongPressGestureRecognizer(target: self, action: #selector(held(_:)))
                 hold.minimumPressDuration = 0.35
@@ -128,7 +140,11 @@ final class LetterKeys: UIView {
             c.titleTextAttributesTransformer = .init { var a = $0; a.font = .systemFont(ofSize: 21); return a }
         }
         let b = UIButton(configuration: c)
-        b.addAction(UIAction { [weak self, weak b] _ in if let b { self?.glow(b) } }, for: .touchDown)
+        b.addAction(UIAction { [weak self, weak b] _ in
+            guard let self, let b else { return }
+            if self.pending?.origin !== b { self.commitPending() }
+            self.glow(b)
+        }, for: .touchDown)
         return b
     }
 
@@ -176,6 +192,40 @@ final class LetterKeys: UIView {
 
     private func tapped(_ char: String) { type(cased(char)) }
 
+    @objc private func keyDown(_ b: UIButton, _ e: UIEvent) {
+        commitPending()
+        guard let char = letterKeys.first(where: { $0.button === b })?.char else { return }
+        pending = (b, b, char)
+        showCallout(over: b)
+    }
+
+    /// Sliding with the finger still down: the key under it is the one that will go in.
+    @objc private func keyMoved(_ b: UIButton, _ e: UIEvent) {
+        guard let p = pending, p.origin === b, popup == nil, let t = e.touches(for: b)?.first else { return }
+        let pt = t.location(in: self)
+        guard let k = letterKeys.first(where: { $0.button.convert($0.button.bounds, to: self).contains(pt) }),
+              k.button !== p.key else { return }
+        pending = (b, k.button, k.char)
+        showCallout(over: k.button)
+    }
+
+    @objc private func keyUp(_ b: UIButton, _ e: UIEvent) {
+        if pending?.origin === b { commitPending() }
+    }
+
+    @objc private func keyCancelled(_ b: UIButton, _ e: UIEvent) {
+        guard pending?.origin === b else { return }
+        pending = nil
+        hideCallout()
+    }
+
+    private func commitPending() {
+        guard let p = pending else { return }
+        pending = nil
+        hideCallout()
+        tapped(p.char)
+    }
+
     private func type(_ text: String) {
         onType?(text, false)
         if shift == .once && text != " " && text != "\n" { shift = .off }
@@ -191,8 +241,10 @@ final class LetterKeys: UIView {
         guard let key = g.view as? UIButton, let char = g.name, let forms = Self.accents[char] else { return }
         switch g.state {
         case .began:
-            // The plain letter is already in, in the case it was typed; match it.
-            let upper = shift == .locked || key.configuration?.title != char
+            // The accent picker takes over: the plain letter isn't typed on lift.
+            if pending?.origin === key { pending = nil }
+            hideCallout()
+            let upper = shift != .off
             options = forms.map { upper ? $0.uppercased() : $0 }
             picked = 0
             showPopup(over: key)
@@ -204,7 +256,7 @@ final class LetterKeys: UIView {
         case .ended:
             let choice = options[picked]
             hidePopup()
-            onType?(choice, true)
+            type(choice)
         default:
             hidePopup()
         }
@@ -241,4 +293,72 @@ final class LetterKeys: UIView {
     }
 
     private func hidePopup() { popup?.removeFromSuperview(); popup = nil }
+
+    // MARK: The letter above the finger
+
+    private func showCallout(over key: UIButton) {
+        hideCallout()
+        guard let text = key.configuration?.title else { return }
+        let frame = key.convert(key.bounds, to: self)
+        let w = max(frame.width + 18, 44)
+        let h: CGFloat = 56
+        // Half a finger above the key so the finger doesn't hide it (Tom, 2026-12-31), but never
+        // above the top of the keyboard, where iOS would cut it off (the top row rises less).
+        let keyboardTop = -convert(CGPoint.zero, to: nil).y + 2
+        let bubble = UIView(frame: CGRect(x: min(max(frame.midX - w / 2, 0), bounds.width - w),
+                                          y: max(frame.minY - h - 16, keyboardTop), width: w, height: h))
+        bubble.isUserInteractionEnabled = false
+        bubble.backgroundColor = .systemBackground
+        bubble.layer.cornerRadius = 10
+        bubble.layer.shadowColor = UIColor.black.cgColor
+        bubble.layer.shadowOpacity = 0.3
+        bubble.layer.shadowRadius = 4
+        bubble.layer.shadowOffset = CGSize(width: 0, height: 1)
+        bubble.layer.borderWidth = 1.5
+        bubble.layer.borderColor = Self.glowColor.cgColor
+        let l = UILabel(frame: bubble.bounds)
+        l.text = text
+        l.font = .systemFont(ofSize: 32)
+        l.textAlignment = .center
+        l.textColor = .label
+        bubble.addSubview(l)
+        addSubview(bubble)
+        callout = bubble
+    }
+
+    private func hideCallout() { callout?.removeFromSuperview(); callout = nil }
+}
+
+/// Slide a finger along the space bar to move the cursor through the text, like Apple's
+/// (Tom, 2026-12-30). A tap still types a space; once the finger slides, no space goes in.
+final class CaretSlide: NSObject {
+    private let move: (Int) -> Void
+    private var used: CGFloat = 0
+    /// Points of slide per character.
+    private static let step: CGFloat = 8
+
+    init(on key: UIButton, move: @escaping (Int) -> Void) {
+        self.move = move
+        super.init()
+        let pan = UIPanGestureRecognizer(target: self, action: #selector(panned(_:)))
+        pan.cancelsTouchesInView = true   // the space's touch-up never comes, so no space
+        key.addGestureRecognizer(pan)
+    }
+
+    @objc private func panned(_ g: UIPanGestureRecognizer) {
+        let x = g.translation(in: g.view).x
+        switch g.state {
+        case .began:
+            used = 0
+            UISelectionFeedbackGenerator().selectionChanged()
+        case .changed:
+            let n = Int((x - used) / Self.step)
+            guard n != 0 else { return }
+            used += CGFloat(n) * Self.step
+            move(n)
+            UISelectionFeedbackGenerator().selectionChanged()
+        default:
+            break
+        }
+    }
 }
